@@ -106,7 +106,7 @@
     "reply" : "Select Registration Button 2"
   }, {
     "receive" : "Intro II Off",
-    "reply" : "Select Registration Button 6"
+    "reply" : "Select Registration Button 3"
   } ],
   "postMappings" : [ "All Parameter Reset" ]
 }, {
