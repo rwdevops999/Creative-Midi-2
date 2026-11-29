@@ -54,6 +54,7 @@ public class SceneActionsPane extends VBox {
         for (BiConsumer<NameEntity, Pane> consumer : consumers) {
             if (consumer instanceof NameEntity nameConsumer) {
                 Button button = new Button(nameConsumer.getName());
+                button.setId(nameConsumer.getName());
                 button.setMaxWidth(BUTTON_WIDTH);
                 button.setPrefWidth(BUTTON_WIDTH);
                 button.setMinWidth(BUTTON_WIDTH);
@@ -81,9 +82,11 @@ public class SceneActionsPane extends VBox {
         return false;
     }
 
-    public void showButtonDoubleName(String name1, String name2, boolean show) {
-        if (! showButton(name1, show)) {
-            showButton(name2, show);
+    public void showButtonNames(String ...names) {
+        for (String name : names) {
+            if (showButton(name, true)) {
+                break;
+            }
         }
     }
 

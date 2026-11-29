@@ -106,6 +106,7 @@ public class MonitorPane extends VBox {
                 break;
             case SELECT_SONG:
                 handleSelectSong(coloredItem.getReadableText());
+                messagesView.getItems().add(coloredItem);
                 break;
             default:
                 break;
