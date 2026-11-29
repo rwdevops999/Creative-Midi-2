@@ -50,5 +50,4 @@ public class ScaleInfo implements Serializable {
     public int hashCode() {
         return Objects.hash(scale, pitch);
     }
-
 }

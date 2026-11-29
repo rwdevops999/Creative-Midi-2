@@ -1,4 +1,4 @@
-package scenes.merge_upload;
+package scenes.upload;
 
 import fx.component.ImageButton;
 import fx.dialog.DialogFactory;
@@ -22,12 +22,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.app.AppInfo;
 import util.keyboards.yamaha.KeyboardUtil;
-import util.keyboards.yamaha.StyleMerger;
 import util.midi.MidiSplitter;
 import util.registry.Registry;
 
 import java.io.File;
-import java.io.IOException;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -36,13 +34,13 @@ import java.util.Optional;
 
 import static util.Util.setPaneBackground;
 
-public class MergeUploadPane extends GridPane {
-    private static final Logger logger = LoggerFactory.getLogger(MergeUploadPane.class);
+public class UploadPane extends GridPane {
+    private static final Logger logger = LoggerFactory.getLogger(UploadPane.class);
 
-    public MergeUploadPane() {
+    public UploadPane() {
         super();
 
-        setId("MergeUploadPane");
+        setId("UploadPane");
 
         int totalColumns = 10;
         double percentagePerColumn = 100.0 / totalColumns; // Dit is ~8.3333%
@@ -69,7 +67,6 @@ public class MergeUploadPane extends GridPane {
 
     private BooleanProperty styleUploadPropertyDisabled = new SimpleBooleanProperty(true);
     private BooleanProperty midiUploadPropertyDisabled = new SimpleBooleanProperty(true);
-    private BooleanProperty mergePropertyDisabled = new SimpleBooleanProperty(true);
 
     private StringProperty styleFileProperty = new SimpleStringProperty("");
     private StringProperty midiFileProperty = new SimpleStringProperty("");
@@ -100,7 +97,7 @@ public class MergeUploadPane extends GridPane {
         stylesListView.setMaxWidth(Double.MAX_VALUE);
         stylesListView.setMaxHeight(VIEW_HEIGHT);
         stylesListView.setPrefHeight(VIEW_HEIGHT);
-        add (stylesListView, 0, row, 10, 3);
+        add (stylesListView, 0, row, 10, 2);
         setStyleFiles(stylesListView);
 
         stylesListView.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
@@ -110,8 +107,12 @@ public class MergeUploadPane extends GridPane {
         });
 
         // style uploading
-        row += 3;
+        row += 2;
 
+        Label styleInfoLabel = new Label("Available style files");
+        add (styleInfoLabel, 0, row);
+
+        row += 1;
         Button loadStyleFileButton = new Button("Load Style ...");
         loadStyleFileButton.setOnAction(event -> {
             fileChooser.getExtensionFilters().clear();
@@ -131,7 +132,8 @@ public class MergeUploadPane extends GridPane {
                 styleFileProperty.set(null);
             }
             styleUploadPropertyDisabled.set(!styleSelected);
-            handleMergeDisabling();
+            MidiSplitter splitter = new MidiSplitter();
+            splitter.splitMidi(styleFileProperty.get());
         });
         add (loadStyleFileButton, 0, row);
 
@@ -160,17 +162,8 @@ public class MergeUploadPane extends GridPane {
             }
         });
 
-        // merge button
-        row++;
-        ImageButton mergeButton = new ImageButton("icons/merge.png", 100, 100);
-        mergeButton.disableProperty().bindBidirectional(mergePropertyDisabled);
-        mergeButton.setOnAction(event -> {
-            handleMerge(styleFileProperty.get(), midiFileProperty.get());
-        });
-        add (mergeButton, 8, row, 2, 2);
-
         // midi uploading
-        row += 2;
+        row += 1;
 
         Button loadMidiFileButton = new Button("Load Midi ...");
         loadMidiFileButton.setOnAction(event -> {
@@ -192,7 +185,6 @@ public class MergeUploadPane extends GridPane {
                 midiFileProperty.set(null);
             }
             midiUploadPropertyDisabled.set(!midiSelected);
-            handleMergeDisabling();
         });
         add (loadMidiFileButton, 0, row);
 
@@ -220,12 +212,16 @@ public class MergeUploadPane extends GridPane {
         });
 
         // midis list
-        row += 2;
+        row += 1;
+
+        Label midiInfoLabel = new Label("Available midi files");
+        add (midiInfoLabel, 0, row);
+
+        row += 1;
 
         ListView<String> midisListView = new ListView<>();
         midisListView.setMaxWidth(Double.MAX_VALUE);
         midisListView.setMaxHeight(VIEW_HEIGHT);
-//        midisListView.setMinHeight(VIEW_HEIGHT);
         midisListView.setPrefHeight(VIEW_HEIGHT);
         add (midisListView, 0, row, 10, 3);
 
@@ -246,13 +242,7 @@ public class MergeUploadPane extends GridPane {
         GridPane.setValignment(uploadProgressBar, VPos.CENTER);
         add(uploadProgressBar, 0, 0, 10, 10);
 
-//        Registry.getInstance().showStatus("Uploaded data from keyboard");
-
         logger.debug("Built {}", getId());
-    }
-
-    private void handleMergeDisabling() {
-        mergePropertyDisabled.set(!(styleSelected && midiSelected));
     }
 
     private void setStyleFiles(ListView<String> listView) {
@@ -286,8 +276,10 @@ public class MergeUploadPane extends GridPane {
         }
     }
 
-
-        private void uploadStyleFile(String styleName, String selectedStyleFile) {
+    private void uploadStyleFile(String styleName, String selectedStyleFile) {
+        if (AppInfo.INSTANCE.getSelectedDevice() == null) {
+            DialogFactory.getInstance().renderWarningDialog("No device selected");
+        } else {
             Task<Void> uploadTask = new Task<>() {
                 @Override
                 protected Void call() throws Exception {
@@ -326,8 +318,12 @@ public class MergeUploadPane extends GridPane {
             uploadThread.setDaemon(true);
             uploadThread.start();
         }
+    }
 
-        private void uploadMidiFile(String songName, String selectedMidiFile) {
+    private void uploadMidiFile(String songName, String selectedMidiFile) {
+        if (AppInfo.INSTANCE.getSelectedDevice() == null) {
+            DialogFactory.getInstance().renderWarningDialog("No device selected");
+        } else {
             Task<Void> uploadTask = new Task<>() {
                 @Override
                 protected Void call() throws Exception {
@@ -365,14 +361,5 @@ public class MergeUploadPane extends GridPane {
             uploadThread.setDaemon(true);
             uploadThread.start();
         }
-
-        private void handleMerge(String styleFileName, String midiFileName) {
-            StyleMerger merger = new StyleMerger();
-            try {
-                String mergedStyleFile = merger.merge(styleFileName, midiFileName);
-                styleFileProperty.set(mergedStyleFile);
-            } catch (Exception e) {
-                logger.error("Exception. CAUSE: {}", e.getMessage());
-            }
     }
 }

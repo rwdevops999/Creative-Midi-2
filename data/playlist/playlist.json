@@ -178,4 +178,97 @@
     "reply" : "Select Registration Button 5"
   } ],
   "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "010. Du",
+  "id" : 10,
+  "songInfo" : {
+    "performer" : "Peter Maffay",
+    "tempo" : 65,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 3,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 6"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "011. Sweet Caroline",
+  "id" : 11,
+  "songInfo" : {
+    "performer" : "Neil Diamong",
+    "tempo" : 120,
+    "scale" : {
+      "scale" : "G",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 4"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "009. Rivers Of Babylon",
+  "id" : 9,
+  "songInfo" : {
+    "performer" : "Boney M",
+    "tempo" : 110,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 6"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "012. Een Beetje Verliefd",
+  "id" : 12,
+  "songInfo" : {
+    "performer" : "Andre Hazes",
+    "tempo" : 95,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 3,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
 } ]

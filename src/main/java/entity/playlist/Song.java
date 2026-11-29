@@ -13,12 +13,13 @@ import util.convertors.SysexListToStringListConverter;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
 @Getter
 @Setter
-public class Song extends NameEntity implements Serializable {
+public class Song extends NameEntity implements Serializable, Comparable<Song> {
     @Serial
     private static final long serialVersionUID = 1L;
 
@@ -102,5 +103,10 @@ public class Song extends NameEntity implements Serializable {
     public int hashCode() {
         return Objects.hash(name, songInfo, preMappings, postMappings, mappings);
 //        return Objects.hash(name, songInfo, mappings, preMappings, postMappings);
+    }
+
+    @Override
+    public int compareTo(Song o) {
+        return this.name.compareTo(o.getName());
     }
 }

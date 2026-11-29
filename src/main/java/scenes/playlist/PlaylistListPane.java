@@ -19,6 +19,7 @@ import util.registry.AppEvent;
 import util.registry.Registry;
 
 import java.awt.Container;
+import java.util.List;
 
 import static util.Util.*;
 import static util.app.colors.ColorScheme.getColor;
@@ -80,7 +81,8 @@ public class PlaylistListPane extends VBox {
 
     private void setListviewItems() {
         songListView.getItems().clear();
-        songListView.setItems(FXCollections.observableArrayList(PlaylistContainer.getInstance().getPlayList()));
+        List<Song> songList = PlaylistContainer.getInstance().getPlayList().stream().sorted().toList();
+        songListView.setItems(FXCollections.observableArrayList(songList));
     }
 
     public void reload(Song songToSelect) {

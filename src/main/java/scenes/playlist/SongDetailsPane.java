@@ -199,9 +199,6 @@ public class SongDetailsPane extends GridPane {
                 }
             }
         });
-/*        tempoSpinner.valueProperty().addListener((obs, oldVal, newVal) -> {
-            System.out.println("Tempo changed to " + newVal);
-        }); */
 
         row++;
         add(scaleLabel, 0, row, 1, 1);

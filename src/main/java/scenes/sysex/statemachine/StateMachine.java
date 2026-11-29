@@ -31,10 +31,9 @@ public class StateMachine {
 
     private void handleStateChange(States state, boolean executeOn) {
         if (actionsPane != null) {
+            actionsPane.hideAllButtons();
             if (executeOn) {
-                actionsPane.showButton("Execute", true);
-            } else {
-                actionsPane.hideAllButtons();
+                actionsPane.showButtonDoubleName("Execute", "Play", true);
             }
 
             switch (state) {
@@ -49,7 +48,7 @@ public class StateMachine {
                     actionsPane.showButton("New", true);
                     actionsPane.showButton("Delete", true);
                     actionsPane.showButton("Update", true);
-                    actionsPane.showButton("Execute", true);
+                    actionsPane.showButtonDoubleName("Execute", "Play", true);
                     break;
                 case NEW:
                     actionsPane.showButton("New", true);
@@ -57,7 +56,7 @@ public class StateMachine {
                 case SELECT:
                     actionsPane.showButton("New", true);
                     actionsPane.showButton("Delete", true);
-                    actionsPane.showButton("Execute", true);
+                    actionsPane.showButtonDoubleName("Execute", "Play", true);
                     break;
             }
         }

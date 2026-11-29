@@ -44,7 +44,7 @@ public class ExecuteConsumer<T extends NameEntity, P extends Pane>  extends Name
                 service.cancel();
             }
 
-            actionsPane.renameActionButtonName("Stop", "Execute");
+            actionsPane.renameActionButtonName("Stop", "Play");
 
             AppInfo.INSTANCE.setKeyboardService(null);
         } else {
@@ -53,7 +53,7 @@ public class ExecuteConsumer<T extends NameEntity, P extends Pane>  extends Name
             } else {
                 Registry.getInstance().showStatus("Playing the playlist");
                 CommunicationMessage.getInstance().showMessage(ACTION, MONITOR_ACTION_CLEAR);
-                actionsPane.renameActionButtonName("Execute", "Stop");
+                actionsPane.renameActionButtonName("Play", "Stop");
 
                 service = new KeyboardPlayService();
                 AppInfo.INSTANCE.setKeyboardService(service);

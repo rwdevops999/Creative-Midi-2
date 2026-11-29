@@ -40,7 +40,7 @@ public class PlaylistPane extends BorderPane {
                 new AddConsumer<Song, Pane>("Add"),
                 new DeleteConsumer<Song, Pane>("Delete"),
                 new UpdateConsumer<Song, Pane>("Update"),
-                new ExecuteConsumer<Song, Pane>("Execute"),
+                new ExecuteConsumer<Song, Pane>("Play"),
         };
 
         SceneActionsPane actionsPane = new SceneActionsPane(this, 20, 100, consumers, this::getEntity);

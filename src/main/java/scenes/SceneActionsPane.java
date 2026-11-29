@@ -71,10 +71,19 @@ public class SceneActionsPane extends VBox {
         getChildren().forEach(node -> node.setVisible(false));
     }
 
-    public void showButton(String name, boolean show) {
+    public boolean showButton(String name, boolean show) {
         Button button = (Button)lookup("#" + name);
         if (button != null) {
           button.setVisible(show);
+          return true;
+        }
+
+        return false;
+    }
+
+    public void showButtonDoubleName(String name1, String name2, boolean show) {
+        if (! showButton(name1, show)) {
+            showButton(name2, show);
         }
     }
 

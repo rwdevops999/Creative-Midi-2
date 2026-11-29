@@ -4,7 +4,6 @@ import fx.component.SceneSelectButton;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.VPos;
-import javafx.scene.Scene;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.RowConstraints;
@@ -12,7 +11,7 @@ import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.eventlist.EventListScene;
-import scenes.merge_upload.MergeUploadScene;
+import scenes.upload.UploadScene;
 import scenes.playlist.PlaylistScene;
 import scenes.sysex.SysexScene;
 import scenes.voice.VoiceScene;
@@ -67,7 +66,7 @@ public class MainSceneActionsPane extends GridPane {
         add(new SceneSelectButton(parentScene, ICON_SIZE, "eventListButton", "handle events", "event-list", new EventListScene()), 2, 0);
         add(new SceneSelectButton(parentScene, ICON_SIZE, "voiceButton", "search voices", "voice_search", new VoiceScene()), 3, 0);
         add(new SceneSelectButton(parentScene, ICON_SIZE, "playlistButton", "using the playlist", "playlist", new PlaylistScene()), 4, 0);
-        add(new SceneSelectButton(parentScene, ICON_SIZE, "mergeuploadButton", "merging and uploading", "merge-and-upload", new MergeUploadScene()), 5, 0);
+        add(new SceneSelectButton(parentScene, ICON_SIZE, "mergeuploadButton", "merging and uploading", "merge-and-upload", new UploadScene()), 5, 0);
 
         if (AppInfo.INSTANCE.isTestMode()) {
             add(new SceneSelectButton(parentScene, ICON_SIZE, "test1Button", "test 1", "test1", "Test1"), 3, 1);

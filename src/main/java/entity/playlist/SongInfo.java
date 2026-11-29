@@ -71,4 +71,5 @@ public class SongInfo implements Serializable {
     public boolean isEmpty() {
         return performer.isEmpty();
     }
+
 }
