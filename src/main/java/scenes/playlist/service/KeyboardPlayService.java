@@ -64,11 +64,15 @@ public class KeyboardPlayService extends Service<Void> {
     private Map<ByteBuffer, ByteBuffer> mappingsMap = new HashMap<>();
     private Map<ByteBuffer, String> mappingsNameMap = new HashMap<>();
 
+    private int part = 1;
+
     private void processSongInformation(String songName) {
         logger.debug("PROCESSING SONG: {}", songName);
 
         if (! songName.equals(selectedSong)) {
+            part = 1;
             logger.debug("THIS IS NOT THE SAME SONG AS IS PLAYING: {}", songName);
+            System.out.println("NEW SONG NAME => PART is 1");
 
             songControl = new SongControl(songName);
 
@@ -136,6 +140,38 @@ public class KeyboardPlayService extends Service<Void> {
                 songIsValid = true;
                 logger.debug("SET SONG AS CURRENT SELECTED: {}", songName);
                 selectedSong = songName;
+            }
+        } else {
+            System.out.println("SONG NAME IS THE SAME => UPDATE PART");
+            part++;
+            System.out.println("LOOKING UP SONG WITH PART : " + (songName+part));
+            Song song = playlistContainer.getSongByName(songName+part);
+            if (song != null) {
+                System.out.println("SONG WITH PART FOUND : " + (songName+part));
+                if (! song.getMappings().isEmpty()) {
+                    System.out.println("=> HAS MAPPINGS");
+                    logger.debug("SETTING UP MAPPINGS: {}", songName);
+                    for (SongMapping songMapping : song.getMappings()) {
+                        mappingsMap.put(
+                                ByteBuffer.wrap(songMapping.getReceive().getContent().getBytes()),
+                                ByteBuffer.wrap(songMapping.getReply().getContent().getBytes()));
+                        mappingsNameMap.put(
+                                ByteBuffer.wrap(songMapping.getReceive().getContent().getBytes()), songMapping.getReceive().getName()
+                        );
+                        mappingsNameMap.put(
+                                ByteBuffer.wrap(songMapping.getReply().getContent().getBytes()), songMapping.getReply().getName()
+                        );
+                    }
+                }
+
+                if (! song.getPostMappings().isEmpty()) {
+                    System.out.println("=> HAS POST MAPPINGS");
+                    logger.debug("SETTING UP POST-MAPPINGS: {}", songName);
+                    songControl.setPostMappings(new ArrayList<>());
+                    songControl.getPostMappings().addAll(song.getPostMappings());
+                }
+            } else {
+                System.out.println("NO SONG WITH PART FOUND " + (songName+part) + " SO DOING NOTHING");
             }
         }
     }
