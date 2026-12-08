@@ -89,6 +89,7 @@ public class PlaylistListPane extends VBox {
         setListviewItems();
         if (songToSelect != null) {
             songListView.getSelectionModel().select(songToSelect);
+            songListView.scrollTo(songToSelect);
         } else {
             songListView.getSelectionModel().clearSelection();
             getPlaylistPane().changeState(States.IDLE);

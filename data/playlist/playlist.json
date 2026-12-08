@@ -559,4 +559,115 @@
     "reply" : "Select Registration Button 3"
   } ],
   "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "026. Una Paloma Blanca",
+  "id" : 26,
+  "songInfo" : {
+    "performer" : "George Baker Selection",
+    "tempo" : 131,
+    "scale" : {
+      "scale" : "F",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "027. Top Of The World",
+  "id" : 27,
+  "songInfo" : {
+    "performer" : "The Carpenters",
+    "tempo" : 191,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 3"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "028. In The Ghetto",
+  "id" : 28,
+  "songInfo" : {
+    "performer" : "Elvis Presley",
+    "tempo" : 89,
+    "scale" : {
+      "scale" : "A#",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "029. Dancing Queen",
+  "id" : 29,
+  "songInfo" : {
+    "performer" : "ABBA",
+    "tempo" : 100,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "030. The River",
+  "id" : 30,
+  "songInfo" : {
+    "performer" : "Bruce Springsteen",
+    "tempo" : 58,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 6"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
 } ]
