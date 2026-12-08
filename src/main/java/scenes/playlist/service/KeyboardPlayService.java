@@ -81,6 +81,9 @@ public class KeyboardPlayService extends Service<Void> {
 
             logger.debug("LOOKING UP SONG: {}", songName);
             Song song = playlistContainer.getSongByName(songName);
+            if (song == null) {
+                song = playlistContainer.getSongByName(songName+part);
+            }
 //            song.getPreMappings().stream().filter(s -> s.getContent().getParametrized() != false).findFirst().ifPresent(System.out::println);
 
             if (song != null) {
@@ -142,6 +145,7 @@ public class KeyboardPlayService extends Service<Void> {
                 selectedSong = songName;
             }
         } else {
+            // If this is too slow, do it when selecting a song and put the SongInfo into a list or Map
             System.out.println("SONG NAME IS THE SAME => UPDATE PART");
             part++;
             System.out.println("LOOKING UP SONG WITH PART : " + (songName+part));

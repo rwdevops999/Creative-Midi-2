@@ -19,8 +19,6 @@ public class SongMapping implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private Integer part;
-
     @JsonSerialize(converter = SysexToStringConverter.class)
     @JsonDeserialize(converter = StringToSysexConverter.class)
     private Sysex receive;
@@ -30,7 +28,6 @@ public class SongMapping implements Serializable {
     private Sysex reply;
 
     public SongMapping() {
-        this.part = 1;
         this.receive = null;
         this.reply = null;
     }
@@ -45,10 +42,6 @@ public class SongMapping implements Serializable {
     public SongMapping(SongMapping other) {
         this();
 
-        if (other.getPart() != null) {
-            this.part = other.getPart();
-        }
-
         if (other.getReceive() != null) {
             this.receive = other.getReceive();
         }
@@ -60,7 +53,7 @@ public class SongMapping implements Serializable {
 
     @Override
     public String toString() {
-        return "[" + this.part + "]" + this.receive.getName() + " -> " + this.reply.getName();
+        return this.receive.getName() + " -> " + this.reply.getName();
     }
 
     public boolean equals(Object obj) {

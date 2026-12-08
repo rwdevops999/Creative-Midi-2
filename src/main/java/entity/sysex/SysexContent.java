@@ -77,7 +77,7 @@ public class SysexContent implements Serializable {
                 try {
                     return HexFormat.of().parseHex(cleanHex);
                 } catch (Exception e) {
-                    logger.error("Exception. CAUSE {}", e.getMessage());
+                    logger.error("Exception. CAUSE {} ... SYSEX can be parameterized: {}. If So, ignore this", e.getMessage(), sysex);
                 }
 
                 return bytes;

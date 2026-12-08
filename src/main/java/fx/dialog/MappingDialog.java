@@ -45,12 +45,12 @@ public class MappingDialog extends Dialog<SongMapping> {
         content.setHgap(10);
         content.setVgap(10);
 
-        Label partLabel = new Label("Part");
+/*        Label partLabel = new Label("Part");
         content.add(partLabel, 0, 0);
 
         Spinner<Integer> partSpinner = new Spinner<>(1, 10, 1);
         content.add(partSpinner, 1, 0);
-
+*/
         Label receiveLabel = new Label("Receive");
         content.add(receiveLabel, 0, 1);
 

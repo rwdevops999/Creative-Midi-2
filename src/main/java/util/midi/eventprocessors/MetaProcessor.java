@@ -51,24 +51,24 @@ public class MetaProcessor {
         ColorScheme.addColorsToScheme(colors);
 
         // --- 1-Byte Standard IDs ---
-        MANUFACTUROR_REGISTRY.put("0x01", "Sequential Circuits");
-        MANUFACTUROR_REGISTRY.put("0x04", "Moog Music");
-        MANUFACTUROR_REGISTRY.put("0x06", "Lexicon");
-        MANUFACTUROR_REGISTRY.put("0x41", "Roland Corporation");
-        MANUFACTUROR_REGISTRY.put("0x42", "Korg Inc.");
-        MANUFACTUROR_REGISTRY.put("0x43", "Yamaha Corporation");
-        MANUFACTUROR_REGISTRY.put("0x47", "Akai Professional");
+        MANUFACTUROR_REGISTRY.put("01", "Sequential Circuits");
+        MANUFACTUROR_REGISTRY.put("04", "Moog Music");
+        MANUFACTUROR_REGISTRY.put("06", "Lexicon");
+        MANUFACTUROR_REGISTRY.put("41", "Roland Corporation");
+        MANUFACTUROR_REGISTRY.put("42", "Korg Inc.");
+        MANUFACTUROR_REGISTRY.put("43", "Yamaha Corporation");
+        MANUFACTUROR_REGISTRY.put("47", "Akai Professional");
 
         // --- 3-Byte Extended IDs (0x00XXXX) ---
-        MANUFACTUROR_REGISTRY.put("0x00000E", "Apple Inc.");
-        MANUFACTUROR_REGISTRY.put("0x000041", "Cakewalk / Twelve Tone Systems");
-        MANUFACTUROR_REGISTRY.put("0x00010B", "Propellerhead Software");
-        MANUFACTUROR_REGISTRY.put("0x00015B", "Steinberg Media Technologies");
-        MANUFACTUROR_REGISTRY.put("0x002011", "Gibson Guitar");
-        MANUFACTUROR_REGISTRY.put("0x00206B", "Arturia");
+        MANUFACTUROR_REGISTRY.put("00000E", "Apple Inc.");
+        MANUFACTUROR_REGISTRY.put("000041", "Cakewalk / Twelve Tone Systems");
+        MANUFACTUROR_REGISTRY.put("00010B", "Propellerhead Software");
+        MANUFACTUROR_REGISTRY.put("00015B", "Steinberg Media Technologies");
+        MANUFACTUROR_REGISTRY.put("002011", "Gibson Guitar");
+        MANUFACTUROR_REGISTRY.put("00206B", "Arturia");
 
         // --- Special IDs ---
-        MANUFACTUROR_REGISTRY.put("0x7D", "Educational / Research Use (Non-Commercial)");
+        MANUFACTUROR_REGISTRY.put("7D", "Educational / Research Use (Non-Commercial)");
     }
 
     /**
@@ -81,6 +81,8 @@ public class MetaProcessor {
 
         midiEventInfo.setColor(getColor("meta"));
         midiEventInfo.setMessage(SysexToHexStringConvertor.convertToHexString(message.getMessage()));
+
+        String msg = SysexToHexStringConvertor.convertToHexString(message.getMessage());
 
         int type = message.getType();
         byte[] data = message.getData();
@@ -102,7 +104,7 @@ public class MetaProcessor {
             case 0x59 -> handleKeySignature(data, midiEventInfo);
             case 0x7F -> {
                 handleSequencer(data, midiEventInfo);
-                result = false;
+                result = true;
             }
 
             default -> handleUnknowMessage(type, midiEventInfo);
@@ -280,6 +282,120 @@ public class MetaProcessor {
 
         String vendorId = MANUFACTUROR_REGISTRY.getOrDefault(manufacturerId, "Unknown Manufacturer");
         midiEventInfo.setComment(vendorId);
+
+        switch (manufacturerId) {
+            case "43":
+                handleYamahaMetaEvent(data, midiEventInfo);
+                break;
+            default:
+                System.out.println("Unknow Manufacturer Meta Event");
+                break;
+        }
+    }
+
+    private static void handleYamahaMetaEvent(byte[] data, MidiEventInfo midiEventInfo) {
+        System.out.println("Yamaha Meta Event");
+
+        int type = data[1] & 0xFF;
+
+        switch (type) {
+            case 0x7B :
+                handleYamahaXFFormat(data, midiEventInfo);
+                break;
+            case 0x73 :
+                midiEventInfo.setDescription("Song Meta");
+                break;
+            case 0x76 :
+                midiEventInfo.setDescription("SFF Format");
+                break;
+            case 0x7E :
+                midiEventInfo.setDescription("Vocal Harmony");
+                break;
+            case 0x71 :
+                midiEventInfo.setDescription("XG Extended");
+                break;
+            default:
+                handleUnknownYamahaMetaEvent(type, midiEventInfo);
+                break;
+        }
+    }
+
+    private static void handleYamahaXFFormat(byte[] data, MidiEventInfo midiEventInfo) {
+        if ((data[2] & 0xFF) == 0x01) {
+            // CHORD NAMES
+            midiEventInfo.setEventEventKey(META_CHORD_NAME);
+            midiEventInfo.setDescription(decodeXfChord(data[3], data[4], data[5], data[6]));
+        } else {
+            midiEventInfo.setDescription("Not Handled Yamaha Format");
+        }
+    }
+
+    private static final String[] XF_ACCIDENTALS = {"bbb", "bb", "b", "", "#", "##", "###"};
+    private static final String[] XF_NOTES = {"", "C", "D", "E", "F", "G", "A", "B"};
+
+    private static final Map<Integer, String> XF_CHORD_TYPES = Map.ofEntries(
+            Map.entry(0x00, ""),        // Major
+            Map.entry(0x01, "6"),
+            Map.entry(0x02, "M7"),
+            Map.entry(0x03, "M7(#11)"),
+            Map.entry(0x04, "(9)"),
+            Map.entry(0x05, "M7(9)"),
+            Map.entry(0x06, "6(9)"),
+            Map.entry(0x07, "aug"),
+            Map.entry(0x08, "m"),       // Minor
+            Map.entry(0x09, "m6"),
+            Map.entry(0x0A, "m7"),
+            Map.entry(0x0B, "m7b5"),
+            Map.entry(0x0C, "m(9)"),
+            Map.entry(0x0D, "m7(9)"),
+            Map.entry(0x0E, "m7(11)"),
+            Map.entry(0x0F, "mM7"),
+            Map.entry(0x10, "mM7(9)"),
+            Map.entry(0x11, "dim"),
+            Map.entry(0x12, "dim7"),
+            Map.entry(0x13, "7"),
+            Map.entry(0x14, "7sus4"),
+            Map.entry(0x15, "7b5"),
+            Map.entry(0x16, "7(9)"),
+            Map.entry(0x17, "7(#11)"),
+            Map.entry(0x18, "7(13)"),
+            Map.entry(0x19, "7(b9)"),
+            Map.entry(0x1A, "7(b13)"),
+            Map.entry(0x1B, "7(#9)"),
+            Map.entry(0x1C, "M7aug"),
+            Map.entry(0x1D, "7aug"),
+            Map.entry(0x1E, "1+8"),
+            Map.entry(0x1F, "1+5"),
+            Map.entry(0x20, "sus4"),
+            Map.entry(0x21, "1+2+5"),
+            Map.entry(0x22, "N.C.")
+    );
+
+    private static String decodeXfChord(int cr, int ct, int bn, int bt) {
+        if (cr == 0x7F || ct == 0x7F || ct == 0x22) {
+            return "N.C.";
+        }
+
+        String root = decodeXfNote(cr);
+        String quality = XF_CHORD_TYPES.getOrDefault(ct, String.format("?(0x%02X)", ct));
+        String chord = root + quality;
+
+        // Append slash-chord bass note if present (e.g., C/G)
+        if (bn != 0x7F) {
+            chord += "/" + decodeXfNote(bn);
+        }
+
+        return chord;
+    }
+
+    private static String decodeXfNote(int noteByte) {
+        int accidentalIdx = (noteByte >> 4) & 0x07;
+        int noteIdx = noteByte & 0x0F;
+
+        String note = (noteIdx >= 1 && noteIdx < XF_NOTES.length) ? XF_NOTES[noteIdx] : "?";
+        String accidental = (accidentalIdx < XF_ACCIDENTALS.length) ? XF_ACCIDENTALS[accidentalIdx] : "";
+
+        return note + accidental;
     }
 
     /*
@@ -291,6 +407,13 @@ public class MetaProcessor {
         midiEventInfo.setColor(getColor("meta", "unknown or error"));
 
         midiEventInfo.setDescription("Unknown META event");
+        midiEventInfo.setComment(String.format("%02X", type));
+    }
+
+    private static void handleUnknownYamahaMetaEvent(int type, MidiEventInfo midiEventInfo) {
+        midiEventInfo.setColor(getColor("meta", "unknown or error"));
+
+        midiEventInfo.setDescription("Unknown Yamaha META event");
         midiEventInfo.setComment(String.format("%02X", type));
     }
 

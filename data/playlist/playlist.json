@@ -15,7 +15,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -37,7 +36,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -59,7 +57,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -81,11 +78,9 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 7"
   } ],
@@ -107,11 +102,9 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 3"
   } ],
@@ -133,11 +126,9 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -159,7 +150,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -181,11 +171,9 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 5"
   } ],
@@ -207,11 +195,9 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 6"
   } ],
@@ -233,11 +219,9 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 4"
   } ],
@@ -259,11 +243,9 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 6"
   } ],
@@ -285,7 +267,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -307,7 +288,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -329,7 +309,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -351,7 +330,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -373,7 +351,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -395,11 +372,9 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 3"
   } ],
@@ -421,11 +396,9 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 3"
   } ],
@@ -447,11 +420,9 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 5"
   } ],
@@ -473,11 +444,9 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -499,7 +468,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -521,7 +489,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -543,7 +510,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -565,7 +531,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -587,11 +552,9 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 3"
   } ],
@@ -613,7 +576,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -635,11 +597,9 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 3"
   } ],
@@ -661,7 +621,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -683,7 +642,6 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   } ],
@@ -705,13 +663,56 @@
   },
   "preMappings" : [ "XG System On", "Tempo" ],
   "mappings" : [ {
-    "part" : 1,
     "receive" : "Intro I Off",
     "reply" : "Select Registration Button 2"
   }, {
-    "part" : 1,
     "receive" : "Intro II Off",
     "reply" : "Select Registration Button 6"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "031. Buona Sera1",
+  "id" : 31,
+  "songInfo" : {
+    "performer" : "Andre Hazes",
+    "tempo" : 120,
+    "scale" : {
+      "scale" : "G",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 3"
+  } ],
+  "postMappings" : [ ]
+}, {
+  "name" : "031. Buona Sera2",
+  "id" : 31,
+  "songInfo" : {
+    "performer" : "Andre Hazes",
+    "tempo" : 205,
+    "scale" : {
+      "scale" : "G",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ ],
+  "mappings" : [ {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 1"
   } ],
   "postMappings" : [ "All Parameter Reset" ]
 } ]

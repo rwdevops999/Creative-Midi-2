@@ -51,7 +51,16 @@ public class PlaylistListPane extends VBox {
             if (event != null && AppEvent.AppEventType.SONG.equals(event.type())) {
                 String songName = (String)event.data();
 
-                if (! PlaylistContainer.getInstance().contains(songName)) {
+                int part = 1;
+
+                boolean available = false;
+                available = PlaylistContainer.getInstance().contains(songName);
+                if (! available) {
+                    songName = songName+part;
+                    available = PlaylistContainer.getInstance().contains(songName);
+                }
+
+                if (! available) {
                     DialogFactory.getInstance().renderErrorDialog("Song is not in playlist");
                 } else {
                     // This should trigger the change listener in (1)
