@@ -11,10 +11,7 @@ import javafx.concurrent.Task;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.VPos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.ProgressBar;
+import javafx.scene.control.*;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.RowConstraints;
@@ -70,6 +67,9 @@ public class MergePane extends GridPane {
 
     private StringProperty midi1FileProperty = new SimpleStringProperty("");
     private StringProperty midi2FileProperty = new SimpleStringProperty("");
+    private StringProperty mergedFileProperty = new SimpleStringProperty("");
+
+    private BooleanProperty skipEmptyBarsProperty = new SimpleBooleanProperty(false);
 
     private boolean midi1Selected = false;
     private boolean midi2Selected = false;
@@ -84,8 +84,10 @@ public class MergePane extends GridPane {
 
         int row = 0;
 
+        // UPLOAD MIDI 1
         row += 1;
         Button loadMidi1FileButton = new Button("Load Midi To Start ...");
+        loadMidi1FileButton.setMaxWidth(Double.MAX_VALUE);
         loadMidi1FileButton.setOnAction(event -> {
             fileChooser.getExtensionFilters().clear();
             fileChooser.getExtensionFilters().add(
@@ -113,10 +115,35 @@ public class MergePane extends GridPane {
         );
         add (midi1FilenameLabel, 2, row, 5, 1);
 
-        // midi uploading
-        row += 1;
+
+        row++;
+        ImageButton mergeButton = new ImageButton("icons/merge.png", 100, 100);
+        mergeButton.disableProperty().bindBidirectional(mergeButtonDisabledProperty);
+        mergeButton.setOnAction(event -> {
+            MidiMerger merger = new MidiMerger();
+            try {
+//                String mergedFile = merger.mergeMidiParallel(midi1FileProperty.get(), midi2FileProperty.get(), skipEmptyBarsProperty.get());
+                String mergedFile = "C:\\Users\\SX600\\Idea\\Creative Midi 2\\data\\work\\MERGING\\Buona Sera1_2026-12-07_20-48-20.mid";
+                mergedFileProperty.set(mergedFile);
+            } catch (Exception e) {
+                logger.error("Exception. CAUSE {}", e.getMessage());
+            }
+        });
+        add (mergeButton, 0, row, 2, 1);
+
+        Label mergedFilenameLabel = new Label();
+        mergedFilenameLabel.textProperty().bind(
+                mergedFileProperty.map(path -> path != null ? FilenameUtils.getBaseName(path) : "")
+        );
+        add (mergedFilenameLabel, 2, row, 5, 1);
+
+
+
+        // UPLOAD MIDI 2
+        row += 2;
 
         Button loadMidi2FileButton = new Button("Load Midi To Merge ...");
+        loadMidi2FileButton.setMaxWidth(Double.MAX_VALUE);
         loadMidi2FileButton.setOnAction(event -> {
             fileChooser.getExtensionFilters().clear();
             fileChooser.getExtensionFilters().add(
@@ -145,17 +172,11 @@ public class MergePane extends GridPane {
         add (midi2FilenameLabel, 2, row, 5, 1);
 
         row++;
-        ImageButton mergeButton = new ImageButton("icons/merge.png", 100, 100);
-        mergeButton.disableProperty().bindBidirectional(mergeButtonDisabledProperty);
-        mergeButton.setOnAction(event -> {
-            MidiMerger merger = new MidiMerger();
-            try {
-                String mergedFile = merger.mergeMidiParallel(midi1FileProperty.get(), midi2FileProperty.get(), true);
-            } catch (Exception e) {
-                logger.error("Exception. CAUSE {}", e.getMessage());
-            }
-        });
-        add (mergeButton, 0, row, 2, 1);
+        CheckBox skipEmptyBarsCheckBox = new CheckBox("Skip Empty Bars");
+        skipEmptyBarsCheckBox.selectedProperty().bindBidirectional(skipEmptyBarsProperty);
+        skipEmptyBarsCheckBox.setMaxWidth(Double.MAX_VALUE);
+        add (skipEmptyBarsCheckBox, 0, row, 2, 1);
+
 
         logger.debug("Built {}", getId());
     }
