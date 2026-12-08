@@ -294,8 +294,6 @@ public class MetaProcessor {
     }
 
     private static void handleYamahaMetaEvent(byte[] data, MidiEventInfo midiEventInfo) {
-        System.out.println("Yamaha Meta Event");
-
         int type = data[1] & 0xFF;
 
         switch (type) {

@@ -2,6 +2,7 @@ package scenes.eventlist.editor;
 
 import entity.events.FilterBlock;
 import entity.midi.MidiEventInfo;
+import entity.voice.Patch;
 import fx.dialog.DialogFactory;
 import fx.dialog.EventDetailDialog;
 import javafx.beans.property.BooleanProperty;
@@ -32,6 +33,7 @@ import java.util.stream.Collectors;
 import static util.Util.setPaneHeightAsPercentage;
 import static util.Util.showSmallPaneBorder;
 import static util.app.colors.ColorScheme.getColor;
+import static util.midi.EventKeyType.META_CHORD_NAME;
 
 public class FileEditorPane extends VBox {
     private static final Logger logger = LoggerFactory.getLogger(FileEditorPane.class);
@@ -185,6 +187,8 @@ public class FileEditorPane extends VBox {
     }
 
     private final BooleanProperty contextMenuItemDisable = new SimpleBooleanProperty(true);
+    private final BooleanProperty editChordMenuItemDisable = new SimpleBooleanProperty(true);
+
     private void createContextMenu(TableView<MidiEventInfo> table) {
         ContextMenu contextMenu = new ContextMenu();
         MenuItem deleteEvent = new MenuItem("Delete");
@@ -219,6 +223,48 @@ public class FileEditorPane extends VBox {
             }
         });
         contextMenu.getItems().add(infoEvent);
+
+        Menu chordSubMenu = new Menu("Chord");
+        chordSubMenu.disableProperty().bindBidirectional(contextMenuItemDisable);
+        chordSubMenu.setOnAction(e -> {
+    /*            List<MidiEventInfo> selectedEvents = table.getSelectionModel().getSelectedItems();
+
+            if (!selectedEvents.isEmpty()) {
+                EventDetailDialog dialog = new EventDetailDialog(selectedEvents.get(0));
+                dialog.showAndWait();
+            } */
+        });
+
+        chordSubMenu.setOnShowing(event -> {
+            MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
+            editChordMenuItemDisable.set(! META_CHORD_NAME.equals(selectedEvent.getEventEventKey()));
+        });
+
+        MenuItem addChordEvent = new MenuItem("Add");
+//        chordEvent.disableProperty().bindBidirectional(contextMenuItemDisable);
+        addChordEvent.setOnAction(e -> {
+    /*            List<MidiEventInfo> selectedEvents = table.getSelectionModel().getSelectedItems();
+
+            if (!selectedEvents.isEmpty()) {
+                EventDetailDialog dialog = new EventDetailDialog(selectedEvents.get(0));
+                dialog.showAndWait();
+            } */
+        });
+
+        MenuItem editChordEvent = new MenuItem("Edit");
+        editChordEvent.disableProperty().bindBidirectional(editChordMenuItemDisable);
+        editChordEvent.setOnAction(e -> {
+    /*            List<MidiEventInfo> selectedEvents = table.getSelectionModel().getSelectedItems();
+
+            if (!selectedEvents.isEmpty()) {
+                EventDetailDialog dialog = new EventDetailDialog(selectedEvents.get(0));
+                dialog.showAndWait();
+            } */
+        });
+
+        chordSubMenu.getItems().addAll(addChordEvent, editChordEvent);
+
+        contextMenu.getItems().add(chordSubMenu);
 
         table.setContextMenu(contextMenu);
     }
