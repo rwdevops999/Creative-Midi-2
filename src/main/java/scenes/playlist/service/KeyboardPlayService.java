@@ -116,7 +116,7 @@ public class KeyboardPlayService extends Service<Void> {
                                 ByteBuffer.wrap(songMapping.getReceive().getContent().getBytes()), songMapping.getReceive().getName()
                         );
                         mappingsNameMap.put(
-                                ByteBuffer.wrap(songMapping.getReply().getContent().getBytes()), songMapping.getReceive().getName()
+                                ByteBuffer.wrap(songMapping.getReply().getContent().getBytes()), songMapping.getReply().getName()
                         );
                     }
                 }
