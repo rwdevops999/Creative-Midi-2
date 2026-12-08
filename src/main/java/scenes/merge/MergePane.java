@@ -122,8 +122,8 @@ public class MergePane extends GridPane {
         mergeButton.setOnAction(event -> {
             MidiMerger merger = new MidiMerger();
             try {
-//                String mergedFile = merger.mergeMidiParallel(midi1FileProperty.get(), midi2FileProperty.get(), skipEmptyBarsProperty.get());
-                String mergedFile = "C:\\Users\\SX600\\Idea\\Creative Midi 2\\data\\work\\MERGING\\Buona Sera1_2026-12-07_20-48-20.mid";
+                String mergedFile = merger.mergeMidiParallel(midi1FileProperty.get(), midi2FileProperty.get(), skipEmptyBarsProperty.get());
+//                String mergedFile = "C:\\Users\\SX600\\Idea\\Creative Midi 2\\data\\work\\MERGING\\Buona Sera1_2026-12-07_20-48-20.mid";
                 mergedFileProperty.set(mergedFile);
             } catch (Exception e) {
                 logger.error("Exception. CAUSE {}", e.getMessage());
