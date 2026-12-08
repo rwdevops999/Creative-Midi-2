@@ -93,6 +93,7 @@ public class PlaylistListPane extends VBox {
         } else {
             songListView.getSelectionModel().clearSelection();
             getPlaylistPane().changeState(States.IDLE);
+            getPlaylistPane().getPlaylistDetailsPane().getSongDetailsPane().setSong(null, false);
         }
     }
 

@@ -231,6 +231,8 @@ public class SongDetailsPane extends GridPane {
             fillDatasources(song);
             addComponents();
         } else {
+            getChildren().clear();
+
             workingSong = null;
             AppInfo.INSTANCE.setCurrentSong(null);
             getPlaylistDetailsPane().getSongMappingsPane().setSong(null);

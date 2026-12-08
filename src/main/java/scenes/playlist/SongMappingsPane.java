@@ -257,6 +257,7 @@ public class SongMappingsPane extends HBox {
             buildPane(song);
         } else {
             currentSong = null;
+            getChildren().clear();
         }
 
         preMappingProperty.addListener(preMappingListener);
