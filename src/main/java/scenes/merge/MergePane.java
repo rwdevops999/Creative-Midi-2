@@ -69,7 +69,7 @@ public class MergePane extends GridPane {
     private StringProperty midi2FileProperty = new SimpleStringProperty("");
     private StringProperty mergedFileProperty = new SimpleStringProperty("");
 
-    private BooleanProperty skipEmptyBarsProperty = new SimpleBooleanProperty(false);
+    private BooleanProperty skipEmptyBarsProperty = new SimpleBooleanProperty(true);
 
     private boolean midi1Selected = false;
     private boolean midi2Selected = false;
@@ -111,9 +111,9 @@ public class MergePane extends GridPane {
 
         Label midi1FilenameLabel = new Label();
         midi1FilenameLabel.textProperty().bind(
-                midi1FileProperty.map(path -> path != null ? FilenameUtils.getBaseName(path) : "")
+                midi1FileProperty.map(path -> (path != null && ! path.isEmpty()) ? ("⬇ " + FilenameUtils.getBaseName(path)) : "")
         );
-        add (midi1FilenameLabel, 2, row, 5, 1);
+        add (midi1FilenameLabel, 3, row, 5, 1);
 
 
         row++;
@@ -133,11 +133,9 @@ public class MergePane extends GridPane {
 
         Label mergedFilenameLabel = new Label();
         mergedFilenameLabel.textProperty().bind(
-                mergedFileProperty.map(path -> path != null ? FilenameUtils.getBaseName(path) : "")
+                mergedFileProperty.map(path -> (path != null && ! path.isEmpty()) ? ("⛙ " + FilenameUtils.getBaseName(path)) : "")
         );
-        add (mergedFilenameLabel, 2, row, 5, 1);
-
-
+        add (mergedFilenameLabel, 3, row, 5, 1);
 
         // UPLOAD MIDI 2
         row += 2;
@@ -167,9 +165,9 @@ public class MergePane extends GridPane {
 
         Label midi2FilenameLabel = new Label();
         midi2FilenameLabel.textProperty().bind(
-                midi2FileProperty.map(path -> path != null ? FilenameUtils.getBaseName(path) : "")
+                midi2FileProperty.map(path -> (path != null && ! path.isEmpty()) ? ("⬆ " + FilenameUtils.getBaseName(path)) : "")
         );
-        add (midi2FilenameLabel, 2, row, 5, 1);
+        add (midi2FilenameLabel, 3, row, 5, 1);
 
         row++;
         CheckBox skipEmptyBarsCheckBox = new CheckBox("Skip Empty Bars");
