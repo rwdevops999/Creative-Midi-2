@@ -1,9 +1,6 @@
 package util.midi;
 
-import javax.sound.midi.MidiEvent;
-import javax.sound.midi.MidiMessage;
-import javax.sound.midi.Sequence;
-import javax.sound.midi.Track;
+import javax.sound.midi.*;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -27,32 +24,52 @@ public class MidiFileWriter {
                 java.io.ByteArrayOutputStream trackBuffer = new java.io.ByteArrayOutputStream();
                 long previousTick = 0;
 
+                long lastTick = 0;
+
                 for (int i = 0; i < track.size(); i++) {
                     MidiEvent event = track.get(i);
                     MidiMessage msg = event.getMessage();
 
-                    // calculate the delta time (tome since previous event on this track)
-                    long deltaTime = event.getTick() - previousTick;
+                    // Skip End-of-Track (0x2F) during main loop; write it once at the very end
+                    if (msg instanceof MetaMessage meta && meta.getType() == 0x2F) {
+                        if (event.getTick() > lastTick) {
+                            lastTick = event.getTick();
+                        }
+                        continue;
+                    }
+
+                    long deltaTime = Math.max(0, event.getTick() - previousTick);
                     writeVariableLengthInt(trackBuffer, deltaTime);
 
-                    // retrieve the raw bytes if the MIDI-message
                     byte[] messageBytes = msg.getMessage();
                     int length = msg.getLength();
 
-                    // Java's MetaMessage.getMessage() doesn't always pass the status byte.
-                    // therefore we check this to prevent byte-shifting:
-                    if (length > 0 && (messageBytes[0] & 0xFF) != (msg.getStatus() & 0xFF)) {
-                        // if the status byte is missing (ofter with Meta Messages), write it first
-                        trackBuffer.write(msg.getStatus());
-                    }
-
-                    // writhe the bytes of the message into the track buffer
-                    if (length > 0) {
-                        trackBuffer.write(messageBytes, 0, length);
+                    if (msg instanceof SysexMessage && length > 1 && (messageBytes[0] & 0xFF) == 0xF0) {
+                        // SMF requires: 0xF0 + variable-length byte count + remaining bytes (including 0xF7)
+                        trackBuffer.write(0xF0);
+                        writeVariableLengthInt(trackBuffer, length - 1);
+                        trackBuffer.write(messageBytes, 1, length - 1);
+                    } else {
+                        if (length > 0 && (messageBytes[0] & 0xFF) != (msg.getStatus() & 0xFF)) {
+                            trackBuffer.write(msg.getStatus());
+                        }
+                        if (length > 0) {
+                            trackBuffer.write(messageBytes, 0, length);
+                        }
                     }
 
                     previousTick = event.getTick();
+                    if (previousTick > lastTick) {
+                        lastTick = previousTick;
+                    }
                 }
+
+                // Always write End-of-Track (FF 2F 00) as the final event of MTrk
+                long eotDelta = Math.max(0, lastTick - previousTick);
+                writeVariableLengthInt(trackBuffer, eotDelta);
+                trackBuffer.write(0xFF);
+                trackBuffer.write(0x2F);
+                trackBuffer.write(0x00);
 
                 // write the track header (MTrk) and the exact length to the file
                 fos.write("MTrk".getBytes());

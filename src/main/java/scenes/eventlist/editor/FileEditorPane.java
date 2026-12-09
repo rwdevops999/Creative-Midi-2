@@ -1,10 +1,14 @@
 package scenes.eventlist.editor;
 
+import entity.events.ChordMbtPosition;
+import entity.events.ChordResult;
 import entity.events.FilterBlock;
 import entity.midi.MidiEventInfo;
 import entity.voice.Patch;
+import fx.dialog.ChordMappingDialog;
 import fx.dialog.DialogFactory;
 import fx.dialog.EventDetailDialog;
+import fx.dialog.MappingDialog;
 import javafx.animation.AnimationTimer;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -25,20 +29,21 @@ import util.app.colors.ColorScheme;
 import util.device.DeviceScanner;
 import util.midi.EventKeyType;
 import util.midi.MidiHelper;
+import util.midi.MidiTimingHelper;
 import util.midi.MidiWriter;
+import util.properties.AppProperties;
 
 import javax.sound.midi.*;
+import java.awt.Color;
 import java.io.File;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Queue;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static util.Util.setPaneHeightAsPercentage;
 import static util.Util.showSmallPaneBorder;
 import static util.app.colors.ColorScheme.getColor;
 import static util.midi.EventKeyType.META_CHORD_NAME;
+import static util.properties.PropertyKeys.TARGET_PPQ;
 
 public class FileEditorPane extends VBox {
     private static final Logger logger = LoggerFactory.getLogger(FileEditorPane.class);
@@ -194,6 +199,8 @@ public class FileEditorPane extends VBox {
     private final BooleanProperty contextMenuItemDisable = new SimpleBooleanProperty(true);
     private final BooleanProperty editChordMenuItemDisable = new SimpleBooleanProperty(true);
 
+    private int selectedEventIndex = -1;
+
     private void createContextMenu(TableView<MidiEventInfo> table) {
         ContextMenu contextMenu = new ContextMenu();
         MenuItem deleteEvent = new MenuItem("Delete");
@@ -231,14 +238,6 @@ public class FileEditorPane extends VBox {
 
         Menu chordSubMenu = new Menu("Chord");
         chordSubMenu.disableProperty().bindBidirectional(contextMenuItemDisable);
-        chordSubMenu.setOnAction(e -> {
-    /*            List<MidiEventInfo> selectedEvents = table.getSelectionModel().getSelectedItems();
-
-            if (!selectedEvents.isEmpty()) {
-                EventDetailDialog dialog = new EventDetailDialog(selectedEvents.get(0));
-                dialog.showAndWait();
-            } */
-        });
 
         chordSubMenu.setOnShowing(event -> {
             MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
@@ -246,25 +245,16 @@ public class FileEditorPane extends VBox {
         });
 
         MenuItem addChordEvent = new MenuItem("Add");
-//        chordEvent.disableProperty().bindBidirectional(contextMenuItemDisable);
         addChordEvent.setOnAction(e -> {
-    /*            List<MidiEventInfo> selectedEvents = table.getSelectionModel().getSelectedItems();
-
-            if (!selectedEvents.isEmpty()) {
-                EventDetailDialog dialog = new EventDetailDialog(selectedEvents.get(0));
-                dialog.showAndWait();
-            } */
+            MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
+            openChordDialog(selectedEvent, false);
         });
 
         MenuItem editChordEvent = new MenuItem("Edit");
         editChordEvent.disableProperty().bindBidirectional(editChordMenuItemDisable);
         editChordEvent.setOnAction(e -> {
-    /*            List<MidiEventInfo> selectedEvents = table.getSelectionModel().getSelectedItems();
-
-            if (!selectedEvents.isEmpty()) {
-                EventDetailDialog dialog = new EventDetailDialog(selectedEvents.get(0));
-                dialog.showAndWait();
-            } */
+            MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
+            openChordDialog(selectedEvent, true);
         });
 
         chordSubMenu.getItems().addAll(addChordEvent, editChordEvent);
@@ -389,17 +379,29 @@ public class FileEditorPane extends VBox {
                 }
             }
 
-            List<MidiEventInfo> sortedQueue = filteredEvents.stream()
-                    .sorted(Comparator.comparing(MidiEventInfo::getMbtPosition)).toList();
+//            List<MidiEventInfo> sortedQueue = filteredEvents.stream()
+//                    .sorted(Comparator.comparing(MidiEventInfo::getMbtPosition)).toList();
 
-            contextMenuItemDisable.set(filteredEvents.isEmpty());
+            Comparator<MidiEventInfo> comparator = Comparator
+                    .comparingLong(MidiEventInfo::getTick)
+                    .thenComparingInt(MidiEventInfo::getTrackId)
+                    .thenComparing(MidiEventInfo::getRootEventKey, Comparator.nullsLast(Comparator.naturalOrder()))
+                    .thenComparing(MidiEventInfo::getEventEventKey, Comparator.nullsLast(Comparator.naturalOrder()))
+                    .thenComparing(MidiEventInfo::getChannel, Comparator.nullsFirst(Integer::compareTo))
+                    .thenComparing(MidiEventInfo::getMessage, Comparator.nullsLast(String::compareTo));
+
+            List<MidiEventInfo> sortedQueue = filteredEvents.stream()
+                    .sorted(comparator).toList();
+
+          contextMenuItemDisable.set(filteredEvents.isEmpty());
 
             ObservableList<MidiEventInfo> data = FXCollections.observableArrayList(sortedQueue);
-            table.getItems().clear();
+//            table.getItems().clear();
             table.setItems(data);
+            table.refresh();
             table.scrollTo(0);
         } else {
-            table.getItems().clear();
+            table.setItems(FXCollections.observableArrayList());
             contextMenuItemDisable.set(true);
         }
     }
@@ -528,6 +530,208 @@ public class FileEditorPane extends VBox {
             table.getSelectionModel().clearSelection();
             table.getSelectionModel().select(lastHighlightedIndex);
         }
+    }
+
+    private static int getInitialBeatsPerBar(Sequence sequence) {
+        if (sequence == null) return 4;
+
+        for (Track track : sequence.getTracks()) {
+            for (int i = 0; i < track.size(); i++) {
+                MidiEvent event = track.get(i);
+                if (event.getMessage() instanceof MetaMessage meta && meta.getType() == 0x58) {
+                    byte[] data = meta.getData();
+                    if (data.length >= 1) {
+                        return data[0] & 0xFF; // Numerator = beats per bar
+                    }
+                }
+            }
+        }
+        return 4; // Standard MIDI default (4/4) when no 0x58 event exists
+    }
+
+    private void addToTrack(Sequence sequence, MidiEventInfo midiEventInfo, ChordResult result) {
+        Track[] tracks = sequence.getTracks();
+
+        // Validate that trackId exists in the sequence
+        int trackId = midiEventInfo.getTrackId();
+        if (trackId >= 0 && trackId < tracks.length) {
+            Track targetTrack = tracks[trackId];
+
+            ChordMbtPosition pos = result.position();
+
+            int sequencePpq = currentSequence.getResolution(); // Original PPQ of the MIDI file
+            int targetPPQ = AppProperties.getInstance().getPropertyAsInteger(TARGET_PPQ, 480);
+            long currentSequenceTick = midiEventInfo.getOriginalEvent().getTick();
+            int beatsPerBar = getBeatsPerBarAtTick(currentSequence, currentSequenceTick);
+
+            long sequenceTick = ((long) (pos.measure() - 1) * beatsPerBar * sequencePpq)
+                    + ((long) (pos.beat() - 1) * sequencePpq)
+                    + Math.round((double) pos.tick() * sequencePpq / targetPPQ);
+
+            // 2. Tick for MidiEventInfo / TableView (in targetPpq)
+            long tableTick = ((long) (pos.measure() - 1) * beatsPerBar * targetPPQ)
+                    + ((long) (pos.beat() - 1) * targetPPQ)
+                    + pos.tick();
+
+            // Strip the 3-byte SMF header (FF 7F 07) to get the 7-byte payload (43 7B 01 cr ct bn bt)
+            byte[] fullBytes = result.metaEventBytes();
+            byte[] payload = Arrays.copyOfRange(fullBytes, 3, fullBytes.length);
+
+            try {
+                MetaMessage meta = new MetaMessage(0x7F, payload, payload.length);
+                MidiEvent midiEvent = new MidiEvent(meta, sequenceTick);
+                sequence.getTracks()[trackId].add(midiEvent);
+
+                // 4. Create MidiEventInfo using tableTick
+                MidiEventInfo info = new MidiEventInfo();
+                info.setRootEventKey(EventKeyType.META);
+                info.setEventEventKey(META_CHORD_NAME);
+                info.setTick(tableTick);
+                info.setMbtPosition(String.format("%03d:%d:%04d", pos.measure(), pos.beat(), pos.tick()));
+                info.setTrackId(trackId);
+                info.setOriginalEvent(midiEvent);
+                info.setDescription(result.chordName());
+                info.setComment("XF Chord: " + result.chordName());
+                info.setMessage(result.hexString());
+                info.setColor(getColor("meta"));
+
+                insertSortedByTick(currentEvents, info);
+
+                executeFiltering();
+/*                if (selectedEventIndex != -1) {
+                    table.getSelectionModel().select(selectedEventIndex);
+                } else {
+                    table.getSelectionModel().select(0);
+                } */
+            } catch (InvalidMidiDataException e) {
+                logger.error("Exception. CAUSE {}", e.getMessage());
+            }
+        }
+    }
+
+    private void insertSortedByTick(List<MidiEventInfo> list, MidiEventInfo newInfo) {
+        int index = 0;
+        while (index < list.size() && list.get(index).getTick() <= newInfo.getTick()) {
+            index++;
+        }
+        list.add(index, newInfo);
+    }
+
+    public static int getBeatsPerBarAtTick(Sequence sequence, long targetTick) {
+        int beatsPerBar = 4;
+        long latestTsTick = -1;
+
+        for (Track track : sequence.getTracks()) {
+            for (int i = 0; i < track.size(); i++) {
+                MidiEvent event = track.get(i);
+                if (event.getTick() > targetTick) {
+                    break; // Track events are ordered by tick
+                }
+
+                if (event.getMessage() instanceof MetaMessage meta && meta.getType() == 0x58) {
+                    byte[] data = meta.getData();
+                    if (data.length >= 1 && event.getTick() >= latestTsTick) {
+                        latestTsTick = event.getTick();
+                        beatsPerBar = data[0] & 0xFF;
+                    }
+                }
+            }
+        }
+        return beatsPerBar;
+    }
+
+
+
+    public void openChordDialog(MidiEventInfo selectedInfo, boolean isEditMode) {
+        int sequencePpq = currentSequence.getResolution();
+        int targetPPQ   = AppProperties.getInstance().getPropertyAsInteger(TARGET_PPQ, 480);
+        int trackId     = (selectedInfo != null) ? selectedInfo.getTrackId() : 0;
+
+        // 1. Determine initial MBT and existing bytes
+        ChordMbtPosition initialPos = (selectedInfo != null && selectedInfo.getMbtPosition() != null)
+                ? ChordMbtPosition.parse(selectedInfo.getMbtPosition())
+                : new ChordMbtPosition(1, 1, 0);
+
+        byte[] existingBytes = null;
+        if (isEditMode && selectedInfo != null && selectedInfo.getOriginalEvent() != null
+                && selectedInfo.getOriginalEvent().getMessage() instanceof MetaMessage meta) {
+            existingBytes = meta.getData();
+        }
+
+        long refSeqTick = (selectedInfo != null && selectedInfo.getOriginalEvent() != null)
+                ? selectedInfo.getOriginalEvent().getTick()
+                : 0L;
+        int beatsPerBar = getBeatsPerBarAtTick(currentSequence, refSeqTick);
+
+        // 2. Open dialog
+        ChordMappingDialog dialog = new ChordMappingDialog(initialPos, existingBytes, beatsPerBar, targetPPQ);
+
+        dialog.showAndWait().ifPresent(result -> {
+            try {
+                ChordMbtPosition pos = result.position();
+
+                long sequenceTick = MidiTimingHelper.mbtToSequenceTick(currentSequence, pos, targetPPQ);
+
+                byte[] fullBytes = result.metaEventBytes();
+                byte[] payload   = Arrays.copyOfRange(fullBytes, 3, fullBytes.length);
+
+                Track targetTrack = currentSequence.getTracks()[trackId];
+
+                if (isEditMode && selectedInfo != null) {
+                    // --- EDIT IN PLACE (NO NEW ROW ADDED) ---
+                    MidiEvent originalEvent = selectedInfo.getOriginalEvent();
+
+                    if (originalEvent.getMessage() instanceof MetaMessage meta) {
+                        meta.setMessage(0x7F, payload, payload.length);
+                    }
+
+                    // Only remove & re-add to Track if the tick actually changed
+                    if (originalEvent.getTick() != sequenceTick) {
+                        targetTrack.remove(originalEvent);
+                        MidiEvent movedEvent = new MidiEvent(originalEvent.getMessage(), sequenceTick);
+                        targetTrack.add(movedEvent);
+                        selectedInfo.setOriginalEvent(movedEvent);
+                    }
+
+                    // Update existing MidiEventInfo fields directly
+                    selectedInfo.setTick(sequenceTick);
+                    selectedInfo.setMbtPosition(String.format("%03d:%d:%04d", pos.measure(), pos.beat(), pos.tick()));
+                    selectedInfo.setDescription(result.chordName());
+                    selectedInfo.setComment("XF Chord: " + result.chordName());
+                    selectedInfo.setMessage(result.hexString());
+
+                } else {
+                    // --- ADD NEW EVENT ---
+                    MetaMessage meta = new MetaMessage(0x7F, payload, payload.length);
+                    MidiEvent newEvent = new MidiEvent(meta, sequenceTick);
+                    targetTrack.add(newEvent);
+
+                    MidiEventInfo newInfo = new MidiEventInfo("XF Chord");
+                    newInfo.setRootEventKey(EventKeyType.META);
+                    newInfo.setEventEventKey(META_CHORD_NAME);
+                    newInfo.setTick(sequenceTick);
+                    newInfo.setMbtPosition(String.format("%03d:%d:%04d", pos.measure(), pos.beat(), pos.tick()));
+                    newInfo.setTrackId(trackId);
+                    newInfo.setOriginalEvent(newEvent);
+                    newInfo.setDescription(result.chordName());
+                    newInfo.setComment("XF Chord: " + result.chordName());
+                    newInfo.setMessage(result.hexString());
+                    newInfo.setColor(getColor("meta"));
+
+                    currentEvents.add(newInfo); // Add to your master list
+                }
+
+                // 3. Re-filter, re-sort, and refresh the TableView
+                getEventListEditorPane().getEventListPane().updateSequence(currentSequence);
+                executeFiltering();
+
+                AppInfo.INSTANCE.setMidifileChanged(true);
+
+                midiFileHasChangedCallback();
+            } catch (InvalidMidiDataException ex) {
+                ex.printStackTrace();
+            }
+        });
     }
 
     // ACCESSORS

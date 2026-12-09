@@ -80,7 +80,7 @@ public class MidiFileProcessor {
                  * Convert the tick to target PPQ
                  */
                 long tick = MBTCalculator.convertTick(event.getTick());
-                MidiEventInfo midiEventInfo = new MidiEventInfo(tick, MBTCalculator.calculateMBT(tick), trackNumber, event);
+                MidiEventInfo midiEventInfo = new MidiEventInfo(tick, MBTCalculator.calculateMBT(tick), (trackNumber - 1), event);
 
                 /**
                  * Here we are going to process the events by type

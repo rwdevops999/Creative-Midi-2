@@ -5,7 +5,7 @@ import javafx.scene.paint.Color;
 import lombok.Getter;
 import lombok.Setter;
 import util.ByteHelper;
-import util.SysexToHexStringConvertor;
+import util.convertors.SysexToHexStringConvertor;
 import util.app.colors.ColorScheme;
 
 import javax.sound.midi.SysexMessage;

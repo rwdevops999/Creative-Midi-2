@@ -5,7 +5,7 @@ import entity.voice.Patch;
 import javafx.scene.paint.Color;
 import lombok.Getter;
 import lombok.Setter;
-import util.SysexToHexStringConvertor;
+import util.convertors.SysexToHexStringConvertor;
 import util.app.AppInfo;
 import util.app.colors.ColorScheme;
 import util.midi.EventKeyType;

@@ -26,7 +26,6 @@ public class PlaylistPane extends BorderPane {
 
         SysexContainer.getInstance().load();
 
-        // TODO Register for receiving the song (why???)
         if (! playlistContainer.isFileLoaded()) {
             playlistContainer.loadPlaylist();
         }

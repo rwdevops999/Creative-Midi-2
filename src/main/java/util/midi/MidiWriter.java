@@ -5,8 +5,6 @@ import entity.midi.Midi;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import util.SysexToHexStringConvertor;
-import util.app.AppInfo;
 import util.communication.CommunicationType;
 import util.registry.CommunicationMessage;
 import util.sysex.SysexWriter;

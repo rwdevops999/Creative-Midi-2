@@ -1,4 +1,4 @@
-package util;
+package util.convertors;
 
 public class SysexToHexStringConvertor {
     /**

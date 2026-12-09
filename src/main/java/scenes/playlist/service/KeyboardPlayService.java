@@ -1,7 +1,6 @@
 package scenes.playlist.service;
 
 import entity.device.DeviceInfo;
-import entity.midi.Midi;
 import entity.playlist.Song;
 import entity.playlist.SongControl;
 import entity.playlist.SongMapping;
@@ -15,13 +14,10 @@ import scenes.playlist.service.helper.LoadedSongResolver;
 import scenes.sysex.parametrized.Parameter;
 import scenes.sysex.parametrized.ParametrizedFunctionFactory;
 import scenes.sysex.parametrized.TempoFunction;
-import util.SysexToHexStringConvertor;
-import util.app.AppInfo;
+import util.convertors.SysexToHexStringConvertor;
 import util.communication.CommunicationType;
 import util.midi.MidiWriter;
-import util.registry.AppEvent;
 import util.registry.CommunicationMessage;
-import util.registry.Registry;
 import util.sysex.SysexWriter;
 
 import javax.sound.midi.*;
@@ -31,9 +27,7 @@ import java.util.*;
 import java.util.function.Function;
 
 import static util.communication.CommunicationType.*;
-import static util.keyboards.yamaha.General.asHex;
 import static util.keyboards.yamaha.General.hex;
-import static util.registry.AppEvent.AppEventType.MONITOR;
 
 public class KeyboardPlayService extends Service<Void> {
     private static final Logger logger = LoggerFactory.getLogger(KeyboardPlayService.class);
