@@ -126,8 +126,7 @@ public class FileHandlerPane extends HBox {
 
         playButton.setOnAction(e -> {
             boolean isMidiPlaying = AppInfo.INSTANCE.isEventlistMidiPlaying();
-            getEventListEditorPane().getFileEditorPane().playMidi(! isMidiPlaying);
-            isMidiPlaying = ! isMidiPlaying;
+            isMidiPlaying = getEventListEditorPane().getFileEditorPane().playMidi(! isMidiPlaying);
             AppInfo.INSTANCE.setEventlistMidiPlaying(isMidiPlaying);
             playButton.setText((isMidiPlaying ? "⏸" : "▶️").replaceAll("[\\uFE00-\\uFE0F]", ""));
 

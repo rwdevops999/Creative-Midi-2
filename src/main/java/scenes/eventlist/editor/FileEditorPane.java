@@ -463,14 +463,22 @@ public class FileEditorPane extends VBox {
 
     private Sequencer sequencer = null;
 
-    public void playMidi(boolean play) {
+    public boolean playMidi(boolean play) {
+        boolean isPlaying = false;
         if (play) {
-            sequencer = MidiHelper.getInstance().playSequence(AppInfo.INSTANCE.getSelectedDevice(), currentSequence);
-            startHighlightTracker(table, currentEvents);
+            if (AppInfo.INSTANCE.getSelectedDevice() == null) {
+                DialogFactory.getInstance().renderWarningDialog("No device selected");
+            } else {
+                sequencer = MidiHelper.getInstance().playSequence(AppInfo.INSTANCE.getSelectedDevice(), currentSequence);
+                isPlaying = true;
+                startHighlightTracker(table, currentEvents);
+            }
         } else {
             MidiHelper.getInstance().stopSequence(AppInfo.INSTANCE.getSelectedDevice());
             stopHighlightTracker(table);
         }
+
+        return isPlaying;
     }
 
     public void stopMidiTracking() {
