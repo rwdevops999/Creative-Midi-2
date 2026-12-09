@@ -68,12 +68,14 @@ public class FileHandlerPane extends HBox {
     }
 
     private final BooleanProperty saveDisable = new SimpleBooleanProperty(true);
-    private final BooleanProperty playDisable = new SimpleBooleanProperty(true);
+    private final BooleanProperty playDisable = new SimpleBooleanProperty(!AppInfo.INSTANCE.isEventlistMidiPlaying());
+
+    private Boolean fileLoaded = false;
 
     private File selectedFile = null;
     private final StringProperty fileName = new SimpleStringProperty("<no file>");
 
-    private boolean isPlaying = false;
+//    private boolean isPlaying = false;
 
     private  void buildPane() {
         logger.debug("Building {}", getId());
@@ -102,6 +104,7 @@ public class FileHandlerPane extends HBox {
                 fileName.set(FilenameUtils.removeExtension(selectedFile.getName()));
 
                 playDisable.set(false);
+                fileLoaded = true;
 
                 getEventListEditorPane().processFile(selectedFile);
             }
@@ -116,11 +119,21 @@ public class FileHandlerPane extends HBox {
         getChildren().add(fileSaveButton);
 
         getChildren().add(spacer);
-        Button playButton = new Button("⏯");
+        boolean isPlaying = AppInfo.INSTANCE.isEventlistMidiPlaying();
+//        Button playButton = new Button(isPlaying ? "⏸" : "▶️");
+        Button playButton = new Button((isPlaying ? "⏸" : "▶️").replaceAll("[\\uFE00-\\uFE0F]", ""));
         playButton.disableProperty().bind(playDisable);
 
         playButton.setOnAction(e -> {
-            isPlaying = getEventListEditorPane().getFileEditorPane().playMidi(! isPlaying);
+            boolean isMidiPlaying = AppInfo.INSTANCE.isEventlistMidiPlaying();
+            getEventListEditorPane().getFileEditorPane().playMidi(! isMidiPlaying);
+            isMidiPlaying = ! isMidiPlaying;
+            AppInfo.INSTANCE.setEventlistMidiPlaying(isMidiPlaying);
+            playButton.setText((isMidiPlaying ? "⏸" : "▶️").replaceAll("[\\uFE00-\\uFE0F]", ""));
+
+            if (!isMidiPlaying) {
+                playDisable.set(! fileLoaded);
+            }
         });
 
         getChildren().add(playButton);
@@ -129,9 +142,10 @@ public class FileHandlerPane extends HBox {
     }
 
     public void interruptPlayMidi() {
-        if (isPlaying) {
-            isPlaying = false;
-            getEventListEditorPane().getFileEditorPane().playMidi(isPlaying);
+        if (AppInfo.INSTANCE.isEventlistMidiPlaying()) {
+//            getEventListEditorPane().getFileEditorPane().playMidi(false);
+//            AppInfo.INSTANCE.setEventlistMidiPlaying(false);
+            getEventListEditorPane().getFileEditorPane().stopMidiTracking();
         }
     }
 

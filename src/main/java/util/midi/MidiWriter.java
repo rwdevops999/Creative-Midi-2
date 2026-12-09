@@ -11,10 +11,7 @@ import util.communication.CommunicationType;
 import util.registry.CommunicationMessage;
 import util.sysex.SysexWriter;
 
-import javax.sound.midi.InvalidMidiDataException;
-import javax.sound.midi.MidiDevice;
-import javax.sound.midi.MidiUnavailableException;
-import javax.sound.midi.ShortMessage;
+import javax.sound.midi.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -62,6 +59,8 @@ public class MidiWriter {
     public void reset(DeviceInfo dev) {
         midisList = new ArrayList<>();
 
+        sendAllNotesOff(dev.getReceiver());
+
         try {
             Midi midi;
 
@@ -74,7 +73,7 @@ public class MidiWriter {
             distributeOverAllChannels(midi);
 
             // Volume
-            midi = new Midi("volume", 0, 0xB0, 0x07, 0x7F);
+            midi = new Midi("volume", 0, 0xB0, 0x07, 0x00);
             distributeOverAllChannels(midi);
 
             // Panning
@@ -170,4 +169,18 @@ public class MidiWriter {
             }
         }
     }
-}
+
+    public void sendAllNotesOff(Receiver receiver) {
+        if (receiver == null) return;
+
+        try {
+            for (int channel = 0; channel < 16; channel++) {
+                ShortMessage msg = new ShortMessage();
+                // Control Change (0xB0), Controller 123 (All Notes Off), Value 0
+                msg.setMessage(ShortMessage.CONTROL_CHANGE, channel, 123, 0);
+                receiver.send(msg, -1);
+            }
+        } catch (Exception e) {
+            logger.error("Exception. CAUSE {}", e.getMessage());
+        }
+    }}

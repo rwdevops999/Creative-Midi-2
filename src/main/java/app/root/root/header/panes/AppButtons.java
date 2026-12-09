@@ -70,6 +70,8 @@ public class AppButtons extends GridPane {
                 MidiHelper.getInstance().stopMidiFile( null);
             }
 
+            MidiHelper.getInstance().stopSequence(AppInfo.INSTANCE.getSelectedDevice());
+
             // 3. Exit
             AnsiConsole.systemUninstall();
             System.exit(0);

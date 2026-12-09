@@ -79,4 +79,8 @@ public enum AppInfo {
         @Getter
         @Setter
         private Service<Void> keyboardService;
+
+        @Getter
+        @Setter
+        private boolean eventlistMidiPlaying;
 }

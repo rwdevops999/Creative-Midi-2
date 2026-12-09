@@ -24,6 +24,7 @@ import util.app.AppInfo;
 import util.app.colors.ColorScheme;
 import util.device.DeviceScanner;
 import util.midi.EventKeyType;
+import util.midi.MidiHelper;
 import util.midi.MidiWriter;
 
 import javax.sound.midi.*;
@@ -460,33 +461,18 @@ public class FileEditorPane extends VBox {
 
     private Sequencer sequencer = null;
 
-    public boolean playMidi(boolean play) {
-        boolean isPlaying = false;
-        try {
-            if (play) {
-                sequencer = MidiSystem.getSequencer(false);
-                sequencer.open();
-                sequencer.getTransmitter().setReceiver(AppInfo.INSTANCE.getSelectedDevice().getReceiver());
-
-                if (!sequencer.isRunning()) {
-                    sequencer.setSequence(currentSequence);
-                    sequencer.setTickPosition(0); // Reset to beginning
-                    sequencer.start();
-                    startHighlightTracker(table, currentEvents);
-                    isPlaying = true;
-                }
-            } else {
-                if (sequencer != null && sequencer.isRunning()) {
-                    sequencer.stop();
-                    MidiWriter.getInstance().reset(AppInfo.INSTANCE.getSelectedDevice());
-                }
-                stopHighlightTracker(table);
-            }
-        } catch (Exception e) {
-            logger.error("Exception. CAUSE {}", e.getMessage());
+    public void playMidi(boolean play) {
+        if (play) {
+            sequencer = MidiHelper.getInstance().playSequence(AppInfo.INSTANCE.getSelectedDevice(), currentSequence);
+            startHighlightTracker(table, currentEvents);
+        } else {
+            MidiHelper.getInstance().stopSequence(AppInfo.INSTANCE.getSelectedDevice());
+            stopHighlightTracker(table);
         }
+    }
 
-        return isPlaying;
+    public void stopMidiTracking() {
+        stopHighlightTracker(table);
     }
 
     private AnimationTimer highlightTimer;

@@ -169,24 +169,13 @@ public class MidiHelper {
         return markers;
     }
 
-    private void sendBulk(List<Midi> midisList) throws MidiUnavailableException {
-        for (Midi midi : midisList) {
-            midiWriter.send(dev, midi);
-            try {
-                Thread.sleep(1);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        }
-    }
-
     public void soundOff(int channel) {
         List<Midi> bulkMidis = new ArrayList<>();
 
         try {
             bulkMidis.add(new Midi("pitch wheel", channel, 0xE0, 0x0, 0x40));
             bulkMidis.add(new Midi("modulation wheel", channel, 0xB0, 0x01, 0x00));
-            bulkMidis.add(new Midi("volume", channel, 0xB0, 0x07, 0x7F));
+            bulkMidis.add(new Midi("volume", channel, 0xB0, 0x07, 0x00));
             bulkMidis.add(new Midi("panning", channel, 0xB0, 0x0A, 0x40));
             bulkMidis.add(new Midi("sustain pedal", channel, 0xB0, 0x40, 0x00));
             bulkMidis.add(new Midi("sustenuto", channel, 0xB0, 0x42, 0x00));
@@ -198,6 +187,32 @@ public class MidiHelper {
             midiWriter.sendBulk(dev, bulkMidis);
         } catch (Exception e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
+        }
+    }
+
+    private Sequencer sequencer;
+    public Sequencer playSequence(DeviceInfo dev, Sequence sequence) {
+        try {
+            sequencer = MidiSystem.getSequencer(false);
+            sequencer.open();
+            sequencer.getTransmitter().setReceiver(dev.getReceiver());
+
+            if (!sequencer.isRunning()) {
+                sequencer.setSequence(sequence);
+                sequencer.setTickPosition(0); // Reset to beginning
+                sequencer.start();
+            }
+        } catch (Exception e) {
+            logger.error("Exception. CAUSE {}", e.getMessage());
+        }
+
+        return sequencer;
+    }
+
+    public void stopSequence(DeviceInfo dev) {
+        if (sequencer != null && sequencer.isRunning()) {
+            sequencer.stop();
+            MidiWriter.getInstance().reset(dev);
         }
     }
 }

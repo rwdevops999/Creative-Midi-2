@@ -24,7 +24,7 @@ public class EventListScene implements IScene {
         BaseClosePane closePane = base.getClosePane();
         closePane.setActionHandler(event -> {
             EventListPane rootPane = (EventListPane)base.getContent();
-            rootPane.getEventListEditorPane().getFileHandlerPane().interruptPlayMidi();
+             rootPane.getEventListEditorPane().getFileHandlerPane().interruptPlayMidi();
         });
 
         return base;
