@@ -1,7 +1,14 @@
 package scenes.tests.panes;
 
 import fx.component.LightIndicatorButton;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
+import javafx.scene.paint.Color;
+import util.AppNotifications;
+import util.Constants;
+import util.Toast;
+import util.app.AppInfo;
 import util.communication.CommunicationType;
 import util.registry.CommunicationMessage;
 
@@ -25,25 +32,11 @@ public class Test1Pane extends HBox {
     }
 
     private void buildPane() {
-        LightIndicatorButton i1 = new LightIndicatorButton("Inbound", "blue");
-        i1.setOnAction(event -> CommunicationMessage.getInstance().showMessage(CommunicationType.INBOUND, "this is inbound"));
-        getChildren().add(i1);
-
-        LightIndicatorButton i2 = new LightIndicatorButton("Outbound", "blue");
-        i2.setOnAction(event -> CommunicationMessage.getInstance().showMessage(CommunicationType.OUTBOUND, "this is inbound"));
-        getChildren().add(i2);
-
-        LightIndicatorButton i3 = new LightIndicatorButton("Error", "blue");
-        i3.setOnAction(event -> CommunicationMessage.getInstance().showMessage(CommunicationType.ERROR, "this is error"));
-        getChildren().add(i3);
-
-        LightIndicatorButton i4 = new LightIndicatorButton("Warning", "blue");
-        i4.setOnAction(event -> CommunicationMessage.getInstance().showMessage(CommunicationType.WARNING, "this is warning"));
-        getChildren().add(i4);
-
-        LightIndicatorButton i5 = new LightIndicatorButton("Info", "blue");
-        i5.setOnAction(event -> CommunicationMessage.getInstance().showMessage(CommunicationType.INFO, "this is info"));
-        getChildren().add(i5);
+        Button testButton = new Button("Test");
+        testButton.setOnAction(event -> {
+            Toast.show(AppInfo.INSTANCE.getPrimaryStage(), "Weisse Rosen Aus Athen", Color.ALICEBLUE, Constants.APP_WIDTH * .8, Constants.APP_HEIGHT * .6);
+        });
+        getChildren().add(testButton);
     }
 
     private void runTest() {

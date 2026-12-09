@@ -8,13 +8,19 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.geometry.Pos;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.MenuItem;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import util.AppNotifications;
+import util.Constants;
+import util.Toast;
+import util.app.AppInfo;
 import util.eventhandlers.monitoring.MonitorExportHandler;
 import util.registry.AppEvent;
 import util.registry.Registry;
@@ -106,6 +112,7 @@ public class MonitorPane extends VBox {
                 break;
             case SELECT_SONG:
                 handleSelectSong(coloredItem.getReadableText());
+                Toast.show(AppInfo.INSTANCE.getPrimaryStage(), coloredItem.getReadableText(), Color.ALICEBLUE, Constants.APP_WIDTH * .8, Constants.APP_HEIGHT * .6);
                 messagesView.getItems().add(coloredItem);
                 break;
             default:
