@@ -1,5 +1,7 @@
 package app.root.root.header.panes;
 
+import app.root.root.header.ControlsPane;
+import entity.device.DeviceInfo;
 import fx.component.IconButton;
 import fx.dialog.DialogFactory;
 import javafx.geometry.HPos;
@@ -13,16 +15,21 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.RowConstraints;
 import org.fusesource.jansi.AnsiConsole;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import util.Theme;
 import util.Util;
 import util.app.AppInfo;
 import util.midi.MidiHelper;
 import util.midi.MidiWriter;
 import util.registry.Registry;
+import util.user.UserData;
 
 import java.util.Objects;
 
 public class AppButtons extends GridPane {
+    private static final Logger logger = LoggerFactory.getLogger(AppButtons.class);
+
     public AppButtons() {
         super();
 
@@ -52,8 +59,13 @@ public class AppButtons extends GridPane {
     private void buildPane() {
         IconButton exitButton = new IconButton("exit", "Exit creative midi", "icons/exit.png", e -> {
             // 1. Save User data
-            // TODO Add User Data Save
+            try {
+                UserData.getInstance().save();
+            } catch (Exception ex) {
+                logger.error("Exception. CAUSE {}", ex.getMessage());
+            }
 
+            // 2. Stop any playing midi
             if (MidiHelper.getInstance().isMidiPlaying()) {
                 MidiHelper.getInstance().stopMidiFile( null);
             }
@@ -66,7 +78,7 @@ public class AppButtons extends GridPane {
         IconButton midiResetButton = new IconButton("midiReset", "Shut-up midi", "icons/midi.png", e -> {
             if (AppInfo.INSTANCE.getSelectedDevice() != null) {
                 Registry.getInstance().showStatus("Resetting midi");
-                MidiWriter.getInstance().reset();
+                MidiWriter.getInstance().reset(AppInfo.INSTANCE.getSelectedDevice());
             } else {
                 DialogFactory.getInstance().renderErrorDialog("No device selected for MIDI");
             }
@@ -75,7 +87,7 @@ public class AppButtons extends GridPane {
         IconButton midiSoundButton = new IconButton("midiSound", "Play midi sound", "icons/tuning-fork.png", e -> {
             if (AppInfo.INSTANCE.getSelectedDevice() != null) {
                 Registry.getInstance().showStatus("Testing midi");
-                MidiWriter.getInstance().testTone();
+                MidiWriter.getInstance().testTone(AppInfo.INSTANCE.getSelectedDevice());
             } else {
                 DialogFactory.getInstance().renderErrorDialog("No device selected for MIDI");
             }

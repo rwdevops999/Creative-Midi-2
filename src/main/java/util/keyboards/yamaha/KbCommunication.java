@@ -1,5 +1,7 @@
 package util.keyboards.yamaha;
 
+import entity.device.DeviceInfo;
+import fx.dialog.DialogFactory;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,7 +33,8 @@ public class KbCommunication {
     @Getter
     private boolean isInitialised = false;
 
-    private MidiDevice pcInput, pcOutput;
+    private DeviceInfo dev = null;
+
     private MidiDevice keyboardIn, keyboardOut;
 
     private Receiver receiver;
@@ -41,9 +44,9 @@ public class KbCommunication {
      * Sets-up MidiDevices (input and output as we need both)
      */
     private KbCommunication() {
-        if (AppInfo.INSTANCE.getSelectedDevice() == null) {
-            // TODO Something
-            logger.error("No device selected");
+        dev = AppInfo.INSTANCE.getSelectedDevice();
+        if (dev == null) {
+            DialogFactory.getInstance().renderWarningDialog("No device selected");
         } else {
             keyboardOut = AppInfo.INSTANCE.getSelectedDevice().getMidiOutputDevice();
             keyboardIn = AppInfo.INSTANCE.getSelectedDevice().getMidiInputDevice();
@@ -51,10 +54,10 @@ public class KbCommunication {
             /*
              * We need both, so neither one may be null
              */
-            if (keyboardOut == null || keyboardIn == null) {
-                logger.error("MidiDevice not selected");
+            if (dev.getMidiOutputDevice() == null || dev.getMidiInputDevice() == null) {
+                logger.error("MidiDevice not valid for output and input");
             } else {
-                try {
+/*                try {
                     if (!keyboardIn.isOpen()) {
                         keyboardIn.open();
                     }
@@ -67,29 +70,25 @@ public class KbCommunication {
                 } catch (MidiUnavailableException e) {
                     logger.error("Exception. CAUSE {}", e.getMessage());
                 }
-
+*/
                 /*
                  * Now both should be open
                  */
 
-                try {
                     /* keyboardInput has a receiver, keyboardOutput has a transmitter */
-                    receiver = keyboardIn.getReceiver();
-                    transmitter = keyboardOut.getTransmitter();
-                    transmitter.setReceiver(new Receiver() {
-                        public void send(MidiMessage msg, long stamp) {
-                            if (msg instanceof SysexMessage) {
-                                onSysexReceived(msg.getMessage().clone());
-                            }
+//                    receiver = keyboardIn.getReceiver();
+  //                  transmitter = keyboardOut.getTransmitter();
+                dev.getTransmitter().setReceiver(new Receiver() {
+                    public void send(MidiMessage msg, long stamp) {
+                        if (msg instanceof SysexMessage) {
+                            onSysexReceived(msg.getMessage().clone());
                         }
+                    }
 
-                        public void close() {
-                        }
-                    });
-                    isInitialised = true;
-                } catch (MidiUnavailableException e) {
-                    logger.error("Exception. CAUSE {}", e.getMessage());
-                }
+                    public void close() {
+                    }
+                });
+                isInitialised = true;
             }
         }
     }
@@ -129,7 +128,7 @@ public class KbCommunication {
 
         logMidi("SENT", bytes);
 
-        sysexWriter.sendBytes(bytes);
+        sysexWriter.sendBytes(dev, bytes);
     }
 
     public byte[] waitForResponse(

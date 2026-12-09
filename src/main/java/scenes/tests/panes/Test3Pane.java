@@ -9,6 +9,7 @@ import scenes.sysex.container.SysexContainer;
 import scenes.sysex.parametrized.Parameter;
 import scenes.sysex.parametrized.ParametrizedFunctionFactory;
 import scenes.sysex.parametrized.ParametrizedFunctions;
+import util.app.AppInfo;
 import util.sysex.SysexWriter;
 
 import javax.sound.midi.InvalidMidiDataException;
@@ -47,7 +48,7 @@ public class Test3Pane extends HBox {
             tempoSysex.getContent().setSysex(sysex);
             System.out.println(sysex);
 
-            SysexWriter.getInstance().send(tempoSysex);
+            SysexWriter.getInstance().send(AppInfo.INSTANCE.getSelectedDevice(), tempoSysex);
         }
     }
 }

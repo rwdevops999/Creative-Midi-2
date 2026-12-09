@@ -4,8 +4,10 @@ import javafx.scene.layout.Pane;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.base.Base;
+import scenes.base.BaseClosePane;
 import scenes.sysex.SysexPane;
 import scenes.sysex.container.SysexContainer;
+import util.app.AppInfo;
 import util.app.scene.IScene;
 import util.registry.Registry;
 
@@ -18,6 +20,13 @@ public class EventListScene implements IScene {
 
         Registry.getInstance().showStatus("Edit events");
 
-        return new Base(new EventListPane(), callingScene, true);
+        Base base = new Base(new EventListPane(), callingScene, true);
+        BaseClosePane closePane = base.getClosePane();
+        closePane.setActionHandler(event -> {
+            EventListPane rootPane = (EventListPane)base.getContent();
+            rootPane.getEventListEditorPane().getFileHandlerPane().interruptPlayMidi();
+        });
+
+        return base;
     }
 }

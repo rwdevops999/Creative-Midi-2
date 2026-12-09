@@ -21,7 +21,6 @@ public class Base extends BorderPane {
 
         setId(SCENE_SPA);
 
-
         AppInfo.INSTANCE.setSpa(this);
 
         logger.debug("[CM_BASE] Building {}", getId());
@@ -39,5 +38,9 @@ public class Base extends BorderPane {
 
     public BaseClosePane getClosePane() {
         return (BaseClosePane) getBottom();
+    }
+
+    public Pane getContent() {
+        return (Pane)getCenter();
     }
 }

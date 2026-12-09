@@ -1,23 +1,43 @@
 package entity.device;
 
+import app.root.root.header.ControlsPane;
 import entity.NameEntity;
 import entity.sysex.Sysex;
 import lombok.Getter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import util.device.DeviceDirection;
 
 import javax.sound.midi.MidiDevice;
 import javax.sound.midi.MidiUnavailableException;
+import javax.sound.midi.Receiver;
+import javax.sound.midi.Transmitter;
 import java.util.Objects;
 
 public class DeviceInfo extends NameEntity {
+    private static final Logger logger = LoggerFactory.getLogger(DeviceInfo.class);
+
     @Getter
     private DeviceDirection deviceDirection;
 
     @Getter
     private MidiDevice midiInputDevice;
 
+    @Getter
+    private Receiver receiver;
+
     public void setMidiInputDevice(MidiDevice midiDevice) {
         midiInputDevice = midiDevice;
+
+        try {
+            if (! midiDevice.isOpen()) {
+                midiDevice.open();
+            }
+
+            receiver = midiDevice.getReceiver();
+        } catch (MidiUnavailableException e) {
+            logger.error("Exception. CAUSE {}", e.getMessage());
+        }
 
         if (midiInputDevice != null) {
             if (! midiInputDevice.isOpen()) {
@@ -39,10 +59,23 @@ public class DeviceInfo extends NameEntity {
     @Getter
     private MidiDevice midiOutputDevice;
 
+    @Getter
+    private Transmitter transmitter;
+
     public void setMidiOutputDevice(MidiDevice midiDevice) {
         midiOutputDevice = midiDevice;
 
-        if (midiDevice != null) {
+        try {
+            if (! midiDevice.isOpen()) {
+                midiDevice.open();
+            }
+
+            transmitter = midiDevice.getTransmitter();
+        } catch (MidiUnavailableException e) {
+            logger.error("Exception. CAUSE {}", e.getMessage());
+        }
+
+        if (midiOutputDevice != null) {
             if (! midiOutputDevice.isOpen()) {
                 try {
                     midiOutputDevice.open();
@@ -93,4 +126,13 @@ public class DeviceInfo extends NameEntity {
     }
 
 
+    public void close() {
+        if (midiOutputDevice.isOpen()) {
+            midiOutputDevice.close();
+        }
+
+        if (midiInputDevice.isOpen()) {
+            midiInputDevice.close();
+        }
+    }
 }

@@ -158,7 +158,7 @@ public class VoicePlayPane extends HBox {
 
                         for (Integer channel : patches.keySet()) {
                             Patch selectedPatch = patches.get(channel);
-                            midiHelper.sendAsMidi(channel, selectedPatch);
+                            midiHelper.sendAsMidi(AppInfo.INSTANCE.getSelectedDevice(), channel, selectedPatch);
                         }
 
                         if (!midiHelper.playMidiFile(multiChannelMidiReceiver, play, startTick)) {

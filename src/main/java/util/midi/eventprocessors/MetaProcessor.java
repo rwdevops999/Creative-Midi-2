@@ -119,8 +119,8 @@ public class MetaProcessor {
     private static void handleText(byte[] data, MidiEventInfo midiEventInfo) {
         midiEventInfo.setEventEventKey(META_TEXT);
 
-        midiEventInfo.setDescription("Text");
-        midiEventInfo.setComment(new String(data, StandardCharsets.ISO_8859_1));
+        midiEventInfo.setComment("Text");
+        midiEventInfo.setDescription(new String(data, StandardCharsets.ISO_8859_1));
     }
 
     private static void handleCopyright(byte[] data, MidiEventInfo midiEventInfo) {
@@ -301,7 +301,7 @@ public class MetaProcessor {
                 handleYamahaXFFormat(data, midiEventInfo);
                 break;
             case 0x73 :
-                midiEventInfo.setDescription("Song Meta");
+                handleYamahaSongMeta(data[5], midiEventInfo);
                 break;
             case 0x76 :
                 midiEventInfo.setDescription("SFF Format");
@@ -326,6 +326,11 @@ public class MetaProcessor {
         } else {
             midiEventInfo.setDescription("Not Handled Yamaha Format");
         }
+    }
+
+    private static void handleYamahaSongMeta(int position, MidiEventInfo midiEventInfo) {
+        midiEventInfo.setComment("Quick Start");
+        midiEventInfo.setDescription("measure: " + position);
     }
 
     private static final String[] XF_ACCIDENTALS = {"bbb", "bb", "b", "", "#", "##", "###"};

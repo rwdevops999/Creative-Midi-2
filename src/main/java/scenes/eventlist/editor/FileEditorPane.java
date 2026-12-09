@@ -5,10 +5,12 @@ import entity.midi.MidiEventInfo;
 import entity.voice.Patch;
 import fx.dialog.DialogFactory;
 import fx.dialog.EventDetailDialog;
+import javafx.animation.AnimationTimer;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.event.EventHandler;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -20,7 +22,9 @@ import scenes.base.Base;
 import scenes.base.BaseClosePane;
 import util.app.AppInfo;
 import util.app.colors.ColorScheme;
+import util.device.DeviceScanner;
 import util.midi.EventKeyType;
+import util.midi.MidiWriter;
 
 import javax.sound.midi.*;
 import java.io.File;
@@ -423,6 +427,121 @@ public class FileEditorPane extends VBox {
 
         // Also activate the save button above
         getEventListEditorPane().getEventListPane().fileHasChanged();
+    }
+
+    private Task eventsPlayTask = null;
+
+    public static double extractBpm(Sequence sequence) {
+        final int SET_TEMPO = 0x51;
+
+        for (Track track : sequence.getTracks()) {
+            for (int i = 0; i < track.size(); i++) {
+                MidiEvent event = track.get(i);
+                MidiMessage message = event.getMessage();
+
+                if (message instanceof MetaMessage meta && meta.getType() == SET_TEMPO) {
+                    byte[] data = meta.getData();
+                    if (data.length == 3) {
+                        // Combine 3 bytes (big-endian) into microseconds per quarter note
+                        int mpq = ((data[0] & 0xFF) << 16)
+                                | ((data[1] & 0xFF) << 8)
+                                | (data[2] & 0xFF);
+
+                        if (mpq > 0) {
+                            return 60_000_000.0 / mpq;
+                        }
+                    }
+                }
+            }
+        }
+
+        return 120.0;
+    }
+
+    private Sequencer sequencer = null;
+
+    public boolean playMidi(boolean play) {
+        boolean isPlaying = false;
+        try {
+            if (play) {
+                sequencer = MidiSystem.getSequencer(false);
+                sequencer.open();
+                sequencer.getTransmitter().setReceiver(AppInfo.INSTANCE.getSelectedDevice().getReceiver());
+
+                if (!sequencer.isRunning()) {
+                    sequencer.setSequence(currentSequence);
+                    sequencer.setTickPosition(0); // Reset to beginning
+                    sequencer.start();
+                    startHighlightTracker(table, currentEvents);
+                    isPlaying = true;
+                }
+            } else {
+                if (sequencer != null && sequencer.isRunning()) {
+                    sequencer.stop();
+                    MidiWriter.getInstance().reset(AppInfo.INSTANCE.getSelectedDevice());
+                }
+                stopHighlightTracker(table);
+            }
+        } catch (Exception e) {
+            logger.error("Exception. CAUSE {}", e.getMessage());
+        }
+
+        return isPlaying;
+    }
+
+    private AnimationTimer highlightTimer;
+    private int lastHighlightedIndex = -1;
+
+    private void startHighlightTracker(TableView<MidiEventInfo> eventListView, List<MidiEventInfo> eventInfos) {
+        // Ensure events are sorted by tick so we can scan forward efficiently
+        eventInfos.sort(Comparator.comparingLong(info -> info.getOriginalEvent().getTick()));
+        lastHighlightedIndex = -1;
+
+        highlightTimer = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                if (sequencer == null || !sequencer.isRunning()) {
+                    return;
+                }
+
+                long currentTick = sequencer.getTickPosition();
+                int activeIndex = findIndexForTick(eventInfos, currentTick);
+
+                // Only update the UI when the active event actually changes
+                if (activeIndex != -1 && activeIndex != lastHighlightedIndex) {
+                    lastHighlightedIndex = activeIndex;
+                    eventListView.getSelectionModel().select(activeIndex);
+                    eventListView.scrollTo(activeIndex);
+                }
+            }
+        };
+
+        highlightTimer.start();
+    }
+
+    private int findIndexForTick(List<MidiEventInfo> eventInfos, long currentTick) {
+        int start = Math.max(0, lastHighlightedIndex);
+        int foundIndex = -1;
+
+        for (int i = start; i < eventInfos.size(); i++) {
+            long eventTick = eventInfos.get(i).getOriginalEvent().getTick();
+            if (eventTick <= currentTick) {
+                foundIndex = i;
+            } else {
+                // Since the list is sorted, we can stop as soon as we pass currentTick
+                break;
+            }
+        }
+        return foundIndex;
+    }
+
+    private void stopHighlightTracker(TableView<MidiEventInfo> table) {
+        if (highlightTimer != null) {
+            highlightTimer.stop();
+            highlightTimer = null;
+            table.getSelectionModel().clearSelection();
+            table.getSelectionModel().select(lastHighlightedIndex);
+        }
     }
 
     // ACCESSORS

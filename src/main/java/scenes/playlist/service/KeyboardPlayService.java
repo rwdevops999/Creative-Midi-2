@@ -1,5 +1,6 @@
 package scenes.playlist.service;
 
+import entity.device.DeviceInfo;
 import entity.midi.Midi;
 import entity.playlist.Song;
 import entity.playlist.SongControl;
@@ -47,9 +48,6 @@ public class KeyboardPlayService extends Service<Void> {
     private final MidiWriter midiWriter = MidiWriter.getInstance();
     private final SysexWriter sysexWriter = SysexWriter.getInstance();
     private final PlaylistContainer playlistContainer = PlaylistContainer.getInstance();
-
-    private MidiDevice midiOutputDevice;
-    private MidiDevice midiInputDevice; // for writing to keyboard
 
     private String selectedSong = "";
     private boolean songIsValid = false;
@@ -184,7 +182,7 @@ public class KeyboardPlayService extends Service<Void> {
         // Execute pre-mappings
         try {
             for (Sysex sysex : songControl.getPreMappings()) {
-                sysexWriter.send(sysex);
+                sysexWriter.send(dev, sysex);
                 Thread.sleep(100);
             }
             preMappingsSent = true;
@@ -197,7 +195,7 @@ public class KeyboardPlayService extends Service<Void> {
         // Execute post-mappings
         try {
             for (Sysex sysex : songControl.getPostMappings()) {
-                sysexWriter.send(sysex);
+                sysexWriter.send(dev, sysex);
             }
         } catch (InvalidMidiDataException | MidiUnavailableException e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
@@ -220,7 +218,7 @@ public class KeyboardPlayService extends Service<Void> {
             ByteBuffer outbound = mappingsMap.get(inbound);
             if (outbound != null) {
                 try {
-                    sysexWriter.sendBytes(outbound.array());
+                    sysexWriter.sendBytes(dev, outbound.array());
                     comm.showMessage(INBOUND, mappingsNameMap.get(inbound));
                     comm.showMessage(OUTBOUND, mappingsNameMap.get(outbound));
                 } catch  (InvalidMidiDataException | MidiUnavailableException e) {
@@ -270,6 +268,12 @@ public class KeyboardPlayService extends Service<Void> {
         }
     };
 
+    private DeviceInfo dev = null;
+
+    public KeyboardPlayService(DeviceInfo dev) {
+        this.dev = dev;
+    }
+
     /**
      * This is the entry point of the service (called when service.start() is executed
      *
@@ -279,104 +283,67 @@ public class KeyboardPlayService extends Service<Void> {
     protected Task<Void> createTask() {
         selectedSong = "";
 
-        try {
-            midiOutputDevice =  AppInfo.INSTANCE.getSelectedDevice().getMidiOutputDevice();
-            if (midiOutputDevice == null) {
-                return null;
-            }
+        if (dev == null || dev.getMidiOutputDevice() == null) {
+            return null;
+        }
 
-            if (! midiOutputDevice.isOpen()) {
-                midiOutputDevice.open();
-            }
+        return new Task() {
 
-            midiInputDevice =  AppInfo.INSTANCE.getSelectedDevice().getMidiInputDevice();
-            if (! midiInputDevice.isOpen()) {
-                midiOutputDevice.open();
-            }
-
-
-            return new Task() {
+            /**
+             * Entry point of the task itself. Here the thread starts executing
+             * @return
+             * @throws Exception
+             */
+            @Override
+            protected Object call() throws Exception {
 
                 /**
-                 * Entry point of the task itself. Here the thread starts executing
-                 * @return
-                 * @throws Exception
+                 * We start up the receiver of messages from the keyboard
                  */
-                @Override
-                protected Object call() throws Exception {
-
-                    /**
-                     * We start up the receiver of messages from the keyboard
-                     */
-                    Receiver receiver = new Receiver() {
-                        @Override
-                        public void send(MidiMessage message, long timeStamp) {
-                            if (message instanceof SysexMessage sysexMessage) {
-                                handleSysexMessage(sysexMessage);
-                            } else if (message instanceof ShortMessage midiMessage) {
-                                handleMidiMessage(midiMessage);
-                            }
-
-                            // We don't treat META messages
-                        }
-
-                        /**
-                         * Called when the receiver closes
-                         */
-                        @Override
-                        public void close() {
-                            if (midiOutputDevice.isOpen()) {
-                                midiOutputDevice.close();
-                            }
-                            if (midiInputDevice.isOpen()) {
-                                midiInputDevice.close();
-                            }
-                        }
-                    };
-
-                    Transmitter transmitter = midiOutputDevice.getTransmitter();
-                    transmitter.setReceiver(receiver);
-
-                    while (!isCancelled()) {
-                        try {
-                            Thread.sleep(FOREVER); // is about 26 million years
-                        } catch (InterruptedException e) {
-                            if (isCancelled()) {
-                                break;
-                            }
+                Receiver receiver = new Receiver() {
+                    @Override
+                    public void send(MidiMessage message, long timeStamp) {
+                        if (message instanceof SysexMessage sysexMessage) {
+                            handleSysexMessage(sysexMessage);
+                        } else if (message instanceof ShortMessage midiMessage) {
+                            handleMidiMessage(midiMessage);
                         }
                     }
 
-                    // We get here after the break in the interrupt execution
-                    // or when the thread awakens
-                    receiver.close();
+                    /**
+                     * Called when the receiver closes
+                     */
+                    @Override
+                    public void close() {
+                        dev.close();
+                    }
+                };
 
-                    return null;
+                Transmitter transmitter = dev.getTransmitter();
+                transmitter.setReceiver(receiver);
+
+                while (!isCancelled()) {
+                    try {
+                        Thread.sleep(FOREVER); // is about 26 million years
+                    } catch (InterruptedException e) {
+                        if (isCancelled()) {
+                            break;
+                        }
+                    }
                 }
-            };
-        } catch(MidiUnavailableException mue) {
-            logger.error("Exception. CAUSE {}", mue.getMessage());
-        }
 
-/*        setOnSucceeded(event -> {
-            System.out.println("KEYBOARD SERVICE SUCCESS");
-        });
+                // We get here after the break in the interrupt execution
+                // or when the thread awakens
+                receiver.close();
 
-        setOnFailed(event -> {
-            System.out.println("KEYBOARD SERVICE FAILED");
-        });
-
-        setOnCancelled(event -> {
-            System.out.println("KEYBOARD SERVICE CANCELLED");
-        }); */
-
-        return null;
+                return null;
+            }
+        };
     }
 
     private void sendToKeyboard(String sysex) {
         try {
-            sysexWriter.sendBytes(hex(sysex));
-//            Thread.sleep(1000);
+            sysexWriter.sendBytes(dev, hex(sysex));
         } catch (Exception e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
         }

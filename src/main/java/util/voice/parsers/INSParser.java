@@ -64,7 +64,6 @@ public class INSParser {
         groupNr = 1;
         Map<String, String[]> banks = new HashMap<>();
 
-        // TODO add INS parsing
         try (Scanner scanner =  new Scanner(file, StandardCharsets.UTF_8)) {
             while (scanner.hasNextLine()){
                 String line = scanner.nextLine();

@@ -1,5 +1,6 @@
 package scenes.voice;
 
+import entity.device.DeviceInfo;
 import entity.voice.Patch;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
@@ -101,6 +102,8 @@ public class VoiceListPane extends AnchorPane {
     private BooleanProperty favoriteDisabled = new SimpleBooleanProperty(true);
 
     private void createContextMenu(TableView<Patch> table) {
+        DeviceInfo dev = AppInfo.INSTANCE.getSelectedDevice();
+
         // add Context Menu here
         ContextMenu contextMenu = new ContextMenu();
 
@@ -110,19 +113,19 @@ public class VoiceListPane extends AnchorPane {
         right1.setOnAction(e -> {
             Patch patch = table.getSelectionModel().getSelectedItem();
             channelPatches.put(CHANNEL_RIGHT1,patch);
-            midiHelper.sendAsMidi(CHANNEL_RIGHT1, patch);
+            midiHelper.sendAsMidi(dev, CHANNEL_RIGHT1, patch);
         });
         MenuItem left = new MenuItem("Left");
         left.setOnAction(e -> {
             Patch patch = table.getSelectionModel().getSelectedItem();
             channelPatches.put(CHANNEL_LEFT,patch);
-            midiHelper.sendAsMidi(CHANNEL_LEFT, patch);
+            midiHelper.sendAsMidi(dev, CHANNEL_LEFT, patch);
         });
         MenuItem right2 = new MenuItem("Right2");
         right2.setOnAction(e -> {
             Patch patch = table.getSelectionModel().getSelectedItem();
             channelPatches.put(CHANNEL_RIGHT2,patch);
-            midiHelper.sendAsMidi(CHANNEL_RIGHT2, patch);
+            midiHelper.sendAsMidi(dev, CHANNEL_RIGHT2, patch);
         });
 
         voiceSubMenu.getItems().addAll(right1, left, right2);
@@ -173,7 +176,6 @@ public class VoiceListPane extends AnchorPane {
 
                 if (getVoiceResultPane().getVoiceFilterPane().isFavoritesShown()) {
 
-                    // TODO remove from table if favorties is selected
                     getVoiceResultPane().getVoiceListPane().showResultsNoStorage(new ArrayList<>(UserData.getInstance().getFavorites()));
                     List<Patch> favorites = new ArrayList<>(userData.getFavorites());
 
@@ -316,7 +318,6 @@ public class VoiceListPane extends AnchorPane {
     private List<Patch> currentData = new ArrayList<>();
     private List<String> excludes = new ArrayList<>();
     private List<Patch> oldData;
-    // TODO Solve problem: display favorites and select then INS
     public void showResults (List<Patch> data, boolean areFavorites) {
         List<Patch> tableData = null;
 

@@ -14,6 +14,7 @@ import scenes.voice.subpanes.VoiceInfoPane;
 import scenes.voice.subpanes.VoicesSelectorPane;
 import util.Constants;
 import util.Util;
+import util.app.AppInfo;
 import util.midi.MidiHelper;
 import util.user.UserData;
 
@@ -90,21 +91,21 @@ public class VoiceFilterPane extends HBox {
     public void setRight1(Patch patch) {
         if (voiceInfoPane != null) {
             voiceInfoPane.setRight1Voice(patch.getName());
-            MidiHelper.getInstance().sendAsMidi(CHANNEL_RIGHT1, patch);
+            MidiHelper.getInstance().sendAsMidi(AppInfo.INSTANCE.getSelectedDevice(), CHANNEL_RIGHT1, patch);
         }
     }
 
     public void setLeft(Patch patch) {
         if (voiceInfoPane != null) {
             voiceInfoPane.setLeftVoice(patch.getName());
-            MidiHelper.getInstance().sendAsMidi(CHANNEL_LEFT, patch);
+            MidiHelper.getInstance().sendAsMidi(AppInfo.INSTANCE.getSelectedDevice(), CHANNEL_LEFT, patch);
         }
     }
 
     public void setRight2(Patch patch) {
         if (voiceInfoPane != null) {
             voiceInfoPane.setRight2Voice(patch.getName());
-            MidiHelper.getInstance().sendAsMidi(CHANNEL_RIGHT2, patch);
+            MidiHelper.getInstance().sendAsMidi(AppInfo.INSTANCE.getSelectedDevice(), CHANNEL_RIGHT2, patch);
         }
     }
 

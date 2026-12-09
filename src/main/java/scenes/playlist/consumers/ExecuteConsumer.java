@@ -1,6 +1,7 @@
 package scenes.playlist.consumers;
 
 import entity.NameEntity;
+import entity.device.DeviceInfo;
 import entity.playlist.Song;
 import entity.sysex.Sysex;
 import fx.dialog.DialogFactory;
@@ -30,9 +31,12 @@ public class ExecuteConsumer<T extends NameEntity, P extends Pane>  extends Name
         this.name = name;
     }
 
+    private DeviceInfo dev = null;
     @Override
     public void accept(T entity, P pane) {
         logger.debug("Handling Startup Playlist Thread");
+
+        dev = AppInfo.INSTANCE.getSelectedDevice();
 
         SceneActionsPane actionsPane = (SceneActionsPane) pane;
 
@@ -48,14 +52,14 @@ public class ExecuteConsumer<T extends NameEntity, P extends Pane>  extends Name
 
             AppInfo.INSTANCE.setKeyboardService(null);
         } else {
-            if (AppInfo.INSTANCE.getSelectedDevice() == null) {
+            if (dev == null) {
                 DialogFactory.getInstance().renderErrorDialog("Device is not selected");
             } else {
                 Registry.getInstance().showStatus("Playing the playlist");
                 CommunicationMessage.getInstance().showMessage(ACTION, MONITOR_ACTION_CLEAR);
                 actionsPane.renameActionButtonName("Play", "Stop");
 
-                service = new KeyboardPlayService();
+                service = new KeyboardPlayService(dev);
                 AppInfo.INSTANCE.setKeyboardService(service);
 
                 if (!service.isRunning()) {

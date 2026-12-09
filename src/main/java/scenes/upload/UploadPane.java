@@ -132,8 +132,6 @@ public class UploadPane extends GridPane {
                 styleFileProperty.set(null);
             }
             styleUploadPropertyDisabled.set(!styleSelected);
-            MidiSplitter splitter = new MidiSplitter();
-            splitter.splitMidi(styleFileProperty.get());
         });
         add (loadStyleFileButton, 0, row);
 

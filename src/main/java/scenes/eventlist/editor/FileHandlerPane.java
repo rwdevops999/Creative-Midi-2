@@ -1,6 +1,7 @@
 package scenes.eventlist.editor;
 
 import entity.midi.MidiEventInfo;
+import javafx.animation.AnimationTimer;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -9,7 +10,10 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
@@ -27,7 +31,9 @@ import javax.sound.midi.Sequence;
 import java.io.File;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Queue;
 
 import static util.Util.*;
@@ -62,11 +68,18 @@ public class FileHandlerPane extends HBox {
     }
 
     private final BooleanProperty saveDisable = new SimpleBooleanProperty(true);
+    private final BooleanProperty playDisable = new SimpleBooleanProperty(true);
+
     private File selectedFile = null;
     private final StringProperty fileName = new SimpleStringProperty("<no file>");
 
+    private boolean isPlaying = false;
+
     private  void buildPane() {
         logger.debug("Building {}", getId());
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Label staticFileLabel = new Label("MIDI");
         getChildren().add(staticFileLabel);
@@ -88,6 +101,8 @@ public class FileHandlerPane extends HBox {
             if (selectedFile != null) {
                 fileName.set(FilenameUtils.removeExtension(selectedFile.getName()));
 
+                playDisable.set(false);
+
                 getEventListEditorPane().processFile(selectedFile);
             }
         });
@@ -100,7 +115,24 @@ public class FileHandlerPane extends HBox {
         });
         getChildren().add(fileSaveButton);
 
+        getChildren().add(spacer);
+        Button playButton = new Button("⏯");
+        playButton.disableProperty().bind(playDisable);
+
+        playButton.setOnAction(e -> {
+            isPlaying = getEventListEditorPane().getFileEditorPane().playMidi(! isPlaying);
+        });
+
+        getChildren().add(playButton);
+
         logger.debug("Built {}", getId());
+    }
+
+    public void interruptPlayMidi() {
+        if (isPlaying) {
+            isPlaying = false;
+            getEventListEditorPane().getFileEditorPane().playMidi(isPlaying);
+        }
     }
 
     private LinkedList<MidiEventInfo> currentEvents = null;
@@ -115,6 +147,8 @@ public class FileHandlerPane extends HBox {
     }
 
     public void setFileHasChanged() {
+// TODO Uncomment next statement if playing must be disabled
+//        playDisable.set(true);
         saveDisable.set(false);
     }
 

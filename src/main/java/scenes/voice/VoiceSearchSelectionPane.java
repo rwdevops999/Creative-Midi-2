@@ -176,7 +176,6 @@ public class VoiceSearchSelectionPane extends VBox {
     }
 
     private GroupPane groupPane;
-    // TODO this must register for keyboard voice change
     private void buildGroupSearchPane(VBox pane, String label) {
         if (! pane.getChildren().isEmpty()) {
             pane.getChildren().clear();

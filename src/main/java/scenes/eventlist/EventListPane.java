@@ -5,8 +5,11 @@ import entity.midi.MidiSequence;
 import javafx.scene.layout.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import scenes.base.Base;
+import scenes.base.BaseClosePane;
 import scenes.eventlist.editor.EventListEditorPane;
 import scenes.eventlist.filter.EventListFilterPane;
+import util.app.AppInfo;
 
 import javax.sound.midi.Sequence;
 

@@ -13,6 +13,9 @@ import java.time.format.DateTimeFormatter;
 
 import static util.Util.insertTimestamp;
 
+/**
+ * At The moment not used anymore
+ */
 public class MidiSplitter {
     public record SplitResult(byte[] midiBytes, byte[] nonMidiBytes) {}
 
@@ -86,7 +89,6 @@ public class MidiSplitter {
             inNmi.transferTo(out);
         }
 
-        // TODO if dnot debugmode remove temp files
         if (!AppInfo.INSTANCE.isDebugMode()) {
             File tempMid = new File(FilenameUtils.removeExtension(splitFileName) +".mid");
             Files.deleteIfExists(tempMid.toPath());

@@ -1,6 +1,7 @@
 package util.midi;
 
 import com.sun.jdi.ByteType;
+import entity.device.DeviceInfo;
 import entity.midi.Midi;
 import entity.midi.MidiEventInfo;
 import entity.voice.Patch;
@@ -32,6 +33,8 @@ import static util.midi.EventKeyType.*;
 public class MidiHelper {
     private static final Logger logger = LoggerFactory.getLogger(MidiHelper.class);
 
+    private DeviceInfo dev = null;
+
     @Getter
     private static final MidiHelper instance = new MidiHelper();
 
@@ -44,6 +47,8 @@ public class MidiHelper {
     private static final MetaProcessor metaProcessor = MetaProcessor.getInstance();
 
     private MidiHelper() {
+        dev = AppInfo.INSTANCE.getSelectedDevice();
+
         ledMap.put(CHANNEL_RIGHT1, new ChannelIndicator("Ch. 1", getColor("voice", "ledRed", "on"), getColor("voice", "ledRed", "off")));
         ledMap.put(CHANNEL_LEFT, new ChannelIndicator("Ch. 2", getColor("voice", "ledGreen", "on"), getColor("voice", "ledGreen", "off")));
         ledMap.put(CHANNEL_RIGHT2, new ChannelIndicator("Ch. 3",getColor("voice", "ledBlue", "on"), getColor("voice", "ledBlue", "off")));
@@ -55,38 +60,30 @@ public class MidiHelper {
         listen.put(CHANNEL_STYLE, new SimpleBooleanProperty(true));
     }
 
-    public boolean sendAsMidi(int channel, Patch patch) {
+    public boolean sendAsMidi(DeviceInfo dev, int channel, Patch patch) {
         boolean result = true;
+        List<Midi> midiList = new ArrayList<>();
 
         try {
             Midi midi = new Midi("Bank Select MSB", channel, ShortMessage.CONTROL_CHANGE, 0x0, patch.getMsb());
-            midiWriter.send(midi);
+//            midiWriter.send(dev, midi);
+            midiList.add(midi);
 
             midi = new Midi("Bank Select LSB", channel, ShortMessage.CONTROL_CHANGE, 0x20, patch.getLsb());
-            midiWriter.send(midi);
+//            midiWriter.send(dev, midi);
+            midiList.add(midi);
 
             midi = new Midi("Program Change", channel, ShortMessage.PROGRAM_CHANGE, patch.getPc());
-            midiWriter.send(midi);
+//            midiWriter.send(dev, midi);
+            midiList.add(midi);
 
+            midiWriter.sendBulk(dev, midiList);
         } catch (InvalidMidiDataException | MidiUnavailableException e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
             result = false;
         }
 
          return result;
-    }
-
-    public boolean sendMidi(Midi midi) {
-        boolean result = true;
-
-        try {
-            midiWriter.send(midi);
-        } catch (MidiUnavailableException e) {
-            logger.error("Exception. CAUSE {}", e.getMessage());
-            result = false;
-        }
-
-        return result;
     }
 
     public IThreadEventHandler successHandler = new IThreadEventHandler() {
@@ -108,21 +105,20 @@ public class MidiHelper {
     };
 
     public boolean playMidiFile (MultiChannelMidiReceiver multiChannelMidiReceiver, ToggleButton btn, Long fromTick) {
-        if (AppInfo.INSTANCE.getSelectedDevice() == null) {
+        boolean isPlaying = false;
+        if (dev == null) {
             DialogFactory.getInstance().renderWarningDialog("No device selected");
         } else {
-            MidiDevice inputDevice = AppInfo.INSTANCE.getSelectedDevice().getMidiInputDevice();
-            if (inputDevice == null) {
+//            MidiDevice inputDevice = AppInfo.INSTANCE.getSelectedDevice().getMidiInputDevice();
+            if (dev.getMidiInputDevice() == null) {
                 DialogFactory.getInstance().renderWarningDialog("Input device not ready");
-                return false;
             } else {
                 MidiPlayer.playMidi(successHandler, interruptedHandler, multiChannelMidiReceiver, btn, fromTick);
-
-                return true;
+                isPlaying = true;
             }
         }
 
-        return false;
+        return isPlaying;
     }
 
     public boolean isMidiPlaying() {
@@ -175,7 +171,7 @@ public class MidiHelper {
 
     private void sendBulk(List<Midi> midisList) throws MidiUnavailableException {
         for (Midi midi : midisList) {
-            midiWriter.send(midi);
+            midiWriter.send(dev, midi);
             try {
                 Thread.sleep(1);
             } catch (InterruptedException e) {
@@ -199,7 +195,7 @@ public class MidiHelper {
             bulkMidis.add(new Midi("all notes off", channel, 0xB0, 0x7B, 0x00));
             bulkMidis.add(new Midi("all sound off", channel, 0xB0, 0x78, 0x00));
 
-            sendBulk(bulkMidis);
+            midiWriter.sendBulk(dev, bulkMidis);
         } catch (Exception e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
         }

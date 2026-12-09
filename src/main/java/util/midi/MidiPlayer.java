@@ -1,5 +1,6 @@
 package util.midi;
 
+import entity.device.DeviceInfo;
 import entity.midi.Midi;
 import fx.component.ChannelIndicator;
 import fx.dialog.DialogFactory;
@@ -49,15 +50,6 @@ public class MidiPlayer {
                     }
                 }
             }
-        }
-    }
-
-    public static void testPlayer() {
-        try {
-            Midi midi = new Midi("Note On", 0, 0x90, 0X3C, 0x64);
-            MidiWriter.getInstance().send(midi);
-        } catch (InvalidMidiDataException | MidiUnavailableException e) {
-            System.out.println("Exception");
         }
     }
 }
