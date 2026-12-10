@@ -2,6 +2,7 @@ package scenes.eventlist.editor;
 
 import entity.midi.MidiEventInfo;
 import javafx.animation.AnimationTimer;
+import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -169,7 +170,21 @@ public class FileHandlerPane extends HBox {
 
         getChildren().addAll(playcontinueButton, stopButton);
 
+        checkForExistingEvents();
+
         logger.debug("Built {}", getId());
+    }
+
+    private void checkForExistingEvents() {
+        if (midiPlayer.getMidiEvents() != null && !midiPlayer.getMidiEvents().isEmpty()) {
+            currentEvents = new LinkedList<>(midiPlayer.getMidiEvents());
+            currentSequence = midiPlayer.getSequenceToPlay();
+
+            Platform.runLater(() -> {
+                getEventListEditorPane().getFileEditorPane().setEventInfo(currentSequence, currentEvents);
+                playcontinueButtonDisabled.set(false);
+            });
+        }
     }
 
     private LinkedList<MidiEventInfo> currentEvents = null;

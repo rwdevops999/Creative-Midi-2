@@ -25,6 +25,7 @@ public class EventListScene implements IScene {
         BaseClosePane closePane = base.getClosePane();
         closePane.setActionHandler(event -> {
             EventListPane rootPane = (EventListPane)base.getContent();
+            // TODO If it is necessary to stop playing when the pane is quitted uncomment next statement
 //            MultiMidiPlayer.getInstance().stop();
         });
 

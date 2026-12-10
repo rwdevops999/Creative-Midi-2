@@ -42,6 +42,7 @@ public class EventListEditorPane extends GridPane {
         getRowConstraints().clear();
         getColumnConstraints().clear();
 
+//        fileEditorPane = new FileEditorPane(this);
         fileHandlerPane = new FileHandlerPane(this);
         fileInfoPane = new FileInfoPane(this);
         fileEditorPane = new FileEditorPane(this);

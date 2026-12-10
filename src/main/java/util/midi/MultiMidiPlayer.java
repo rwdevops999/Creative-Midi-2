@@ -31,8 +31,10 @@ public class MultiMidiPlayer {
     private MidiPlayStatus status = MidiPlayStatus.STOPPED;
 
     @Setter
+    @Getter
     private Sequence sequenceToPlay;
 
+    @Getter
     @Setter
     private List<MidiEventInfo> midiEvents;
 
