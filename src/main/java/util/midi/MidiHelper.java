@@ -169,13 +169,53 @@ public class MidiHelper {
         return markers;
     }
 
+    public List<MidiEventInfo> getMidiEventInfoList() {
+        File midi = AppInfo.INSTANCE.getMidiToPlay();
+        List<MidiEventInfo> events = new ArrayList<>();
+
+        if (midi != null) {
+            try {
+                Sequence sequence = MidiSystem.getSequence(midi);
+
+                for (Track track : sequence.getTracks()) {
+                    for (int i = 0; i < track.size(); i++) {
+                        MidiEvent event = track.get(i);
+                        long tick = MBTCalculator.convertTick(event.getTick());
+                        MidiEventInfo midiEventInfo = new MidiEventInfo(tick, MBTCalculator.calculateMBT(tick), 0, event);
+                        events.add(midiEventInfo);
+                    }
+                }
+            } catch (InvalidMidiDataException | IOException e) {
+                logger.error("Exception. CAUSE {}", e.getMessage());
+            }
+        }
+
+        return events;
+    }
+
+
+    public void setVolumeToMax() {
+        List<Midi> bulkMidis = new ArrayList<>();
+
+        try {
+            for (int i = 0; i < 16; i++) {
+                bulkMidis.add(new Midi("volume", i, 0xB0, 0x07, 0x7F));
+            }
+
+            midiWriter.sendBulk(dev, bulkMidis);
+        } catch (Exception e) {
+            logger.error("Exception. CAUSE {}", e.getMessage());
+        }
+
+    }
+
     public void soundOff(int channel) {
         List<Midi> bulkMidis = new ArrayList<>();
 
         try {
             bulkMidis.add(new Midi("pitch wheel", channel, 0xE0, 0x0, 0x40));
             bulkMidis.add(new Midi("modulation wheel", channel, 0xB0, 0x01, 0x00));
-            bulkMidis.add(new Midi("volume", channel, 0xB0, 0x07, 0x00));
+//            bulkMidis.add(new Midi("volume", channel, 0xB0, 0x07, 0x7F));
             bulkMidis.add(new Midi("panning", channel, 0xB0, 0x0A, 0x40));
             bulkMidis.add(new Midi("sustain pedal", channel, 0xB0, 0x40, 0x00));
             bulkMidis.add(new Midi("sustenuto", channel, 0xB0, 0x42, 0x00));

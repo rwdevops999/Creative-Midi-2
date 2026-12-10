@@ -114,10 +114,12 @@ public class FileInfoPane extends HBox {
     }
 
     public void setFileInfo(MidiFileInfo info) {
-        setFilename(info.fileName());
-        setBPM(info.bpm());
-        setTimeSignature(info.timeSignature());
-        setDuration(info.duration());
+        if (info != null) {
+            setFilename(info.fileName());
+            setBPM(info.bpm());
+            setTimeSignature(info.timeSignature());
+            setDuration(info.duration());
+        }
     }
 
     // ACCESSORS

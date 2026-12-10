@@ -275,16 +275,19 @@ public class MidiProcessor {
 
         midiEventInfo.setEventEventKey(MIDI_PROGRAM_CHANGE);
 
+        System.out.println("PROCESSED PC");
         /*
          * Program change get a color (because it is important)
          */
         midiEventInfo.setColor(getColor("midi", "program change"));
 
         midiEventInfo.setChannel(message.getChannel() + 1);
+        System.out.println("=> CHANNEL: " + (message.getChannel() + 1));
         midiEventInfo.setDescription("Program change");
 
         byte[] rawBytes = message.getMessage();
         int pc = rawBytes[1] & 0xFF;
+        System.out.println("=> PC: " + rawBytes[1] + " = " + pc);
 
         // voice number
         midiEventInfo.setValue(pc);
@@ -296,6 +299,7 @@ public class MidiProcessor {
         int lsb = getLSB(message.getChannel());
 
         String voice = searchVoice(msb, lsb, pc);
+        System.out.println("=> VOICE: " + voice);
         midiEventInfo.setComment(voice);
 
         return result;

@@ -90,22 +90,31 @@ public class VoiceFilterPane extends HBox {
 
     public void setRight1(Patch patch) {
         if (voiceInfoPane != null) {
-            voiceInfoPane.setRight1Voice(patch.getName());
-            MidiHelper.getInstance().sendAsMidi(AppInfo.INSTANCE.getSelectedDevice(), CHANNEL_RIGHT1, patch);
+            voiceInfoPane.setRight1Voice("");
+            if (patch != null)  {
+                voiceInfoPane.setRight1Voice(patch.getName());
+                MidiHelper.getInstance().sendAsMidi(AppInfo.INSTANCE.getSelectedDevice(), CHANNEL_RIGHT1, patch);
+            }
         }
     }
 
     public void setLeft(Patch patch) {
         if (voiceInfoPane != null) {
-            voiceInfoPane.setLeftVoice(patch.getName());
-            MidiHelper.getInstance().sendAsMidi(AppInfo.INSTANCE.getSelectedDevice(), CHANNEL_LEFT, patch);
+            voiceInfoPane.setLeftVoice("");
+            if (patch != null) {
+                voiceInfoPane.setLeftVoice(patch.getName());
+                MidiHelper.getInstance().sendAsMidi(AppInfo.INSTANCE.getSelectedDevice(), CHANNEL_LEFT, patch);
+            }
         }
     }
 
     public void setRight2(Patch patch) {
         if (voiceInfoPane != null) {
-            voiceInfoPane.setRight2Voice(patch.getName());
-            MidiHelper.getInstance().sendAsMidi(AppInfo.INSTANCE.getSelectedDevice(), CHANNEL_RIGHT2, patch);
+            voiceInfoPane.setRight2Voice("");
+            if (patch != null) {
+                voiceInfoPane.setRight2Voice(patch.getName());
+                MidiHelper.getInstance().sendAsMidi(AppInfo.INSTANCE.getSelectedDevice(), CHANNEL_RIGHT2, patch);
+            }
         }
     }
 

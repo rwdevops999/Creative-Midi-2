@@ -317,6 +317,10 @@ public class FileEditorPane extends VBox {
         if (table != null) {
             executeFiltering();
         }
+
+        if (midiPlayer.isPlaying()) {
+            midiPlayer.setHighlightHandlers(highlightSupplier, highlightConsumer);
+        }
     }
 
     private void executeFiltering() {

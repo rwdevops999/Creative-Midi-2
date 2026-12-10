@@ -2,6 +2,7 @@ package scenes.voice;
 
 import entity.device.DeviceInfo;
 import entity.voice.Patch;
+import entity.voice.VoiceInfo;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -27,6 +28,9 @@ import scenes.voice.subpanes.VoiceDetailDialog;
 import util.Util;
 import util.app.AppInfo;
 import util.midi.MidiHelper;
+import util.midi.MidiPlayer;
+import util.midi.MidiUtil;
+import util.midi.MultiMidiPlayer;
 import util.user.UserData;
 import util.voice.InstrumentProvider;
 import util.voice.VoiceType;
@@ -40,6 +44,7 @@ public class VoiceListPane extends AnchorPane {
     private static final Logger logger = LoggerFactory.getLogger(VoiceListPane.class);
 
     private MidiHelper midiHelper = MidiHelper.getInstance();
+    private MultiMidiPlayer midiPlayer = MultiMidiPlayer.getInstance();
 
     private final UserData userData = UserData.getInstance();
     private final AppInfo appInfo = AppInfo.INSTANCE;
@@ -62,15 +67,6 @@ public class VoiceListPane extends AnchorPane {
         this.parent = owner;
 
         channelPatches.clear();
-        Patch patchPiano = new Patch(null, "Live", "Grand Piano", null, "0", "115", "0");
-
-        channelPatches.put(CHANNEL_RIGHT1, patchPiano);
-        channelPatches.put(CHANNEL_LEFT, patchPiano);
-        channelPatches.put(CHANNEL_RIGHT2, patchPiano);
-
-        getVoiceResultPane().getVoiceFilterPane().setRight1(patchPiano);
-        getVoiceResultPane().getVoiceFilterPane().setLeft(patchPiano);
-        getVoiceResultPane().getVoiceFilterPane().setRight2(patchPiano);
 
         Util.setPaneHeightAsPercentage(this, owner, height);
 
@@ -80,6 +76,50 @@ public class VoiceListPane extends AnchorPane {
         setRightAnchor(table, 0.0);
 
         buildPane();
+
+        defineVoices();
+    }
+
+    public void defineVoices() {
+        if (midiPlayer.getMidiEvents() != null && ! midiPlayer.getMidiEvents().isEmpty()) {
+            VoiceInfo info = MidiUtil.getVoiceInfo(midiPlayer.getMidiEvents(), 1);
+            if (info != null) {
+                Patch patch = new Patch(null, "Live", info.voiceName(), null, "" + info.msb(), "" + info.lsb(), "" + info.pc());
+                channelPatches.put(CHANNEL_RIGHT1, patch);
+                getVoiceResultPane().getVoiceFilterPane().setRight1(patch);
+            } else {
+                getVoiceResultPane().getVoiceFilterPane().setRight1(null);
+            }
+
+            info = MidiUtil.getVoiceInfo(midiPlayer.getMidiEvents(), 2);
+            if (info != null) {
+                Patch patch = new Patch(null, "Live", info.voiceName(), null, "" + info.msb(), "" + info.lsb(), "" + info.pc());
+                channelPatches.put(CHANNEL_LEFT, patch);
+                getVoiceResultPane().getVoiceFilterPane().setLeft(patch);
+            } else {
+                getVoiceResultPane().getVoiceFilterPane().setLeft(null);
+            }
+
+            info = MidiUtil.getVoiceInfo(midiPlayer.getMidiEvents(), 3);
+            if (info != null) {
+                Patch patch = new Patch(null, "Live", info.voiceName(), null, "" + info.msb(), "" + info.lsb(), "" + info.pc());
+                channelPatches.put(CHANNEL_RIGHT2, patch);
+                getVoiceResultPane().getVoiceFilterPane().setRight2(patch);
+            } else {
+                getVoiceResultPane().getVoiceFilterPane().setRight2(null);
+            }
+        } else {
+            Patch patchPiano = new Patch(null, "Live", "Grand Piano", null, "0", "115", "0");
+            channelPatches.put(CHANNEL_RIGHT1, patchPiano);
+            getVoiceResultPane().getVoiceFilterPane().setRight1(patchPiano);
+
+            channelPatches.put(CHANNEL_LEFT, patchPiano);
+            getVoiceResultPane().getVoiceFilterPane().setLeft(patchPiano);
+
+            channelPatches.put(CHANNEL_RIGHT2, patchPiano);
+            getVoiceResultPane().getVoiceFilterPane().setRight2(patchPiano);
+        }
+
     }
 
     private void buildPane() {

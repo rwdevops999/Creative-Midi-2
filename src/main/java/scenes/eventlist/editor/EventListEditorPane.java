@@ -1,5 +1,6 @@
 package scenes.eventlist.editor;
 
+import entity.midi.MidiFileInfo;
 import entity.midi.MidiSequence;
 import javafx.scene.layout.*;
 import org.slf4j.Logger;
@@ -79,39 +80,16 @@ public class EventListEditorPane extends GridPane {
     }
 
     public void processFile (File midiFile) {
-        getFileInfoPane().setFilename(midiFile.getName());
+        MidiFileInfo midiFileInfo = MidiUtil.processMidiFile(midiFile);
+        getFileInfoPane().setFilename(midiFileInfo.fileName());
+        getFileInfoPane().setBPM(midiFileInfo.bpm());
+        getFileInfoPane().setTimeSignature(midiFileInfo.timeSignature());
+        getFileInfoPane().setDuration(midiFileInfo.duration());
 
-        /**
-         * parse the events from the file and put them in the custom sequence
-         */
-        MidifileParser midiParser = new MidifileParser(midiFile);
-        /**
-         * retrieve the custom sequence
-         */
-        MidiSequence customSequence = midiParser.getCustomSequence();
+        Sequence sequence = MidiUtil.getSequence();
+        MidiFileProcessor.processMidi(sequence, midiFile.getName());
 
-        try {
-            // Convert our custom sequence to javax midi sequence
-            Sequence sequence = MidiSequenceConverter.convertToStandardSequence(customSequence);
-
-            // now we have an official midi sequence so we will use it
-            MBTCalculator.setPPQ(sequence.getResolution());
-            MidiFileHelper.setPPQ(sequence.getResolution());
-            MidiFileHelper.retrieveBpmAndTimeSignature(sequence);
-
-            getFileInfoPane().setBPM(MidiFileHelper.getBPM());
-            getFileInfoPane().setTimeSignature(MidiFileHelper.getTimeSignature().toString());
-
-            MBTCalculator.setTimeSignature(MidiFileHelper.getTimeSignature());
-
-            getFileInfoPane().setDuration(MidiFileHelper.getDuration());
-
-            MidiFileProcessor.processMidi(sequence, midiFile.getName());
-
-            getEventListPane().getEventListEditorPane().getFileEditorPane().setEventInfo(sequence, MidiFileProcessor.getEvents());
-        } catch (Exception e) {
-            logger.debug("Exception. CAUSE {}", e.getMessage());
-        }
+        getEventListPane().getEventListEditorPane().getFileEditorPane().setEventInfo(sequence, MidiFileProcessor.getEvents());
     }
 
     // ACCESSORS

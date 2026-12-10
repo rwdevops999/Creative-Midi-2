@@ -1,7 +1,9 @@
 package scenes.voice;
 
 import entity.NameEntity;
+import entity.midi.Midi;
 import entity.midi.MidiEventInfo;
+import entity.midi.MidiFileInfo;
 import entity.voice.Patch;
 import fx.component.ChannelIndicator;
 import fx.component.ComboValuePane;
@@ -23,11 +25,14 @@ import scenes.base.Base;
 import scenes.base.BaseClosePane;
 import util.Util;
 import util.app.AppInfo;
-import util.midi.EventKeyType;
-import util.midi.MidiHelper;
+import util.midi.*;
 import util.voice.receiver.MultiChannelMidiReceiver;
 
+import javax.sound.midi.InvalidMidiDataException;
+import javax.sound.midi.MidiSystem;
+import javax.sound.midi.Sequence;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +44,9 @@ public class VoicePlayPane extends HBox {
     private static final Logger logger = LoggerFactory.getLogger(VoicePlayPane.class);
 
     private MidiHelper midiHelper = MidiHelper.getInstance();
+    private MultiMidiPlayer midiPlayer = MultiMidiPlayer.getInstance();
+
+    // TODO MidiFileInfo must still be filled in
 
     public VoicePlayPane() {
         super();
@@ -89,21 +97,6 @@ public class VoicePlayPane extends HBox {
         playButton = new LightIndicatorButton("Play", 40, "red", null);
         setupPlayHandler(playButton);
 
-        ComboValuePane markerSelectValuePane = new ComboValuePane(this, "🚩", dsValue, dsEnabled, new ArrayList<>(MidiHelper.getInstance().extractMarkers()), null, 20, 80, 2);
-
-        dsValue.addListener((observable, oldValue, newValue) -> {
-            if (midiHelper.isMidiPlaying()) {
-                if (playButton != null) {
-                    playButton.fire();
-                    try {
-                        Thread.sleep(100);
-                    } catch (InterruptedException e) {
-                    }
-                    playButton.fire();
-                }
-            }
-        });
-
         Button load = new Button("Load...");
         load.setOnAction(e -> {
             if (AppInfo.INSTANCE.getWorkingDir() != null) {
@@ -114,10 +107,12 @@ public class VoicePlayPane extends HBox {
             if (selectedFile != null) {
                 AppInfo.INSTANCE.setMidiToPlay(selectedFile);
 
-                List<MidiEventInfo> midiEventInfos = MidiHelper.getInstance().extractMarkers();
-                List<MidiEventInfo> markers = midiEventInfos.stream().filter(mei -> mei.getEventEventKey().equals(EventKeyType.META_MARKER)).toList();
+                MidiFileInfo midiFileInfo = MidiUtil.processMidiFile(selectedFile);
+                midiPlayer.setMidiFileInfo(midiFileInfo);
+                midiPlayer.setSequenceToPlay(MidiUtil.getSequence());
+                midiPlayer.setMidiEvents(new ArrayList<>(MidiFileProcessor.getEvents()));
 
-                markerSelectValuePane.updateComboValues(new ArrayList<>(markers));
+                getVoiceResultPane().getVoiceListPane().defineVoices();
 
                 dsFilename.set(FilenameUtils.removeExtension(selectedFile.getName()));
             }
@@ -128,13 +123,14 @@ public class VoicePlayPane extends HBox {
 
         fileName.setMaxWidth(Double.MAX_VALUE);
 
-        getChildren().addAll(playButton, load, fileName, spacer, markerSelectValuePane);
+//        getChildren().addAll(playButton, load, fileName, spacer, markerSelectValuePane);
+        getChildren().addAll(playButton, load, fileName, spacer);
 
         logger.debug("built {}", getId());
     }
 
-    private void setupPlayHandler(LightIndicatorButton play) {
-        Map<Integer, ChannelIndicator> ledMap = midiHelper.getLedMap();
+/*    private void setupPlayHandler(LightIndicatorButton play) {
+       Map<Integer, ChannelIndicator> ledMap = midiHelper.getLedMap();
 
         try (MultiChannelMidiReceiver multiChannelMidiReceiver = new MultiChannelMidiReceiver(ledMap)) {
             play.setOnAction((e) -> {
@@ -175,6 +171,26 @@ public class VoicePlayPane extends HBox {
                 }
             });
         }
+    }
+*/
+    private void setupPlayHandler(LightIndicatorButton playBtn) {
+        if (midiPlayer.isPlaying()) {
+            playBtn.setSelected(true);
+            midiPlayer.setChannelIndicators(midiHelper.getLedMap());
+        }
+
+        playBtn.setOnAction(e -> {
+            if (midiPlayer.isPlaying()) {
+                midiPlayer.stop();
+            } else {
+                if (AppInfo.INSTANCE.getSelectedDevice() == null) {
+                    DialogFactory.getInstance().renderErrorDialog("No device selected");
+                } else {
+//                    midiPlayer.setChannelIndicators(midiHelper.getLedMap());
+                    midiPlayer.play();
+                }
+            }
+        });
     }
 
     // ACCESSORS

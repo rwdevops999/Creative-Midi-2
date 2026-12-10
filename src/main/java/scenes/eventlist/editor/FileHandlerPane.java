@@ -107,6 +107,7 @@ public class FileHandlerPane extends HBox {
 
             if (selectedFile != null) {
                 fileName.set(FilenameUtils.removeExtension(selectedFile.getName()));
+                AppInfo.INSTANCE.setMidiToPlay(selectedFile);
 
                 fileLoaded = true;
 
@@ -125,7 +126,6 @@ public class FileHandlerPane extends HBox {
         getChildren().add(fileSaveButton);
 
         getChildren().add(spacer);
-        boolean isPlaying = AppInfo.INSTANCE.isMidiPlaying();
         Button playcontinueButton = new Button();
         playcontinueButton.textProperty().bind(dsPlayContinueText);
         playcontinueButton.disableProperty().bind(playcontinueButtonDisabled);
@@ -180,8 +180,10 @@ public class FileHandlerPane extends HBox {
             currentEvents = new LinkedList<>(midiPlayer.getMidiEvents());
             currentSequence = midiPlayer.getSequenceToPlay();
             if (midiPlayer.isPlaying()) {
-                midiPlayer.stop();
-                dsPlayContinueText.set("▶");
+                dsPlayContinueText.set("⏸");
+                stopButtonDisabled.set(false);
+//                midiPlayer.stop();
+//                dsPlayContinueText.set("▶");
             }
 
             Platform.runLater(() -> {
@@ -198,10 +200,12 @@ public class FileHandlerPane extends HBox {
         currentEvents = new LinkedList<>(events);
         currentSequence = sequence;
 
-        stopMidiIfPlaying();
+        if (! midiPlayer.isPlaying()) {
+            midiPlayer.setSequenceToPlay(sequence);
+            midiPlayer.setMidiEvents(currentEvents);
+        }
 
-        midiPlayer.setSequenceToPlay(sequence);
-        midiPlayer.setMidiEvents(currentEvents);
+//        stopMidiIfPlaying();
     }
 
     private void stopMidiIfPlaying() {

@@ -1,11 +1,17 @@
 package util.midi;
 
 import entity.midi.MidiEventInfo;
+import entity.midi.MidiFileInfo;
+import entity.midi.MidiSequence;
+import entity.voice.VoiceInfo;
+import lombok.Getter;
 import util.app.AppInfo;
 
 import javax.sound.midi.*;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class MidiUtil {
     public static void deleteEvent(List<MidiEventInfo> events, MidiEventInfo eventInfoToDelete, Sequence activeSequence) {
@@ -231,4 +237,108 @@ public class MidiUtil {
         return true;
     }
 
+    @Getter
+    private static Sequence sequence;
+
+    public static MidiFileInfo processMidiFile (File midiFile) {
+        /**
+         * parse the events from the file and put them in the custom sequence
+         */
+        MidifileParser midiParser = new MidifileParser(midiFile);
+        /**
+         * retrieve the custom sequence
+         */
+        MidiSequence customSequence = midiParser.getCustomSequence();
+
+        try {
+            // Convert our custom sequence to javax midi sequence
+            sequence = MidiSequenceConverter.convertToStandardSequence(customSequence);
+
+            // now we have an official midi sequence so we will use it
+            MBTCalculator.setPPQ(sequence.getResolution());
+            MidiFileHelper.setPPQ(sequence.getResolution());
+            MidiFileHelper.retrieveBpmAndTimeSignature(sequence);
+
+            MBTCalculator.setTimeSignature(MidiFileHelper.getTimeSignature());
+
+            MidiFileInfo midiFileInfo = new MidiFileInfo()
+                    .withFilename(midiFile.getName())
+                    .withBpm(MidiFileHelper.getBPM())
+                    .withTimeSignature(MidiFileHelper.getTimeSignature().toString())
+                    .withDuration(MidiFileHelper.getDuration());
+
+            MidiFileProcessor.processMidi(sequence, midiFile.getName());
+
+            return midiFileInfo;
+        } catch (Exception e) {
+//            logger.debug("Exception. CAUSE {}", e.getMessage());
+            System.out.println("TODO");
+        }
+
+        return null;
+    }
+
+    public static VoiceInfo getVoiceInfo(List<MidiEventInfo> midiEvents, int targetChannel) {
+        if (midiEvents == null || midiEvents.isEmpty()) {
+            return null;
+        }
+
+        int msb = 0;
+        int lsb = 115;
+        int pc = 0;
+        String voiceName = "Concert Grand Piano";
+
+        boolean foundMsb = false;
+        boolean foundLsb = false;
+        boolean foundPc = false;
+
+        for (MidiEventInfo info : midiEvents) {
+            System.out.println("Examine MEI: " + info.toString());
+            if (!Objects.equals(info.getChannel(), targetChannel) || info.getEventEventKey() == null) {
+                continue;
+            }
+
+            // Pas de enum-namen hieronder aan naar jouw exacte EventKeyType waarden
+            switch (info.getEventEventKey()) {
+                case MIDI_BANK_SELECT_MSB -> {
+                    if (!foundMsb && info.getValue() != null) {
+                        msb = info.getValue();
+                        foundMsb = true;
+                    }
+                }
+                case MIDI_BANK_SELECT_LSB -> {
+                    if (!foundLsb && info.getValue() != null) {
+                        lsb = info.getValue();
+                        foundLsb = true;
+                    }
+                }
+                case MIDI_PROGRAM_CHANGE -> {
+                    if (!foundPc) {
+                        if (info.getValue() != null) {
+                            pc = info.getValue();
+                        }
+                        if (info.getComment() != null && !info.getComment().isBlank()) {
+                            voiceName = info.getComment();
+                        } else if (info.getName() != null && !info.getName().isBlank()) {
+                            voiceName = info.getName();
+                        }
+                        foundPc = true;
+                    }
+                }
+                default -> {
+                    // Andere events negeren
+                }
+            }
+
+            if (foundMsb && foundLsb && foundPc) {
+                break;
+            }
+        }
+
+        if (!foundMsb && !foundLsb && !foundPc) {
+            return null;
+        }
+
+        return new VoiceInfo(msb, lsb, pc, voiceName);
+    }
 }

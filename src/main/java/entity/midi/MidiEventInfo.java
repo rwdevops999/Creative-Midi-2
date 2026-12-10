@@ -136,4 +136,9 @@ public class MidiEventInfo extends NameEntity {
     @Setter
     @Getter
     private String message;
+
+    @Override
+    public String toString() {
+        return this.eventEventKey.name() + ":" + this.comment + "->" + this.value + "(" + this.channel + ")";
+    }
 }

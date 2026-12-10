@@ -3,6 +3,7 @@ package util.midi;
 import entity.device.DeviceInfo;
 import entity.midi.MidiEventInfo;
 import entity.midi.MidiFileInfo;
+import fx.component.ChannelIndicator;
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import lombok.Getter;
@@ -11,9 +12,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.eventlist.editor.FileHandlerPane;
 import util.app.AppInfo;
+import util.voice.receiver.MultiChannelMidiReceiver;
 
 import javax.sound.midi.*;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -50,6 +53,16 @@ public class MultiMidiPlayer {
     private Supplier<Integer> highlightSupplier;
     private Consumer<Integer> highlightConsumer;
 
+    private MultiChannelMidiReceiver channelReceiver;
+
+    public void setChannelIndicators(Map<Integer, ChannelIndicator> indicators) {
+        if (this.channelReceiver == null) {
+            this.channelReceiver = new MultiChannelMidiReceiver(indicators);
+        } else {
+            this.channelReceiver.setIndicators(indicators);
+        }
+    }
+
     public boolean isPaused() {
         return status == MidiPlayStatus.PAUSED;
     }
@@ -69,7 +82,7 @@ public class MultiMidiPlayer {
             return;
         }
 
-        stop(); // Clean up any previous playback first
+        stop();
         AppInfo.INSTANCE.setMidiPlaying(true);
 
         DeviceInfo dev = AppInfo.INSTANCE.getSelectedDevice();
@@ -77,7 +90,12 @@ public class MultiMidiPlayer {
         try {
             sequencer = MidiSystem.getSequencer(false);
             sequencer.open();
-            sequencer.getTransmitter().setReceiver(dev.getReceiver());
+
+            if (channelReceiver == null) {
+                channelReceiver = new MultiChannelMidiReceiver();
+            }
+            channelReceiver.setKeyboardReceiver(dev != null ? dev.getReceiver() : null);
+            sequencer.getTransmitter().setReceiver(channelReceiver);
 
             sequencer.setSequence(sequenceToPlay);
             sequencer.setTickPosition(0);
@@ -131,11 +149,14 @@ public class MultiMidiPlayer {
     public void pause() {
         if (status == MidiPlayStatus.PLAYING && sequencer != null && sequencer.isRunning()) {
             pausedTick = sequencer.getTickPosition();
-            status = MidiPlayStatus.PAUSED; // Set status BEFORE sequencer.stop()!
+            status = MidiPlayStatus.PAUSED;
             sequencer.stop();
 
             if (playbackTimer != null) {
                 playbackTimer.stop();
+            }
+            if (channelReceiver != null) {
+                channelReceiver.resetIndicators();
             }
             AppInfo.INSTANCE.setMidiPlaying(false);
         }
@@ -172,6 +193,10 @@ public class MultiMidiPlayer {
                 sequencer.close();
             }
             sequencer = null;
+        }
+
+        if (channelReceiver != null) {
+            channelReceiver.resetIndicators();
         }
 
         pausedTick = 0L;
