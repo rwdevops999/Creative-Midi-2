@@ -26,11 +26,14 @@ import util.app.colors.ColorScheme;
 import util.midi.EventKeyType;
 import util.midi.MidiHelper;
 import util.midi.MidiTimingHelper;
+import util.midi.MultiMidiPlayer;
 import util.properties.AppProperties;
 
 import javax.sound.midi.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import static util.Util.showSmallPaneBorder;
 import static util.app.colors.ColorScheme.getColor;
@@ -41,6 +44,8 @@ import static util.properties.PropertyKeys.TARGET_PPQ;
 
 public class FileEditorPane extends VBox {
     private static final Logger logger = LoggerFactory.getLogger(FileEditorPane.class);
+
+    private MultiMidiPlayer midiPlayer = MultiMidiPlayer.getInstance();
 
     public FileEditorPane() {
         super();
@@ -430,31 +435,50 @@ public class FileEditorPane extends VBox {
 
     private Sequencer sequencer = null;
 
-    public boolean playMidi(boolean play) {
-        boolean isPlaying = false;
-        if (play) {
-            if (AppInfo.INSTANCE.getSelectedDevice() == null) {
-                DialogFactory.getInstance().renderWarningDialog("No device selected");
-            } else {
-                sequencer = MidiHelper.getInstance().playSequence(AppInfo.INSTANCE.getSelectedDevice(), currentSequence);
-                isPlaying = true;
-                startHighlightTracker(table, currentEvents);
-            }
+    public void playMidi() {
+        if (AppInfo.INSTANCE.getSelectedDevice() == null) {
+            DialogFactory.getInstance().renderWarningDialog("No device selected");
         } else {
-            MidiHelper.getInstance().stopSequence(AppInfo.INSTANCE.getSelectedDevice());
-            stopHighlightTracker(table);
+            System.out.println("PLAY MMP");
+            table.getSelectionModel().clearSelection();
+
+            midiPlayer.setHighlightHandlers(highlightSupplier, highlightConsumer);
+            midiPlayer.play();
         }
-
-        return isPlaying;
-    }
-
-    public void stopMidiTracking() {
-        stopHighlightTracker(table);
     }
 
     private AnimationTimer highlightTimer;
     private int lastHighlightedIndex = -1;
 
+    public Supplier<Integer> highlightSupplier = new Supplier<Integer>() {
+        @Override
+        public Integer get() {
+            return lastHighlightedIndex;
+        }
+    };
+
+    public Consumer<Integer> highlightConsumer = new Consumer<Integer>() {
+        @Override
+        public void accept(Integer activeIndex) {
+            if (activeIndex != -1) {
+                if (activeIndex != lastHighlightedIndex) {
+                    lastHighlightedIndex = activeIndex;
+                    table.getSelectionModel().select(activeIndex);
+                    table.scrollTo(activeIndex);
+                }
+            } else {
+                // Keep the last played row visually selected & visible in the TableView
+                if (lastHighlightedIndex >= 0) {
+                    table.getSelectionModel().clearAndSelect(lastHighlightedIndex);
+                    table.scrollTo(lastHighlightedIndex);
+                }
+                // Reset internal tracker to -1 so the next play() starts searching from 0
+                lastHighlightedIndex = -1;
+            }
+        }
+    };
+
+    /*
     private void startHighlightTracker(TableView<MidiEventInfo> eventListView, List<MidiEventInfo> eventInfos) {
         // Ensure events are sorted by tick so we can scan forward efficiently
         eventInfos.sort(Comparator.comparingLong(info -> info.getOriginalEvent().getTick()));
@@ -490,7 +514,7 @@ public class FileEditorPane extends VBox {
             table.getSelectionModel().select(lastHighlightedIndex);
         }
     }
-
+*/
     private void openChordDialog(MidiEventInfo selectedInfo, boolean isEditMode) {
         int targetPPQ   = AppProperties.getInstance().getPropertyAsInteger(TARGET_PPQ, 480);
         int trackId     = (selectedInfo != null) ? selectedInfo.getTrackId() : 0;

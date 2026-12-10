@@ -9,6 +9,7 @@ import scenes.sysex.SysexPane;
 import scenes.sysex.container.SysexContainer;
 import util.app.AppInfo;
 import util.app.scene.IScene;
+import util.midi.MultiMidiPlayer;
 import util.registry.Registry;
 
 public class EventListScene implements IScene {
@@ -24,7 +25,7 @@ public class EventListScene implements IScene {
         BaseClosePane closePane = base.getClosePane();
         closePane.setActionHandler(event -> {
             EventListPane rootPane = (EventListPane)base.getContent();
-             rootPane.getEventListEditorPane().getFileHandlerPane().interruptPlayMidi();
+//            MultiMidiPlayer.getInstance().stop();
         });
 
         return base;

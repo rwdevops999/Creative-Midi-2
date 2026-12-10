@@ -22,6 +22,7 @@ import util.Util;
 import util.app.AppInfo;
 import util.midi.MidiHelper;
 import util.midi.MidiWriter;
+import util.midi.MultiMidiPlayer;
 import util.registry.Registry;
 import util.user.UserData;
 
@@ -70,7 +71,9 @@ public class AppButtons extends GridPane {
                 MidiHelper.getInstance().stopMidiFile( null);
             }
 
-            MidiHelper.getInstance().stopSequence(AppInfo.INSTANCE.getSelectedDevice());
+            if (MultiMidiPlayer.getInstance().isPlaying()) {
+                MultiMidiPlayer.getInstance().stop();
+            }
 
             // 3. Exit
             AnsiConsole.systemUninstall();

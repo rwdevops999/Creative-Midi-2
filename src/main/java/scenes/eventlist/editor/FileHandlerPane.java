@@ -25,6 +25,7 @@ import org.slf4j.LoggerFactory;
 import util.Util;
 import util.app.AppInfo;
 import util.midi.MidiFileWriter;
+import util.midi.MultiMidiPlayer;
 import util.properties.AppProperties;
 
 import javax.sound.midi.Sequence;
@@ -43,6 +44,8 @@ import static util.properties.PropertyKeys.WORK_DIR;
 public class FileHandlerPane extends HBox {
     private static final Logger logger = LoggerFactory.getLogger(FileHandlerPane.class);
 
+    private MultiMidiPlayer midiPlayer = MultiMidiPlayer.getInstance();
+
     public FileHandlerPane() {
         super();
 
@@ -53,7 +56,7 @@ public class FileHandlerPane extends HBox {
 
         setFillHeight(false);
 
-        setPadding(new Insets(0, 0, 0, 5));
+        setPadding(new Insets(0, 5, 0, 5));
     }
 
     private EventListEditorPane parent;
@@ -67,15 +70,16 @@ public class FileHandlerPane extends HBox {
         buildPane();
     }
 
-    private final BooleanProperty saveDisable = new SimpleBooleanProperty(true);
-    private final BooleanProperty playDisable = new SimpleBooleanProperty(!AppInfo.INSTANCE.isEventlistMidiPlaying());
+    private final BooleanProperty saveButtonDisabled = new SimpleBooleanProperty(true);
+    private final BooleanProperty playcontinueButtonDisabled = new SimpleBooleanProperty(true);
+    private final BooleanProperty stopButtonDisabled = new SimpleBooleanProperty(true);
 
     private Boolean fileLoaded = false;
 
     private File selectedFile = null;
     private final StringProperty fileName = new SimpleStringProperty("<no file>");
 
-//    private boolean isPlaying = false;
+    private StringProperty dsPlayContinueText = new SimpleStringProperty((AppInfo.INSTANCE.isMidiPlaying() ? "⏸" : "▶️").replaceAll("[\\uFE00-\\uFE0F]", ""));
 
     private  void buildPane() {
         logger.debug("Building {}", getId());
@@ -103,49 +107,69 @@ public class FileHandlerPane extends HBox {
             if (selectedFile != null) {
                 fileName.set(FilenameUtils.removeExtension(selectedFile.getName()));
 
-                playDisable.set(false);
                 fileLoaded = true;
 
                 getEventListEditorPane().processFile(selectedFile);
+
+                playcontinueButtonDisabled.set(false);
             }
         });
         getChildren().add(fileSelectButton);
 
         Button fileSaveButton = new Button("Save");
-        fileSaveButton.disableProperty().bind(saveDisable);
+        fileSaveButton.disableProperty().bind(saveButtonDisabled);
         fileSaveButton.setOnAction(e -> {
             handleSaveFile();
         });
         getChildren().add(fileSaveButton);
 
         getChildren().add(spacer);
-        boolean isPlaying = AppInfo.INSTANCE.isEventlistMidiPlaying();
-//        Button playButton = new Button(isPlaying ? "⏸" : "▶️");
-        Button playButton = new Button((isPlaying ? "⏸" : "▶️").replaceAll("[\\uFE00-\\uFE0F]", ""));
-        playButton.disableProperty().bind(playDisable);
+        boolean isPlaying = AppInfo.INSTANCE.isMidiPlaying();
+        Button playcontinueButton = new Button();
+        playcontinueButton.textProperty().bind(dsPlayContinueText);
+        playcontinueButton.disableProperty().bind(playcontinueButtonDisabled);
 
-        playButton.setOnAction(e -> {
-            boolean isMidiPlaying = AppInfo.INSTANCE.isEventlistMidiPlaying();
+        playcontinueButton.setOnAction(e -> {
+            boolean isMidiPlaying = AppInfo.INSTANCE.isMidiPlaying();
+            if (! isMidiPlaying) {
+                dsPlayContinueText.set("⏸");
+
+                if (midiPlayer.isPaused()) {
+                    midiPlayer.resume();
+                } else {
+                    getEventListEditorPane().getFileEditorPane().playMidi();
+                }
+
+                stopButtonDisabled.set(false);
+                AppInfo.INSTANCE.setMidiPlaying(true);
+            } else {
+                midiPlayer.pause();
+                dsPlayContinueText.set("▶");
+                AppInfo.INSTANCE.setMidiPlaying(false);
+            }
+/*
             isMidiPlaying = getEventListEditorPane().getFileEditorPane().playMidi(! isMidiPlaying);
             AppInfo.INSTANCE.setEventlistMidiPlaying(isMidiPlaying);
-            playButton.setText((isMidiPlaying ? "⏸" : "▶️").replaceAll("[\\uFE00-\\uFE0F]", ""));
-
-            if (!isMidiPlaying) {
+            playcontinueButton.setText((isMidiPlaying ? "⏸" : "▶️").replaceAll("[\\uFE00-\\uFE0F]", ""));
+*/
+/*            if (!isMidiPlaying) {
                 playDisable.set(! fileLoaded);
-            }
+            } */
         });
 
-        getChildren().add(playButton);
+        Button stopButton = new Button("⏹");
+        stopButton.disableProperty().bind(stopButtonDisabled);
+
+        stopButton.setOnAction(e -> {
+            System.out.println("LET's Stop");
+            dsPlayContinueText.set("▶");
+            stopButtonDisabled.set(true);
+            midiPlayer.stop();
+        });
+
+        getChildren().addAll(playcontinueButton, stopButton);
 
         logger.debug("Built {}", getId());
-    }
-
-    public void interruptPlayMidi() {
-        if (AppInfo.INSTANCE.isEventlistMidiPlaying()) {
-//            getEventListEditorPane().getFileEditorPane().playMidi(false);
-//            AppInfo.INSTANCE.setEventlistMidiPlaying(false);
-            getEventListEditorPane().getFileEditorPane().stopMidiTracking();
-        }
     }
 
     private LinkedList<MidiEventInfo> currentEvents = null;
@@ -153,16 +177,32 @@ public class FileHandlerPane extends HBox {
     public void setEventInfo(Sequence sequence, Queue<MidiEventInfo> events) {
         currentEvents = new LinkedList<>(events);
         currentSequence = sequence;
+
+        stopMidiIfPlaying();
+
+        midiPlayer.setSequenceToPlay(sequence);
+        midiPlayer.setMidiEvents(currentEvents);
+    }
+
+    private void stopMidiIfPlaying() {
+        if (AppInfo.INSTANCE.isMidiPlaying()) {
+            playcontinueButtonDisabled.set(false);
+            stopButtonDisabled.set(true);
+
+            midiPlayer.stop();
+            dsPlayContinueText.set("▶".replaceAll("[\\uFE00-\\uFE0F]", ""));
+            AppInfo.INSTANCE.setMidiPlaying(false);
+        }
     }
 
     public void updateSequence(Sequence sequence) {
-        currentSequence = sequence;
+        stopMidiIfPlaying();
+
+        midiPlayer.setSequenceToPlay(sequence);
     }
 
     public void setFileHasChanged() {
-// TODO Uncomment next statement if playing must be disabled
-//        playDisable.set(true);
-        saveDisable.set(false);
+        saveButtonDisabled.set(false);
     }
 
     public void handleSaveFile() {

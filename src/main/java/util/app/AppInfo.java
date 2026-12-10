@@ -82,5 +82,5 @@ public enum AppInfo {
 
         @Getter
         @Setter
-        private boolean eventlistMidiPlaying;
+        private boolean midiPlaying;
 }
