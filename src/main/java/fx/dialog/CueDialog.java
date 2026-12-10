@@ -1,23 +1,15 @@
 package fx.dialog;
 
-import entity.events.ChordMbtPosition;
-import entity.events.ChordResult;
-import entity.events.CueResult;
-import entity.midi.MbtPosition;
+import entity.events.EventMbtPosition;
+import entity.events.EventResult;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-import javafx.util.StringConverter;
-import util.convertors.SysexToHexStringConvertor;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Comparator;
 
-import static util.Constants.*;
-import static util.midi.eventprocessors.MetaProcessor.decodeXfChord;
-
-public class CueDialog extends Dialog<CueResult> {
+public class CueDialog extends Dialog<EventResult> {
     private final Spinner<Integer> measureSpinner;
     private final Spinner<Integer> beatSpinner;
     private final Spinner<Integer> tickSpinner;
@@ -39,7 +31,7 @@ public class CueDialog extends Dialog<CueResult> {
      * @param defaultEarly    True to check "1 measure earlier" by default (handy when reading target measure from score)
      */
     public CueDialog(
-            ChordMbtPosition initialPos,
+            EventMbtPosition initialPos,
             String existingText,
             int beatsPerBar,
             int targetPpq,
@@ -51,7 +43,7 @@ public class CueDialog extends Dialog<CueResult> {
         ButtonType okButton = new ButtonType("OK", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(okButton, ButtonType.CANCEL);
 
-        ChordMbtPosition pos = (initialPos != null) ? initialPos : new ChordMbtPosition(1, 1, 0);
+        EventMbtPosition pos = (initialPos != null) ? initialPos : new EventMbtPosition(1, 1, 0);
 
         measureSpinner = createMbtSpinner(1, 9999, pos.measure(), 90);
         beatSpinner    = createMbtSpinner(1, Math.max(1, beatsPerBar), pos.beat(), 80);
@@ -147,22 +139,22 @@ public class CueDialog extends Dialog<CueResult> {
 
         setResultConverter(button -> {
             if (button == okButton) {
-                ChordMbtPosition finalPos = getEffectivePosition();
+                EventMbtPosition finalPos = getEffectivePosition();
                 String lyricText = getFormattedLyricText();
                 byte[] payload = lyricText.getBytes(StandardCharsets.ISO_8859_1);
                 String hex = buildFullMetaHex(payload);
-                return new CueResult(finalPos, lyricText.trim(), payload, hex);
+                return new EventResult(finalPos, payload, lyricText.trim(), hex);
             }
             return null;
         });
     }
 
-    private ChordMbtPosition getEffectivePosition() {
+    private EventMbtPosition getEffectivePosition() {
         int measure = measureSpinner.getValue();
         if (oneMeasureEarlyCheck.isSelected() && measure > 1) {
             measure -= 1;
         }
-        return new ChordMbtPosition(measure, beatSpinner.getValue(), tickSpinner.getValue());
+        return new EventMbtPosition(measure, beatSpinner.getValue(), tickSpinner.getValue());
     }
 
     private String getFormattedLyricText() {
@@ -184,7 +176,7 @@ public class CueDialog extends Dialog<CueResult> {
     }
 
     private void updatePreviews() {
-        ChordMbtPosition effectivePos = getEffectivePosition();
+        EventMbtPosition effectivePos = getEffectivePosition();
         String lyricText = getFormattedLyricText();
         byte[] payload = lyricText.getBytes(StandardCharsets.ISO_8859_1);
 

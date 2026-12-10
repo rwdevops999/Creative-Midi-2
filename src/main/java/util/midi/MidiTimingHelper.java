@@ -1,6 +1,6 @@
 package util.midi;
 
-import entity.events.ChordMbtPosition;
+import entity.events.EventMbtPosition;
 
 import javax.sound.midi.MetaMessage;
 import javax.sound.midi.MidiEvent;
@@ -57,7 +57,7 @@ public class MidiTimingHelper {
      * Converts an MbtPosition (1-based Measure, 1-based Beat, 0-based Tick in targetPpq)
      * into an exact sequenceTick (in sequence.getResolution()).
      */
-    public static long mbtToSequenceTick(Sequence sequence, ChordMbtPosition pos, int targetPpq) {
+    public static long mbtToSequenceTick(Sequence sequence, EventMbtPosition pos, int targetPpq) {
         int seqPpq = sequence.getResolution();
         List<TimeSigChange> timeSigs = getTimeSignatures(sequence);
 

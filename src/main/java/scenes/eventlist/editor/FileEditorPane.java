@@ -1,7 +1,6 @@
 package scenes.eventlist.editor;
 
-import entity.events.ChordMbtPosition;
-import entity.events.ChordResult;
+import entity.events.EventMbtPosition;
 import entity.events.FilterBlock;
 import entity.midi.MidiEventInfo;
 import fx.dialog.ChordMappingDialog;
@@ -13,7 +12,6 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.concurrent.Task;
 import javafx.event.EventHandler;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -28,20 +26,17 @@ import util.app.colors.ColorScheme;
 import util.midi.EventKeyType;
 import util.midi.MidiHelper;
 import util.midi.MidiTimingHelper;
-import util.midi.MidiWriter;
 import util.properties.AppProperties;
 
 import javax.sound.midi.*;
-import java.awt.Color;
-import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.stream.Collectors;
 
-import static util.Util.setPaneHeightAsPercentage;
 import static util.Util.showSmallPaneBorder;
 import static util.app.colors.ColorScheme.getColor;
 import static util.midi.EventKeyType.META_CHORD_NAME;
+import static util.midi.EventKeyType.META_CUE;
+import static util.midi.MidiUtil.*;
 import static util.properties.PropertyKeys.TARGET_PPQ;
 
 public class FileEditorPane extends VBox {
@@ -80,7 +75,7 @@ public class FileEditorPane extends VBox {
         VBox.setVgrow(table, Priority.ALWAYS);
         table.setMaxHeight(Double.MAX_VALUE);
 
-        createEventColumns(table);
+        createTableColumns(table);
         createContextMenu(table);
 
         getChildren().add(table);
@@ -94,7 +89,7 @@ public class FileEditorPane extends VBox {
         column.minWidthProperty().bind(table.widthProperty().multiply(dsize));
     }
 
-    private void createEventColumns(TableView<MidiEventInfo> table) {
+    private void createTableColumns(TableView<MidiEventInfo> table) {
         TableColumn<MidiEventInfo, String> mbtColumn = new TableColumn<>("MBT");
         setColumnSize(mbtColumn, columnSizes[0]);
         mbtColumn.setCellValueFactory(new PropertyValueFactory<>("mbtPosition"));
@@ -199,6 +194,7 @@ public class FileEditorPane extends VBox {
     private final BooleanProperty editChordMenuItemDisable = new SimpleBooleanProperty(true);
     private final BooleanProperty removeAllChordsMenuItemDisable = new SimpleBooleanProperty(true);
     private final BooleanProperty removeAllLyricsMenuItemDisable = new SimpleBooleanProperty(true);
+    private final BooleanProperty editCueMenuItemDisable = new SimpleBooleanProperty(true);
 
     private void createContextMenu(TableView<MidiEventInfo> table) {
         ContextMenu contextMenu = new ContextMenu();
@@ -208,7 +204,7 @@ public class FileEditorPane extends VBox {
             List<MidiEventInfo> selectedEvents = table.getSelectionModel().getSelectedItems();
 
             for (MidiEventInfo selectedEvent : selectedEvents) {
-                deleteEvent(selectedEvent, currentSequence);
+                deleteEvent(currentEvents, selectedEvent, currentSequence);
             }
 
             getEventListEditorPane().getEventListPane().updateSequence(currentSequence);
@@ -269,6 +265,11 @@ public class FileEditorPane extends VBox {
         Menu cueSubMenu = new Menu("Cue");
         cueSubMenu.disableProperty().bindBidirectional(contextMenuItemDisable);
 
+        cueSubMenu.setOnShowing(event -> {
+            MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
+            editCueMenuItemDisable.set(! META_CUE.equals(selectedEvent.getEventEventKey()));
+        });
+
         MenuItem addCueEvent = new MenuItem("Add cue");
         addCueEvent.setOnAction(e -> {
             MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
@@ -276,6 +277,7 @@ public class FileEditorPane extends VBox {
         });
 
         MenuItem editCueEvent = new MenuItem("Edit cue");
+        editCueEvent.disableProperty().bindBidirectional(editCueMenuItemDisable);
         editCueEvent.setOnAction(e -> {
             MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
             if (isLyricEvent(selectedEvent.getOriginalEvent())) {
@@ -293,57 +295,6 @@ public class FileEditorPane extends VBox {
         contextMenu.getItems().add(cueSubMenu);
 
         table.setContextMenu(contextMenu);
-    }
-
-    public void deleteEvent(MidiEventInfo eventInfoToDelete, Sequence activeSequence) {
-        currentEvents.remove(eventInfoToDelete);
-
-        MidiEvent targetEvent = eventInfoToDelete.getOriginalEvent();
-        if (targetEvent == null || targetEvent.getMessage() == null) return;
-
-        // 1. Always remove the exact original event first
-        for (Track track : activeSequence.getTracks()) {
-            if (track.remove(targetEvent)) {
-                break;
-            }
-        }
-
-        // 2. If it's a channel message, also clean up nearby MSB/LSB/PC events on that channel
-        if (targetEvent.getMessage() instanceof ShortMessage targetSm) {
-            int targetChannel = targetSm.getChannel();
-
-            // Use the actual tick from the event, not a guessed multiplier
-            long startTick = targetEvent.getTick();
-            long endTickWindow = startTick + 5;
-
-            for (Track track : activeSequence.getTracks()) {
-                List<MidiEvent> eventsToRemove = new ArrayList<>();
-
-                for (int i = 0; i < track.size(); i++) {
-                    MidiEvent currentEvent = track.get(i);
-                    long currentTick = currentEvent.getTick();
-
-                    if (currentTick >= startTick && currentTick <= endTickWindow) {
-                        if (currentEvent.getMessage() instanceof ShortMessage currentSm
-                                && currentSm.getChannel() == targetChannel) {
-
-                            int cmd = currentSm.getCommand();
-                            boolean isMSB = (cmd == ShortMessage.CONTROL_CHANGE && currentSm.getData1() == 0);
-                            boolean isLSB = (cmd == ShortMessage.CONTROL_CHANGE && currentSm.getData1() == 32);
-                            boolean isPC  = (cmd == ShortMessage.PROGRAM_CHANGE);
-
-                            if (isMSB || isLSB || isPC) {
-                                eventsToRemove.add(currentEvent);
-                            }
-                        }
-                    }
-                }
-
-                for (MidiEvent event : eventsToRemove) {
-                    track.remove(event);
-                }
-            }
-        }
     }
 
     private List<MidiEventInfo> currentEvents = new ArrayList<>();
@@ -477,35 +428,6 @@ public class FileEditorPane extends VBox {
         getEventListEditorPane().getEventListPane().fileHasChanged();
     }
 
-    private Task eventsPlayTask = null;
-
-    public static double extractBpm(Sequence sequence) {
-        final int SET_TEMPO = 0x51;
-
-        for (Track track : sequence.getTracks()) {
-            for (int i = 0; i < track.size(); i++) {
-                MidiEvent event = track.get(i);
-                MidiMessage message = event.getMessage();
-
-                if (message instanceof MetaMessage meta && meta.getType() == SET_TEMPO) {
-                    byte[] data = meta.getData();
-                    if (data.length == 3) {
-                        // Combine 3 bytes (big-endian) into microseconds per quarter note
-                        int mpq = ((data[0] & 0xFF) << 16)
-                                | ((data[1] & 0xFF) << 8)
-                                | (data[2] & 0xFF);
-
-                        if (mpq > 0) {
-                            return 60_000_000.0 / mpq;
-                        }
-                    }
-                }
-            }
-        }
-
-        return 120.0;
-    }
-
     private Sequencer sequencer = null;
 
     public boolean playMidi(boolean play) {
@@ -546,7 +468,7 @@ public class FileEditorPane extends VBox {
                 }
 
                 long currentTick = sequencer.getTickPosition();
-                int activeIndex = findIndexForTick(eventInfos, currentTick);
+                int activeIndex = findIndexForTick(eventInfos, currentTick, lastHighlightedIndex);
 
                 // Only update the UI when the active event actually changes
                 if (activeIndex != -1 && activeIndex != lastHighlightedIndex) {
@@ -560,22 +482,6 @@ public class FileEditorPane extends VBox {
         highlightTimer.start();
     }
 
-    private int findIndexForTick(List<MidiEventInfo> eventInfos, long currentTick) {
-        int start = Math.max(0, lastHighlightedIndex);
-        int foundIndex = -1;
-
-        for (int i = start; i < eventInfos.size(); i++) {
-            long eventTick = eventInfos.get(i).getOriginalEvent().getTick();
-            if (eventTick <= currentTick) {
-                foundIndex = i;
-            } else {
-                // Since the list is sorted, we can stop as soon as we pass currentTick
-                break;
-            }
-        }
-        return foundIndex;
-    }
-
     private void stopHighlightTracker(TableView<MidiEventInfo> table) {
         if (highlightTimer != null) {
             highlightTimer.stop();
@@ -585,54 +491,14 @@ public class FileEditorPane extends VBox {
         }
     }
 
-    private static int getInitialBeatsPerBar(Sequence sequence) {
-        if (sequence == null) return 4;
-
-        for (Track track : sequence.getTracks()) {
-            for (int i = 0; i < track.size(); i++) {
-                MidiEvent event = track.get(i);
-                if (event.getMessage() instanceof MetaMessage meta && meta.getType() == 0x58) {
-                    byte[] data = meta.getData();
-                    if (data.length >= 1) {
-                        return data[0] & 0xFF; // Numerator = beats per bar
-                    }
-                }
-            }
-        }
-        return 4; // Standard MIDI default (4/4) when no 0x58 event exists
-    }
-
-    public static int getBeatsPerBarAtTick(Sequence sequence, long targetTick) {
-        int beatsPerBar = 4;
-        long latestTsTick = -1;
-
-        for (Track track : sequence.getTracks()) {
-            for (int i = 0; i < track.size(); i++) {
-                MidiEvent event = track.get(i);
-                if (event.getTick() > targetTick) {
-                    break; // Track events are ordered by tick
-                }
-
-                if (event.getMessage() instanceof MetaMessage meta && meta.getType() == 0x58) {
-                    byte[] data = meta.getData();
-                    if (data.length >= 1 && event.getTick() >= latestTsTick) {
-                        latestTsTick = event.getTick();
-                        beatsPerBar = data[0] & 0xFF;
-                    }
-                }
-            }
-        }
-        return beatsPerBar;
-    }
-
-    public void openChordDialog(MidiEventInfo selectedInfo, boolean isEditMode) {
+    private void openChordDialog(MidiEventInfo selectedInfo, boolean isEditMode) {
         int targetPPQ   = AppProperties.getInstance().getPropertyAsInteger(TARGET_PPQ, 480);
         int trackId     = (selectedInfo != null) ? selectedInfo.getTrackId() : 0;
 
         // 1. Determine initial MBT and existing bytes
-        ChordMbtPosition initialPos = (selectedInfo != null && selectedInfo.getMbtPosition() != null)
-                ? ChordMbtPosition.parse(selectedInfo.getMbtPosition())
-                : new ChordMbtPosition(1, 1, 0);
+        EventMbtPosition initialPos = (selectedInfo != null && selectedInfo.getMbtPosition() != null)
+                ? EventMbtPosition.parse(selectedInfo.getMbtPosition())
+                : new EventMbtPosition(1, 1, 0);
 
         byte[] existingBytes = null;
         if (isEditMode && selectedInfo != null && selectedInfo.getOriginalEvent() != null
@@ -650,11 +516,11 @@ public class FileEditorPane extends VBox {
 
         dialog.showAndWait().ifPresent(result -> {
             try {
-                ChordMbtPosition pos = result.position();
+                EventMbtPosition pos = result.position();
 
                 long sequenceTick = MidiTimingHelper.mbtToSequenceTick(currentSequence, pos, targetPPQ);
 
-                byte[] fullBytes = result.metaEventBytes();
+                byte[] fullBytes = result.eventBytes();
                 byte[] payload   = Arrays.copyOfRange(fullBytes, 3, fullBytes.length);
 
                 Track targetTrack = currentSequence.getTracks()[trackId];
@@ -678,8 +544,8 @@ public class FileEditorPane extends VBox {
                     // Update existing MidiEventInfo fields directly
                     selectedInfo.setTick(sequenceTick);
                     selectedInfo.setMbtPosition(String.format("%03d:%d:%04d", pos.measure(), pos.beat(), pos.tick()));
-                    selectedInfo.setDescription(result.chordName());
-                    selectedInfo.setComment("XF Chord: " + result.chordName());
+                    selectedInfo.setDescription("Chord");
+                    selectedInfo.setComment(result.eventName());
                     selectedInfo.setMessage(result.hexString());
 
                 } else {
@@ -695,8 +561,8 @@ public class FileEditorPane extends VBox {
                     newInfo.setMbtPosition(String.format("%03d:%d:%04d", pos.measure(), pos.beat(), pos.tick()));
                     newInfo.setTrackId(trackId);
                     newInfo.setOriginalEvent(newEvent);
-                    newInfo.setDescription(result.chordName());
-                    newInfo.setComment("XF Chord: " + result.chordName());
+                    newInfo.setDescription("Chord");
+                    newInfo.setComment(result.eventName());
                     newInfo.setMessage(result.hexString());
                     newInfo.setColor(getColor("meta"));
 
@@ -716,114 +582,38 @@ public class FileEditorPane extends VBox {
         });
     }
 
-    public static boolean isChordEvent(MidiEvent event) {
-        if (event == null || !(event.getMessage() instanceof MetaMessage meta)) {
-            return false;
+    private void removeAllChordEvents() {
+        if (removeChordEvents(currentSequence, currentEvents)) {
+            executeFiltering();
+            AppInfo.INSTANCE.setMidifileChanged(true);
+
+            midiFileHasChangedCallback();
+
+            removeAllChordsMenuItemDisable.set(true);
         }
-        if (meta.getType() != 0x7F) {
-            return false;
-        }
-        byte[] data = meta.getData();
-        return data.length >= 7
-                && (data[0] & 0xFF) == 0x43
-                && (data[1] & 0xFF) == 0x7B
-                && (data[2] & 0xFF) == 0x01;
-    }
-
-    public void removeAllChordEvents() {
-        if (currentSequence == null) return;
-
-        // 1. Remove from every Track in the Sequence
-        for (Track track : currentSequence.getTracks()) {
-            List<MidiEvent> toRemove = new ArrayList<>();
-            for (int i = 0; i < track.size(); i++) {
-                MidiEvent event = track.get(i);
-                if (isChordEvent(event)) {
-                    toRemove.add(event);
-                }
-            }
-            toRemove.forEach(track::remove);
-        }
-
-        // 2. Remove from your master List<MidiEventInfo>
-        currentEvents.removeIf(info -> isChordEvent(info.getOriginalEvent()));
-
-        // 3. Refresh TableView and disable the menu item
-        executeFiltering();
-        AppInfo.INSTANCE.setMidifileChanged(true);
-
-        midiFileHasChangedCallback();
-
-        removeAllChordsMenuItemDisable.set(true);
-    }
-
-    public boolean hasChordEvents(Sequence sequence) {
-        if (sequence == null) return false;
-
-        for (Track track : sequence.getTracks()) {
-            for (int i = 0; i < track.size(); i++) {
-                if (isChordEvent(track.get(i))) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    public static boolean isLyricEvent(MidiEvent event) {
-        return event != null
-                && event.getMessage() instanceof MetaMessage meta
-                && meta.getType() == 0x05;
-    }
-
-    public boolean hasLyricEvents(Sequence sequence) {
-        if (sequence == null) return false;
-
-        for (Track track : sequence.getTracks()) {
-            for (int i = 0; i < track.size(); i++) {
-                if (isLyricEvent(track.get(i))) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     public void removeAllLyricEvents() {
-        if (currentSequence == null) return;
+        if (removeLyricEvents(currentSequence, currentEvents)) {
+            executeFiltering();
+            AppInfo.INSTANCE.setMidifileChanged(true);
 
-        // 1. Remove from every Track in the Sequence (reverse loop prevents index shifting)
-        for (Track track : currentSequence.getTracks()) {
-            for (int i = track.size() - 1; i >= 0; i--) {
-                MidiEvent event = track.get(i);
-                if (isLyricEvent(event)) {
-                    track.remove(event);
-                }
-            }
+            midiFileHasChangedCallback();
+
+            removeAllLyricsMenuItemDisable.set(true);
         }
-
-        // 2. Remove from your master List<MidiEventInfo>
-        currentEvents.removeIf(info -> isLyricEvent(info.getOriginalEvent()));
-
-        // 3. Refresh TableView and disable the menu item
-        executeFiltering();
-        AppInfo.INSTANCE.setMidifileChanged(true);
-
-        midiFileHasChangedCallback();
-
-        removeAllLyricsMenuItemDisable.set(true);
     }
 
-    public void openCueDialog(MidiEventInfo selectedInfo, boolean isEditMode) {
+    private void openCueDialog(MidiEventInfo selectedInfo, boolean isEditMode) {
         if (currentSequence == null) return;
 
         int targetPPQ = AppProperties.getInstance().getPropertyAsInteger(TARGET_PPQ, 480);
         int trackId   = (isEditMode && selectedInfo != null) ? selectedInfo.getTrackId() : 0;
 
         // 1. Determine initial MBT position and existing text (if editing)
-        ChordMbtPosition initialPos = (selectedInfo != null && selectedInfo.getMbtPosition() != null)
-                ? ChordMbtPosition.parse(selectedInfo.getMbtPosition())
-                : new ChordMbtPosition(1, 1, 0);
+        EventMbtPosition initialPos = (selectedInfo != null && selectedInfo.getMbtPosition() != null)
+                ? EventMbtPosition.parse(selectedInfo.getMbtPosition())
+                : new EventMbtPosition(1, 1, 0);
 
         String existingText = null;
         if (isEditMode && selectedInfo != null && selectedInfo.getOriginalEvent() != null
@@ -848,9 +638,9 @@ public class FileEditorPane extends VBox {
 
         dialog.showAndWait().ifPresent(result -> {
             try {
-                ChordMbtPosition pos = result.position();
+                EventMbtPosition pos = result.position();
                 long sequenceTick = MidiTimingHelper.mbtToSequenceTick(currentSequence, pos, targetPPQ);
-                byte[] payload = result.metaPayload();
+                byte[] payload = result.eventBytes();
 
                 Track targetTrack = currentSequence.getTracks()[trackId];
 
@@ -873,8 +663,8 @@ public class FileEditorPane extends VBox {
                     // Update existing MidiEventInfo row directly
                     selectedInfo.setTick(sequenceTick);
                     selectedInfo.setMbtPosition(String.format("%03d:%d:%04d", pos.measure(), pos.beat(), pos.tick()));
-                    selectedInfo.setDescription(result.cueText());
-                    selectedInfo.setComment("Registration Cue: " + result.cueText());
+                    selectedInfo.setDescription("Cue");
+                    selectedInfo.setComment(result.eventName());
                     selectedInfo.setMessage(result.hexString());
 
                 } else {
@@ -891,7 +681,7 @@ public class FileEditorPane extends VBox {
                     newInfo.setTrackId(trackId);
                     newInfo.setOriginalEvent(newEvent);
                     newInfo.setDescription("Cue");
-                    newInfo.setComment(result.cueText());
+                    newInfo.setComment(result.eventName());
                     newInfo.setMessage(result.hexString());
                     newInfo.setColor(getColor("meta", "cue"));
 

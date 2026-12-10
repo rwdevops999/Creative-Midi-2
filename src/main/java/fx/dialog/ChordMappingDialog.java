@@ -1,27 +1,19 @@
 package fx.dialog;
 
-import entity.events.ChordMbtPosition;
-import entity.events.ChordResult;
-import entity.midi.MidiEventInfo;
-import entity.playlist.SongMapping;
-import javafx.beans.property.ListProperty;
+import entity.events.EventMbtPosition;
+import entity.events.EventResult;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.util.StringConverter;
-import scenes.sysex.container.SysexContainer;
 import util.convertors.SysexToHexStringConvertor;
 
-import javax.sound.midi.MetaMessage;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Optional;
 
 import static util.Constants.*;
 import static util.midi.eventprocessors.MetaProcessor.decodeXfChord;
 
-public class ChordMappingDialog extends Dialog<ChordResult> {
+public class ChordMappingDialog extends Dialog<EventResult> {
 
     private static final int DEFAULT_ACCIDENTAL_INDEX = 3; // "" (Natural)
     private static final int DEFAULT_NOTE_INDEX = 1;       // "C"
@@ -46,7 +38,7 @@ public class ChordMappingDialog extends Dialog<ChordResult> {
      * Creates a new dialog at 1:1:000 with C Major (4/4 time, 480 PPQ defaults).
      */
     public ChordMappingDialog() {
-        this(new ChordMbtPosition(1, 1, 0), null, 4, 480);
+        this(new EventMbtPosition(1, 1, 0), null, 4, 480);
     }
 
     /**
@@ -57,14 +49,14 @@ public class ChordMappingDialog extends Dialog<ChordResult> {
      * @param beatsPerBar  Numerator of time signature (e.g., 4 for 4/4)
      * @param ticksPerBeat MIDI resolution / PPQ (e.g., 480 or 960)
      */
-    public ChordMappingDialog(ChordMbtPosition initialPos, byte[] existingBytes, int beatsPerBar, int ticksPerBeat) {
+    public ChordMappingDialog(EventMbtPosition initialPos, byte[] existingBytes, int beatsPerBar, int ticksPerBeat) {
         setTitle("Yamaha XF Chord Event");
         setHeaderText("Configure XF Chord Position & Name");
 
         ButtonType okButton = new ButtonType("OK", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(okButton, ButtonType.CANCEL);
 
-        ChordMbtPosition pos = (initialPos != null) ? initialPos : new ChordMbtPosition(1, 1, 0);
+        EventMbtPosition pos = (initialPos != null) ? initialPos : new EventMbtPosition(1, 1, 0);
 
         measureSpinner = createMbtSpinner(1, 9999, pos.measure(), 90);
         beatSpinner = createMbtSpinner(1, Math.max(1, beatsPerBar), pos.beat(), 80);
@@ -166,7 +158,7 @@ public class ChordMappingDialog extends Dialog<ChordResult> {
 
         setResultConverter(button -> {
             if (button == okButton) {
-                ChordMbtPosition resultPos = new ChordMbtPosition(
+                EventMbtPosition resultPos = new EventMbtPosition(
                         measureSpinner.getValue(),
                         beatSpinner.getValue(),
                         tickSpinner.getValue()
@@ -174,7 +166,7 @@ public class ChordMappingDialog extends Dialog<ChordResult> {
                 byte[] bytes = buildMetaEventBytes();
                 String chordName = decodeXfChord(bytes[6] & 0xFF, bytes[7] & 0xFF, bytes[8] & 0xFF, bytes[9] & 0xFF);
                 String hexString = SysexToHexStringConvertor.convertToHexString(bytes);
-                return new ChordResult(
+                return new EventResult(
                         resultPos,
                         bytes,
                         chordName,
@@ -324,7 +316,7 @@ public class ChordMappingDialog extends Dialog<ChordResult> {
             hex.append(String.format("%02X ", b));
         }
         hexPreviewLabel.setText(hex.toString().trim());
-        ChordMbtPosition currentPos = new ChordMbtPosition(
+        EventMbtPosition currentPos = new EventMbtPosition(
                 measureSpinner.getValue(),
                 beatSpinner.getValue(),
                 tickSpinner.getValue()
