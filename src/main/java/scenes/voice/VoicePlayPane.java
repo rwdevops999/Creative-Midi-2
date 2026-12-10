@@ -11,8 +11,10 @@ import fx.component.LightIndicatorButton;
 import fx.dialog.DialogFactory;
 import javafx.beans.property.*;
 import javafx.geometry.Insets;
+import javafx.geometry.NodeOrientation;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -79,6 +81,7 @@ public class VoicePlayPane extends HBox {
     private File selectedFile = null;
 
     private BooleanProperty dsEnabled = new SimpleBooleanProperty(true);
+    private BooleanProperty dsLoop = new SimpleBooleanProperty(true);
     private ObjectProperty<NameEntity> dsValue = new SimpleObjectProperty<>();
 
     private LightIndicatorButton playButton;
@@ -96,6 +99,25 @@ public class VoicePlayPane extends HBox {
 
         playButton = new LightIndicatorButton("Play", 40, "red", null);
         setupPlayHandler(playButton);
+
+        ComboValuePane markerSelectValuePane = new ComboValuePane(this, "🚩", dsValue, dsEnabled, new ArrayList<>(MidiUtil.extractMarkers(midiPlayer.getMidiEvents())), null, 20, 80, 2);
+        dsValue.addListener((observable, oldValue, newValue) -> {
+            MidiEventInfo event = (MidiEventInfo) newValue;
+
+            if (event.getName().equalsIgnoreCase("All")) {
+                dsLoop.set(false);
+                dsValue.set(null);
+            }
+
+            if (midiPlayer.isPlaying()) {
+                midiPlayer.stop();
+                midiPlayer.playFrom(event.getTick());
+            }
+        });
+
+        CheckBox loopCheckBox = new CheckBox("Loop");
+        loopCheckBox.selectedProperty().bindBidirectional(dsLoop);
+//        loopCheckBox.setNodeOrientation(NodeOrientation.RIGHT_TO_LEFT);
 
         Button load = new Button("Load...");
         load.setOnAction(e -> {
@@ -115,6 +137,11 @@ public class VoicePlayPane extends HBox {
                 getVoiceResultPane().getVoiceListPane().defineVoices();
 
                 dsFilename.set(FilenameUtils.removeExtension(selectedFile.getName()));
+
+                List<MidiEventInfo> markers = MidiUtil.extractMarkers(midiPlayer.getMidiEvents());
+
+                markerSelectValuePane.updateComboValues(new ArrayList<>(markers));
+                getVoiceResultPane().getVoiceListPane().defineVoices();
             }
         });
 
@@ -123,8 +150,7 @@ public class VoicePlayPane extends HBox {
 
         fileName.setMaxWidth(Double.MAX_VALUE);
 
-//        getChildren().addAll(playButton, load, fileName, spacer, markerSelectValuePane);
-        getChildren().addAll(playButton, load, fileName, spacer);
+        getChildren().addAll(playButton, load, fileName, spacer, markerSelectValuePane, loopCheckBox);
 
         logger.debug("built {}", getId());
     }
@@ -176,8 +202,9 @@ public class VoicePlayPane extends HBox {
     private void setupPlayHandler(LightIndicatorButton playBtn) {
         if (midiPlayer.isPlaying()) {
             playBtn.setSelected(true);
-            midiPlayer.setChannelIndicators(midiHelper.getLedMap());
         }
+
+        midiPlayer.setChannelIndicators(midiHelper.getLedMap());
 
         playBtn.setOnAction(e -> {
             if (midiPlayer.isPlaying()) {
@@ -186,8 +213,21 @@ public class VoicePlayPane extends HBox {
                 if (AppInfo.INSTANCE.getSelectedDevice() == null) {
                     DialogFactory.getInstance().renderErrorDialog("No device selected");
                 } else {
-//                    midiPlayer.setChannelIndicators(midiHelper.getLedMap());
-                    midiPlayer.play();
+                    if (midiPlayer.getMidiEvents() != null && ! midiPlayer.getMidiEvents().isEmpty()) {
+                        if (dsValue.get() != null) {
+                            MidiEventInfo event = (MidiEventInfo)dsValue.get();
+                            if (dsLoop.get()) {
+                                midiPlayer.loopFrom(event.getTick());
+                            } else {
+                                midiPlayer.playFrom(event.getTick());
+                            }
+                        } else {
+                            midiPlayer.play();
+                        }
+                    } else {
+                        DialogFactory.getInstance().renderInformationDialog("No MIDI selected");
+                        playBtn.setSelected(false);
+                    }
                 }
             }
         });

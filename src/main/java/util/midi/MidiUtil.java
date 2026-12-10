@@ -9,9 +9,13 @@ import util.app.AppInfo;
 
 import javax.sound.midi.*;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
+import static util.midi.EventKeyType.META;
+import static util.midi.EventKeyType.META_MARKER;
 
 public class MidiUtil {
     public static void deleteEvent(List<MidiEventInfo> events, MidiEventInfo eventInfoToDelete, Sequence activeSequence) {
@@ -278,6 +282,7 @@ public class MidiUtil {
         return null;
     }
 
+    // MSB/LSB/PC
     public static VoiceInfo getVoiceInfo(List<MidiEventInfo> midiEvents, int targetChannel) {
         if (midiEvents == null || midiEvents.isEmpty()) {
             return null;
@@ -341,4 +346,53 @@ public class MidiUtil {
 
         return new VoiceInfo(msb, lsb, pc, voiceName);
     }
+
+    // MARKERS
+    public static List<MidiEventInfo> extractMarkers(List<MidiEventInfo> events) {
+        List<MidiEventInfo> markers = new ArrayList<>();
+
+        if (events != null) {
+            markers = new ArrayList<>(events.stream()
+                    .filter(mei -> mei.getEventEventKey().equals(EventKeyType.META_MARKER))
+                    .peek(marker -> marker.setName(marker.getComment()))
+                    .toList());
+
+            MidiEventInfo event = new MidiEventInfo("All");
+            event.setEventEventKey(META_MARKER);
+            event.setMbtPosition("001:1:0000");
+            event.setTick(0);
+            markers.add(0, event);
+        }
+
+        return markers;
+    }
+
+    public static long findNextMarkerTick(Sequence sequence, List<MidiEventInfo> events, long startTick) {
+        long endOfSequence = (sequence != null) ? sequence.getTickLength() : 0L;
+
+        if (events == null || events.isEmpty()) {
+            return endOfSequence;
+        }
+
+        for (MidiEventInfo info : events) {
+            if (info.getTick() > startTick && isMarkerEvent(info)) {
+                return info.getTick();
+            }
+        }
+
+        return endOfSequence;
+    }
+
+    public static boolean isMarkerEvent(MidiEventInfo info) {
+        if (info.getEventEventKey() != null && "MARKER".equalsIgnoreCase(info.getEventEventKey().name())) {
+            return true;
+        }
+
+        if (info.getOriginalEvent() != null && info.getOriginalEvent().getMessage() instanceof MetaMessage meta) {
+            return meta.getType() == 0x06;
+        }
+
+        return false;
+    }
 }
+

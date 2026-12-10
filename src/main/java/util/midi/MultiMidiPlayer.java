@@ -22,6 +22,7 @@ import java.util.function.Supplier;
 
 import static java.lang.Thread.sleep;
 import static util.midi.MidiUtil.findIndexForTick;
+import static util.midi.MidiUtil.findNextMarkerTick;
 
 public class MultiMidiPlayer {
     private static final Logger logger = LoggerFactory.getLogger(MultiMidiPlayer.class);
@@ -158,6 +159,11 @@ public class MultiMidiPlayer {
             if (channelReceiver != null) {
                 channelReceiver.resetIndicators();
             }
+
+            if (highlightConsumer != null) {
+                highlightConsumer.accept(-1);
+            }
+
             AppInfo.INSTANCE.setMidiPlaying(false);
         }
     }
@@ -174,6 +180,65 @@ public class MultiMidiPlayer {
                 startPlaybackTimer();
             }
             AppInfo.INSTANCE.setMidiPlaying(true);
+        }
+    }
+
+    public void playFrom(long tick) {
+        stop(); // Zorgt voor een schone start en zet status op STOPPED
+        AppInfo.INSTANCE.setMidiPlaying(true);
+
+        DeviceInfo dev = AppInfo.INSTANCE.getSelectedDevice();
+
+        try {
+            sequencer = MidiSystem.getSequencer(false);
+            sequencer.open();
+
+            // 1. Koppel de receiver (net als in play())
+            if (channelReceiver == null) {
+                channelReceiver = new MultiChannelMidiReceiver();
+            }
+            channelReceiver.setKeyboardReceiver(dev != null ? dev.getReceiver() : null);
+            sequencer.getTransmitter().setReceiver(channelReceiver);
+
+            // 2. Laad de sequence en zet de positie
+            sequencer.setSequence(sequenceToPlay);
+            sequencer.setTickPosition(tick);
+
+            // 3. Stuur alle Program Changes, Bank Selects en Volumes die vóór 'tick' stonden
+            if (tick > 0) {
+                sendInitialChannelSettingsBeforeTick(tick);
+            }
+
+            status = MidiPlayStatus.PLAYING;
+            sequencer.start();
+
+            startPlaybackTimer();
+
+        } catch (MidiUnavailableException | InvalidMidiDataException e) {
+            AppInfo.INSTANCE.setMidiPlaying(false);
+            logger.error("Exception. CAUSE {} ", e.getMessage());
+        }
+    }
+
+    private void sendInitialChannelSettingsBeforeTick(long targetTick) {
+        if (sequenceToPlay == null || channelReceiver == null) return;
+
+        for (Track track : sequenceToPlay.getTracks()) {
+            for (int i = 0; i < track.size(); i++) {
+                MidiEvent event = track.get(i);
+                if (event.getTick() >= targetTick) {
+                    break; // Deze track is gesorteerd op tick, dus we kunnen stoppen
+                }
+
+                MidiMessage msg = event.getMessage();
+                if (msg instanceof ShortMessage sm) {
+                    int cmd = sm.getCommand();
+                    // Stuur alleen instellingen (instrument, volume, panning, pitch) en géén oude noten
+                    if (cmd == ShortMessage.PROGRAM_CHANGE || cmd == ShortMessage.CONTROL_CHANGE || cmd == ShortMessage.PITCH_BEND) {
+                        channelReceiver.send(sm, -1);
+                    }
+                }
+            }
         }
     }
 
@@ -204,6 +269,51 @@ public class MultiMidiPlayer {
 
         if (highlightConsumer != null) {
             highlightConsumer.accept(-1);
+        }
+    }
+
+    public void loopFrom(long startTick) {
+        long loopEndTick = findNextMarkerTick(sequenceToPlay, midiEvents, startTick);
+
+        if (loopEndTick <= startTick) {
+            return;
+        }
+
+        stop();
+        AppInfo.INSTANCE.setMidiPlaying(true);
+
+        DeviceInfo dev = AppInfo.INSTANCE.getSelectedDevice();
+
+        try {
+            sequencer = MidiSystem.getSequencer(false);
+            sequencer.open();
+
+            if (channelReceiver == null) {
+                channelReceiver = new MultiChannelMidiReceiver();
+            }
+            channelReceiver.setKeyboardReceiver(dev != null ? dev.getReceiver() : null);
+            sequencer.getTransmitter().setReceiver(channelReceiver);
+
+            sequencer.setSequence(sequenceToPlay);
+            sequencer.setTickPosition(startTick);
+
+            // Stuur alle instrumenten/volumes die vóór startTick stonden
+            if (startTick > 0) {
+                sendInitialChannelSettingsBeforeTick(startTick);
+            }
+
+            // Stel de oneindige loop in van startTick tot de volgende marker (of het einde)
+            sequencer.setLoopStartPoint(startTick);
+            sequencer.setLoopEndPoint(loopEndTick);
+            sequencer.setLoopCount(Sequencer.LOOP_CONTINUOUSLY);
+
+            status = MidiPlayStatus.PLAYING;
+            sequencer.start();
+
+            startPlaybackTimer();
+        } catch (MidiUnavailableException | InvalidMidiDataException e) {
+            AppInfo.INSTANCE.setMidiPlaying(false);
+            logger.error("Exception. CAUSE {} ", e.getMessage());
         }
     }
 }
