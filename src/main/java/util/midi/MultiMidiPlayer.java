@@ -2,6 +2,7 @@ package util.midi;
 
 import entity.device.DeviceInfo;
 import entity.midi.MidiEventInfo;
+import entity.midi.MidiFileInfo;
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import lombok.Getter;
@@ -27,6 +28,10 @@ public class MultiMidiPlayer {
 
     private MultiMidiPlayer() {
     }
+
+    @Getter
+    @Setter
+    private MidiFileInfo midiFileInfo;
 
     private MidiPlayStatus status = MidiPlayStatus.STOPPED;
 

@@ -179,8 +179,13 @@ public class FileHandlerPane extends HBox {
         if (midiPlayer.getMidiEvents() != null && !midiPlayer.getMidiEvents().isEmpty()) {
             currentEvents = new LinkedList<>(midiPlayer.getMidiEvents());
             currentSequence = midiPlayer.getSequenceToPlay();
+            if (midiPlayer.isPlaying()) {
+                midiPlayer.stop();
+                dsPlayContinueText.set("▶");
+            }
 
             Platform.runLater(() -> {
+                getEventListEditorPane().getFileInfoPane().setFileInfo(midiPlayer.getMidiFileInfo());
                 getEventListEditorPane().getFileEditorPane().setEventInfo(currentSequence, currentEvents);
                 playcontinueButtonDisabled.set(false);
             });

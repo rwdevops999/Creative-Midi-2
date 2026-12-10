@@ -1,5 +1,6 @@
 package scenes.eventlist.editor;
 
+import entity.midi.MidiFileInfo;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -11,6 +12,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
+import lombok.Getter;
 import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +21,7 @@ import scenes.eventlist.editor.subpanes.MidiInfoFilenamePane;
 import scenes.eventlist.editor.subpanes.MidiInfoTempoPane;
 import scenes.eventlist.editor.subpanes.MidiInfoTimeSignaturePane;
 import util.app.AppInfo;
+import util.midi.MultiMidiPlayer;
 
 import java.io.File;
 
@@ -27,6 +30,11 @@ import static util.app.colors.ColorScheme.getColor;
 
 public class FileInfoPane extends HBox {
     private static final Logger logger = LoggerFactory.getLogger(FileInfoPane.class);
+
+    private MultiMidiPlayer midiPlayer = MultiMidiPlayer.getInstance();
+
+    @Getter
+    private MidiFileInfo midiInfo = new MidiFileInfo();
 
     public FileInfoPane() {
         super();
@@ -73,6 +81,8 @@ public class FileInfoPane extends HBox {
         MidiInfoFilenamePane filenamePane = (MidiInfoFilenamePane) getChildren().filtered(n -> n instanceof MidiInfoFilenamePane).stream().findFirst().orElse(null);
         if (filenamePane != null) {
             filenamePane.setSongName(FilenameUtils.removeExtension(name));
+            midiInfo = midiInfo.withFilename(name);
+            midiPlayer.setMidiFileInfo(midiInfo);
         }
     }
 
@@ -80,6 +90,8 @@ public class FileInfoPane extends HBox {
         MidiInfoTempoPane tempoPane = (MidiInfoTempoPane) getChildren().filtered(n -> n instanceof MidiInfoTempoPane).stream().findFirst().orElse(null);
         if (tempoPane != null) {
             tempoPane.setBpm(""+bpm);
+            midiInfo = midiInfo.withBpm(bpm);
+            midiPlayer.setMidiFileInfo(midiInfo);
         }
     }
 
@@ -87,6 +99,8 @@ public class FileInfoPane extends HBox {
         MidiInfoTimeSignaturePane signaturePane = (MidiInfoTimeSignaturePane) getChildren().filtered(n -> n instanceof MidiInfoTimeSignaturePane).stream().findFirst().orElse(null);
         if (signaturePane != null) {
             signaturePane.setTimeSignature(timeSignature);
+            midiInfo = midiInfo.withTimeSignature(timeSignature);
+            midiPlayer.setMidiFileInfo(midiInfo);
         }
     }
 
@@ -94,7 +108,16 @@ public class FileInfoPane extends HBox {
         MidiInfoDurationPane durationPane = (MidiInfoDurationPane) getChildren().filtered(n -> n instanceof MidiInfoDurationPane).stream().findFirst().orElse(null);
         if (durationPane != null) {
             durationPane.setDuration(duration);
+            midiInfo = midiInfo.withDuration(duration);
+            midiPlayer.setMidiFileInfo(midiInfo);
         }
+    }
+
+    public void setFileInfo(MidiFileInfo info) {
+        setFilename(info.fileName());
+        setBPM(info.bpm());
+        setTimeSignature(info.timeSignature());
+        setDuration(info.duration());
     }
 
     // ACCESSORS
