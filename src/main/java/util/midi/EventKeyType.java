@@ -69,6 +69,7 @@ public enum EventKeyType {
     META_TRACK_NAME,
     META_INSTRUMENT_NAME,
     META_LYRIC,
+    META_CUE,
     META_MARKER,
     META_CUE_POINT,
     META_CHANNEL_PREFIX,

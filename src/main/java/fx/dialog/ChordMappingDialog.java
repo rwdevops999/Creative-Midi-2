@@ -23,15 +23,6 @@ import static util.midi.eventprocessors.MetaProcessor.decodeXfChord;
 
 public class ChordMappingDialog extends Dialog<ChordResult> {
 
-    public record MbtPosition(int measure, int beat, int tick) {
-        @Override
-        public String toString() {
-            return String.format("%d:%d:%03d", measure, beat, tick);
-        }
-    }
-
-    public record XfChordResult(MbtPosition position, byte[] metaEventBytes) {}
-
     private static final int DEFAULT_ACCIDENTAL_INDEX = 3; // "" (Natural)
     private static final int DEFAULT_NOTE_INDEX = 1;       // "C"
     private static final int NO_CHORD_TYPE = 0x22;         // "N.C."
@@ -333,7 +324,7 @@ public class ChordMappingDialog extends Dialog<ChordResult> {
             hex.append(String.format("%02X ", b));
         }
         hexPreviewLabel.setText(hex.toString().trim());
-        MbtPosition currentPos = new MbtPosition(
+        ChordMbtPosition currentPos = new ChordMbtPosition(
                 measureSpinner.getValue(),
                 beatSpinner.getValue(),
                 tickSpinner.getValue()

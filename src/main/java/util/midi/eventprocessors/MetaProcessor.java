@@ -45,6 +45,7 @@ public class MetaProcessor {
         colors.put(new ColorScheme.ColorKey("meta", "time signature"), Color.SEAGREEN);
         colors.put(new ColorScheme.ColorKey("meta", "key signature"), Color.SEAGREEN);
         colors.put(new ColorScheme.ColorKey("meta", "marker"), Color.DARKTURQUOISE.darker());
+        colors.put(new ColorScheme.ColorKey("meta", "cue"), Color.RED);
 
         // Problem colors
         colors.put(new ColorScheme.ColorKey("meta", "unknown or error"), Color.RED);
@@ -150,8 +151,16 @@ public class MetaProcessor {
 
         midiEventInfo.setEventEventKey(META_LYRIC);
 
+        String text = new String(data, StandardCharsets.ISO_8859_1);
         midiEventInfo.setDescription("Lyric");
-        midiEventInfo.setComment(new String(data, StandardCharsets.ISO_8859_1));
+        midiEventInfo.setComment(text);
+
+        if (text.startsWith("(") || text.startsWith("[")) {
+            midiEventInfo.setEventEventKey(META_CUE);
+            midiEventInfo.setDescription("Cue");
+            midiEventInfo.setComment(text);
+            midiEventInfo.setColor(getColor("meta", "cue"));
+        }
     }
 
     private static void handleMarker(byte[] data, MidiEventInfo midiEventInfo) {

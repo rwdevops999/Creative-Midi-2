@@ -50,7 +50,7 @@ public class MidiProcessor {
         colors.put(new ColorScheme.ColorKey("midi", "bank select lsb"), Color.DARKCYAN); // 2 of 3
         colors.put(new ColorScheme.ColorKey("midi", "program change"), Color.DARKCYAN);  // 3 of 3
 
-        colors.put(new ColorScheme.ColorKey("midi", "note"), Color.NAVAJOWHITE);
+        colors.put(new ColorScheme.ColorKey("midi", "note"), Color.BLACK);
 
         colors.put(new ColorScheme.ColorKey("midi", "pitch bend"), Color.MEDIUMSPRINGGREEN);
         colors.put(new ColorScheme.ColorKey("midi", "main volume"), Color.LIGHTSKYBLUE);
