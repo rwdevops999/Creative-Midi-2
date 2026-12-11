@@ -6,15 +6,8 @@ import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import scenes.eventlist.EventListPane;
-import scenes.eventlist.editor.EventListEditorPane;
-import util.Util;
 
 import java.io.InputStream;
-
-import static util.Util.setPaneHeightAsPercentage;
-import static util.Util.showSmallPaneBorder;
-import static util.app.colors.ColorScheme.getColor;
 
 public class FilterTitlePane extends VBox {
     private static final Logger logger = LoggerFactory.getLogger(FilterTitlePane.class);
@@ -25,13 +18,6 @@ public class FilterTitlePane extends VBox {
         setId("FilterTitlePane");
 
         setAlignment(Pos.CENTER);
-    }
-
-    private EventListFilterPane parent;
-    public FilterTitlePane(EventListFilterPane owner) {
-        this();
-
-        this.parent = owner;
 
         buildPane();
     }

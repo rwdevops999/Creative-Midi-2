@@ -5,11 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.base.Base;
 import scenes.base.BaseClosePane;
-import scenes.sysex.SysexPane;
-import scenes.sysex.container.SysexContainer;
-import util.app.AppInfo;
 import util.app.scene.IScene;
-import util.midi.MultiMidiPlayer;
 import util.registry.Registry;
 
 public class EventListScene implements IScene {
@@ -24,8 +20,7 @@ public class EventListScene implements IScene {
         Base base = new Base(new EventListPane(), callingScene, true);
         BaseClosePane closePane = base.getClosePane();
         closePane.setActionHandler(event -> {
-            EventListPane rootPane = (EventListPane)base.getContent();
-            // TODO If it is necessary to stop playing when the pane is quitted uncomment next statement
+            // TODO If it is necessary to stop playing when the pane is quit uncomment next statement
 //            MultiMidiPlayer.getInstance().stop();
         });
 

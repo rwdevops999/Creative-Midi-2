@@ -1,22 +1,18 @@
 package scenes.eventlist;
 
 import entity.events.FilterBlock;
-import entity.midi.MidiSequence;
 import javafx.scene.layout.*;
+import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import scenes.base.Base;
-import scenes.base.BaseClosePane;
 import scenes.eventlist.editor.EventListEditorPane;
 import scenes.eventlist.filter.EventListFilterPane;
-import util.app.AppInfo;
 
 import javax.sound.midi.Sequence;
 
 import static util.Util.setPaneBackground;
-import static util.Util.showSmallPaneBorder;
-import static util.app.colors.ColorScheme.getColor;
 
+@Getter
 public class EventListPane extends GridPane {
     private static final Logger logger = LoggerFactory.getLogger(EventListPane.class);
 
@@ -46,6 +42,7 @@ public class EventListPane extends GridPane {
         buildPane();
     }
 
+    // ACCESSORS
     private EventListEditorPane eventListEditorPane;
     private EventListFilterPane eventListFilterPane;
 
@@ -88,10 +85,6 @@ public class EventListPane extends GridPane {
         handleFiltering();
     }
 
-    public FilterBlock getFilterBlock() {
-        return filterBlock;
-    }
-
     public void setFilterBlock(FilterBlock fb) {
         filterBlock = fb;
 
@@ -114,12 +107,4 @@ public class EventListPane extends GridPane {
         getEventListEditorPane().getFileHandlerPane().handleSaveFile();
     }
 
-    // ACCESSORS
-    public EventListEditorPane getEventListEditorPane() {
-        return eventListEditorPane;
-    }
-
-    public EventListFilterPane getEventListFilterPane() {
-        return eventListFilterPane;
-    }
 }

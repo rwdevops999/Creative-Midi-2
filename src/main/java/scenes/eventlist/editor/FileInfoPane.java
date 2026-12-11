@@ -1,17 +1,9 @@
 package scenes.eventlist.editor;
 
 import entity.midi.MidiFileInfo;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
-import javafx.scene.paint.Color;
-import javafx.stage.FileChooser;
 import lombok.Getter;
 import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
@@ -20,10 +12,7 @@ import scenes.eventlist.editor.subpanes.MidiInfoDurationPane;
 import scenes.eventlist.editor.subpanes.MidiInfoFilenamePane;
 import scenes.eventlist.editor.subpanes.MidiInfoTempoPane;
 import scenes.eventlist.editor.subpanes.MidiInfoTimeSignaturePane;
-import util.app.AppInfo;
 import util.midi.MultiMidiPlayer;
-
-import java.io.File;
 
 import static util.Util.*;
 import static util.app.colors.ColorScheme.getColor;
@@ -31,7 +20,7 @@ import static util.app.colors.ColorScheme.getColor;
 public class FileInfoPane extends HBox {
     private static final Logger logger = LoggerFactory.getLogger(FileInfoPane.class);
 
-    private MultiMidiPlayer midiPlayer = MultiMidiPlayer.getInstance();
+    private final MultiMidiPlayer midiPlayer = MultiMidiPlayer.getInstance();
 
     @Getter
     private MidiFileInfo midiInfo = new MidiFileInfo();

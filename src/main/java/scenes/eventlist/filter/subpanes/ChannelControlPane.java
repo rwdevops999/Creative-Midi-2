@@ -3,7 +3,6 @@ package scenes.eventlist.filter.subpanes;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import scenes.eventlist.filter.FilterChannelControlPane;
 
@@ -35,30 +34,22 @@ public class ChannelControlPane extends VBox {
         grid.setVgap(10);
 
         Button b1 = new Button("All");
-        b1.setOnAction(e -> {
-            getFilterChannelControlPane().getEventListFilterPane().getFilterChannelPane().getChannelFilterPane().selectAll();
-        });
+        b1.setOnAction(e -> getFilterChannelControlPane().getEventListFilterPane().getFilterChannelPane().getChannelFilterPane().selectAll());
         b1.setPrefWidth(60);
         grid.add(b1, 0, 0);
 
         Button b2 = new Button("None");
-        b2.setOnAction(e -> {
-            getFilterChannelControlPane().getEventListFilterPane().getFilterChannelPane().getChannelFilterPane().selectNone();
-        });
+        b2.setOnAction(e -> getFilterChannelControlPane().getEventListFilterPane().getFilterChannelPane().getChannelFilterPane().selectNone());
         b2.setPrefWidth(60);
         grid.add(b2, 1, 0);
 
         Button b3 = new Button("Voices");
-        b3.setOnAction(e -> {
-            getFilterChannelControlPane().getEventListFilterPane().getFilterChannelPane().getChannelFilterPane().selectVoices();
-        });
+        b3.setOnAction(e -> getFilterChannelControlPane().getEventListFilterPane().getFilterChannelPane().getChannelFilterPane().selectVoices());
         b3.setPrefWidth(60);
         grid.add(b3, 0, 1);
 
-        Button b4 = new Button("Rythm");
-        b4.setOnAction(e -> {
-            getFilterChannelControlPane().getEventListFilterPane().getFilterChannelPane().getChannelFilterPane().selectRythms();
-        });
+        Button b4 = new Button("Rhythm");
+        b4.setOnAction(e -> getFilterChannelControlPane().getEventListFilterPane().getFilterChannelPane().getChannelFilterPane().selectRhythms());
         b4.setPrefWidth(60);
         grid.add(b4, 1, 1);
 

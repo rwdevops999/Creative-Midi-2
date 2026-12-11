@@ -23,6 +23,6 @@ public record EventMbtPosition(int measure, int beat, int tick) {
 
     @Override
     public String toString() {
-        return String.format("%d:%d:%03d", measure, beat, tick);
+        return String.format("%03d:%d:%04d", measure, beat, tick);
     }
 }

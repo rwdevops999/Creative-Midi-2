@@ -8,8 +8,6 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 
 import static util.Util.setPaneWidthAsPercentage;
-import static util.Util.showSmallPaneBorder;
-import static util.app.colors.ColorScheme.getColor;
 
 public class MidiInfoFilenamePane extends HBox {
     private final StringProperty dsSongName = new SimpleStringProperty("<no song selected>");

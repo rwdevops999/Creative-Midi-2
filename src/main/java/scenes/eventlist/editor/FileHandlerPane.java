@@ -1,7 +1,6 @@
 package scenes.eventlist.editor;
 
 import entity.midi.MidiEventInfo;
-import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -11,11 +10,9 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
 import javafx.util.Duration;
@@ -23,29 +20,23 @@ import org.apache.commons.io.FilenameUtils;
 import org.controlsfx.control.Notifications;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import util.Util;
 import util.app.AppInfo;
 import util.midi.MidiFileWriter;
 import util.midi.MultiMidiPlayer;
-import util.properties.AppProperties;
 
 import javax.sound.midi.Sequence;
 import java.io.File;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
 import java.util.LinkedList;
-import java.util.List;
 import java.util.Queue;
 
 import static util.Util.*;
-import static util.app.colors.ColorScheme.getColor;
-import static util.properties.PropertyKeys.WORK_DIR;
 
 public class FileHandlerPane extends HBox {
     private static final Logger logger = LoggerFactory.getLogger(FileHandlerPane.class);
 
-    private MultiMidiPlayer midiPlayer = MultiMidiPlayer.getInstance();
+    private final MultiMidiPlayer midiPlayer = MultiMidiPlayer.getInstance();
 
     public FileHandlerPane() {
         super();
@@ -72,15 +63,13 @@ public class FileHandlerPane extends HBox {
     }
 
     private final BooleanProperty saveButtonDisabled = new SimpleBooleanProperty(true);
-    private final BooleanProperty playcontinueButtonDisabled = new SimpleBooleanProperty(true);
+    private final BooleanProperty play_continueButtonDisabled = new SimpleBooleanProperty(true);
     private final BooleanProperty stopButtonDisabled = new SimpleBooleanProperty(true);
-
-    private Boolean fileLoaded = false;
 
     private File selectedFile = null;
     private final StringProperty fileName = new SimpleStringProperty("<no file>");
 
-    private StringProperty dsPlayContinueText = new SimpleStringProperty((AppInfo.INSTANCE.isMidiPlaying() ? "⏸" : "▶️").replaceAll("[\\uFE00-\\uFE0F]", ""));
+    private final StringProperty dsPlayContinueText = new SimpleStringProperty((AppInfo.INSTANCE.isMidiPlaying() ? "⏸" : "▶️").replaceAll("[\\uFE00-\\uFE0F]", ""));
 
     private  void buildPane() {
         logger.debug("Building {}", getId());
@@ -109,26 +98,22 @@ public class FileHandlerPane extends HBox {
                 fileName.set(FilenameUtils.removeExtension(selectedFile.getName()));
                 AppInfo.INSTANCE.setMidiToPlay(selectedFile);
 
-                fileLoaded = true;
-
                 getEventListEditorPane().processFile(selectedFile);
 
-                playcontinueButtonDisabled.set(false);
+                play_continueButtonDisabled.set(false);
             }
         });
         getChildren().add(fileSelectButton);
 
         Button fileSaveButton = new Button("Save");
         fileSaveButton.disableProperty().bind(saveButtonDisabled);
-        fileSaveButton.setOnAction(e -> {
-            handleSaveFile();
-        });
+        fileSaveButton.setOnAction(e -> handleSaveFile());
         getChildren().add(fileSaveButton);
 
         getChildren().add(spacer);
         Button playcontinueButton = new Button();
         playcontinueButton.textProperty().bind(dsPlayContinueText);
-        playcontinueButton.disableProperty().bind(playcontinueButtonDisabled);
+        playcontinueButton.disableProperty().bind(play_continueButtonDisabled);
 
         playcontinueButton.setOnAction(e -> {
             boolean isMidiPlaying = AppInfo.INSTANCE.isMidiPlaying();
@@ -148,14 +133,6 @@ public class FileHandlerPane extends HBox {
                 dsPlayContinueText.set("▶");
                 AppInfo.INSTANCE.setMidiPlaying(false);
             }
-/*
-            isMidiPlaying = getEventListEditorPane().getFileEditorPane().playMidi(! isMidiPlaying);
-            AppInfo.INSTANCE.setEventlistMidiPlaying(isMidiPlaying);
-            playcontinueButton.setText((isMidiPlaying ? "⏸" : "▶️").replaceAll("[\\uFE00-\\uFE0F]", ""));
-*/
-/*            if (!isMidiPlaying) {
-                playDisable.set(! fileLoaded);
-            } */
         });
 
         Button stopButton = new Button("⏹");
@@ -181,14 +158,12 @@ public class FileHandlerPane extends HBox {
             if (midiPlayer.isPlaying()) {
                 dsPlayContinueText.set("⏸");
                 stopButtonDisabled.set(false);
-//                midiPlayer.stop();
-//                dsPlayContinueText.set("▶");
             }
 
             Platform.runLater(() -> {
                 getEventListEditorPane().getFileInfoPane().setFileInfo(midiPlayer.getMidiFileInfo());
                 getEventListEditorPane().getFileEditorPane().setEventInfo(currentSequence, currentEvents);
-                playcontinueButtonDisabled.set(false);
+                play_continueButtonDisabled.set(false);
             });
         }
     }
@@ -203,13 +178,11 @@ public class FileHandlerPane extends HBox {
             midiPlayer.setSequenceToPlay(sequence);
             midiPlayer.setMidiEvents(currentEvents);
         }
-
-//        stopMidiIfPlaying();
     }
 
     private void stopMidiIfPlaying() {
         if (AppInfo.INSTANCE.isMidiPlaying()) {
-            playcontinueButtonDisabled.set(false);
+            play_continueButtonDisabled.set(false);
             stopButtonDisabled.set(true);
 
             midiPlayer.stop();

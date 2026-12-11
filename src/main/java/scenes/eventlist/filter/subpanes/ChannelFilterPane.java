@@ -4,7 +4,6 @@ import javafx.beans.property.IntegerProperty;
 import javafx.geometry.Insets;
 import javafx.scene.control.CheckBox;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 
 public class ChannelFilterPane extends VBox {
@@ -19,7 +18,7 @@ public class ChannelFilterPane extends VBox {
     }
 
     private IntegerProperty dsLocalMask;
-    public ChannelFilterPane(Pane owner, IntegerProperty dsMask) {
+    public ChannelFilterPane(IntegerProperty dsMask) {
         this();
 
         dsLocalMask = dsMask;
@@ -40,9 +39,7 @@ public class ChannelFilterPane extends VBox {
         for (int i = 1; i <= 16; i++) {
             CheckBox checkBox = new CheckBox("Ch " + i);
             final int val = i-1;
-            checkBox.setOnAction(event -> {
-                toggleBit(dsMask, val);
-            });
+            checkBox.setOnAction(event -> toggleBit(dsMask, val));
             checkBox.setId("Ch" + i);
 
             // Finalize the bitmask for this checkbox
@@ -91,7 +88,7 @@ public class ChannelFilterPane extends VBox {
         }
     }
 
-    public void selectRythms() {
+    public void selectRhythms() {
         for (int i = 1; i <= 16; i++) {
             CheckBox cb = (CheckBox)lookup("#Ch" + i);
             cb.setSelected(i < 9);

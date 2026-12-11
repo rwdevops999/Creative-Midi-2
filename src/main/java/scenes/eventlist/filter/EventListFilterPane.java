@@ -1,11 +1,10 @@
 package scenes.eventlist.filter;
 
 import javafx.scene.layout.*;
+import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.eventlist.EventListPane;
-
-import static util.app.colors.ColorScheme.getColor;
 
 public class EventListFilterPane extends GridPane {
     private static final Logger logger = LoggerFactory.getLogger(EventListFilterPane.class);
@@ -25,6 +24,7 @@ public class EventListFilterPane extends GridPane {
         buildPane();
     }
 
+    @Getter
     private FilterChannelPane filterChannelPane;
 
     private void buildPane() {
@@ -36,7 +36,7 @@ public class EventListFilterPane extends GridPane {
         getColumnConstraints().clear();
 
         // 2. Create the sub-panes
-        FilterTitlePane filterTitlePane = new FilterTitlePane(this);
+        FilterTitlePane filterTitlePane = new FilterTitlePane();
         FilterTypePane filterTypePane = new FilterTypePane(this);
         filterChannelPane = new FilterChannelPane(this);
         FilterChannelControlPane filterCCPane = new FilterChannelControlPane(this);
@@ -60,7 +60,7 @@ public class EventListFilterPane extends GridPane {
 
         this.getRowConstraints().addAll(rowTitle, rowType, rowChannel, rowCC);
 
-        // 4. Fill the column completly
+        // 4. Fill the column completely
         ColumnConstraints col = new ColumnConstraints();
         col.setPercentWidth(100);
         this.getColumnConstraints().add(col);
@@ -79,7 +79,4 @@ public class EventListFilterPane extends GridPane {
         return parent;
     }
 
-    public FilterChannelPane getFilterChannelPane() {
-        return filterChannelPane;
-    }
 }
