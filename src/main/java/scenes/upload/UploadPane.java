@@ -413,7 +413,7 @@ public class UploadPane extends GridPane {
         boolean valid = false;
 
         if (AppInfo.INSTANCE.getSelectedDevice() == null) {
-            extension = ".xxx";
+            extension = "";
             DialogFactory.getInstance().renderWarningDialog("No device selected");
         } else {
             if (arAudioType.get().equalsIgnoreCase("WAV")) {

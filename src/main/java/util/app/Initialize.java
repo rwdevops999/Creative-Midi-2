@@ -25,33 +25,35 @@ public class Initialize {
         // 1. Read Properties
         AppProperties.getInstance().loadAllProperties();
 
-        // 2. Startup the Device Scanner task
+        // 2. Set device everywhere to null
+        Distribution.distributeDevice(null);
+
+        // 3. Startup the Device Scanner task
         DeviceScanner task = new DeviceScanner();
         Thread thread = new Thread(task);
         thread.start();
 
-        // 3. Set the PPQ from the properties file
+        // 4. Set the PPQ from the properties file
         int targetPPQ = AppProperties.getInstance().getPropertyAsInteger(TARGET_PPQ, 480);
         MBTCalculator.setTargetPPQ(targetPPQ);
 
-        // 4. force creation of detail filter classes
+        // 5. force creation of detail filter classes
         DetailFilter.getInstance().printAlive();
 
-        // 5. Setup theme
+        // 6. Setup theme
         String theme = AppProperties.getInstance().getPropertyAsString(APP_THEME, "dark").toUpperCase();
         Theme.getInstance().setAppTheme(Theme.ThemeType.valueOf(theme));
         Theme.getInstance().switchTheme(AppInfo.INSTANCE.getRootScene());
 
-        // 6. Set working dir
+        // 7. Set working dir
         String workPath = AppProperties.getInstance().getPropertyAsString(WORK_DIR, "./data/work");
         AppInfo.INSTANCE.setWorkingDir(workPath);
 
-        // 7. Load User Data
+        // 8. Load User Data
         try {
             UserData.getInstance().load();
         } catch (Exception e) {
             logger.debug("Exception. CAUSE {}", e.getMessage());
         }
-
     }
 }

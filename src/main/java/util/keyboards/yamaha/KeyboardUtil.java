@@ -50,7 +50,7 @@ public class KeyboardUtil {
 
     public synchronized void uploadStyle(String styleFileOnDisk, String styleName, BiConsumer<Integer, Integer> progressCallback) {
         if (!kbComm.isInitialised()) {
-            DialogFactory.getInstance().renderErrorDialog("No device selected");
+            DialogFactory.getInstance().renderErrorDialog("No communication possible");
         } else {
             try (StyleUploader styleUploader = new StyleUploader()) {
                 File f = new File(styleFileOnDisk);
@@ -68,7 +68,7 @@ public class KeyboardUtil {
         Keyboard kb;
 
         if (!kbComm.isInitialised()) {
-            DialogFactory.getInstance().renderErrorDialog("No device selected");
+            DialogFactory.getInstance().renderErrorDialog("No communication possible");
         }
 
         if (!kbComm.isInitialised()) {

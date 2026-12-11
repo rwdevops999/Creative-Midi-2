@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.AppNotifications;
 import util.app.AppInfo;
+import util.app.Distribution;
 import util.properties.AppProperties;
 import util.properties.PropertyKeys;
 import util.registry.AppEvent;
@@ -68,14 +69,16 @@ public class SelectorsPane extends HBox {
             if (isUpdatingList) return; // ignore during background updates of the list
 
             if (newDevice != null) {
-                AppInfo.INSTANCE.setSelectedDevice(newDevice);
+                Distribution.distributeDevice(newDevice);
+//                AppInfo.INSTANCE.setSelectedDevice(newDevice);
 
                 if (lastNotifiedDevice == null || !lastNotifiedDevice.getName().equals(newDevice.getName())) {
                     AppNotifications.showNotification("Device Connected", "Device '" + newDevice.getName() + "' is connected.");
                     lastNotifiedDevice = newDevice;
                 }
             } else {
-                AppInfo.INSTANCE.setSelectedDevice(null);
+                Distribution.distributeDevice(null);
+//                AppInfo.INSTANCE.setSelectedDevice(null);
                 lastNotifiedDevice = null;
             }
         });
@@ -121,14 +124,17 @@ public class SelectorsPane extends HBox {
                                 if (deviceToSelect == null) {
                                     AppNotifications.showNotification("Device Disconnected (1)",
                                             "The device '" + currentlySelected.getName() + "' is disconnected.");
-                                    AppInfo.INSTANCE.setSelectedDevice(null);
+                                    Distribution.distributeDevice(null);
+//                                    AppInfo.INSTANCE.setSelectedDevice(null);
                                 }
                             }
 
                             // Execution of the selection in the UI
                             if (deviceToSelect != null) {
                                 comboBox.getSelectionModel().select(deviceToSelect);
-                                AppInfo.INSTANCE.setSelectedDevice(deviceToSelect);
+                                Distribution.distributeDevice(deviceToSelect);
+
+//                                AppInfo.INSTANCE.setSelectedDevice(deviceToSelect);
 
                                 // Notify if there became a new device active
                                 if (lastNotifiedDevice == null || !lastNotifiedDevice.getName().equals(deviceToSelect.getName())) {
@@ -144,7 +150,9 @@ public class SelectorsPane extends HBox {
                                             .orElse(null);
                                     if (inputDevice != null) {
                                         comboBox.getSelectionModel().select(inputDevice);
-                                        AppInfo.INSTANCE.setSelectedDevice(inputDevice);
+                                        Distribution.distributeDevice(inputDevice);
+
+//                                        AppInfo.INSTANCE.setSelectedDevice(inputDevice);
                                     }
                                 }
 

@@ -42,15 +42,38 @@ public class KbCommunication {
      * Sets-up MidiDevices (input and output as we need both)
      */
     private KbCommunication() {
+        // TODO add dialog everywhere the class using this class is called
+        // TODO Remove dialog here and add a method to set the deivce when connected
         dev = AppInfo.INSTANCE.getSelectedDevice();
+        setCommunicationDevice(dev);
+/*
         if (dev == null) {
             DialogFactory.getInstance().renderWarningDialog("No device selected");
         } else {
-            /*
-             * We need both, so neither one may be null
-             */
             if (dev.getMidiOutputDevice() == null || dev.getMidiInputDevice() == null) {
                 logger.error("MidiDevice not valid for output and input");
+            } else {
+                dev.getTransmitter().setReceiver(new Receiver() {
+                    public void send(MidiMessage msg, long stamp) {
+                        if (msg instanceof SysexMessage) {
+                            onSysexReceived(msg.getMessage().clone());
+                        }
+                    }
+
+                    public void close() {
+                    }
+                });
+                isInitialised = true;
+            }
+        }
+*/
+    }
+
+    public void setCommunicationDevice(DeviceInfo dev) {
+        if (dev != null) {
+            if (dev.getMidiOutputDevice() == null || dev.getMidiInputDevice() == null) {
+                logger.error("MidiDevice not valid for output and input");
+                DialogFactory.getInstance().renderWarningDialog("Device is invalid for bidirectional communication");
             } else {
                 dev.getTransmitter().setReceiver(new Receiver() {
                     public void send(MidiMessage msg, long stamp) {
