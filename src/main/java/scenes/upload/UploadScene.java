@@ -16,6 +16,7 @@ public class UploadScene implements IScene {
 
         Registry.getInstance().showStatus("Upload Style or Midi");
 
-        return new Base(new UploadPane(), callingScene, true);
+//        return new Base(new UploadPane(), callingScene, true);
+        return new Base(UploadStackPane.create(), callingScene, true);
     }
 }

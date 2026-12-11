@@ -185,4 +185,19 @@ public class KeyboardUtil {
         return files;
     }
 
+    public synchronized void uploadFile(String drive, String folder, String fileOnDisk, String fileName, BiConsumer<Integer, Integer> progressCallback, String extension) {
+        if (!kbComm.isInitialised()) {
+            DialogFactory.getInstance().renderErrorDialog("No device selected");
+        } else {
+            try (FileUploader uploader = new FileUploader()) {
+                File f = new File(fileOnDisk);
+                String newFileName = fileName + extension;
+
+                uploader.upload(drive, folder, f.toPath(), newFileName, progressCallback);
+                logger.debug("Uploaded file from disk: " + fileOnDisk);
+            } catch (Exception e) {
+                logger.error("Exception. CAUSE {}", e.getMessage());
+            }
+        }
+    }
 }

@@ -162,7 +162,6 @@ public class FileHandlerPane extends HBox {
         stopButton.disableProperty().bind(stopButtonDisabled);
 
         stopButton.setOnAction(e -> {
-            System.out.println("LET's Stop");
             dsPlayContinueText.set("▶");
             stopButtonDisabled.set(true);
             midiPlayer.stop();

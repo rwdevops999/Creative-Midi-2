@@ -14,22 +14,27 @@ import javafx.geometry.VPos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
+import lombok.Getter;
 import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.app.AppInfo;
+import util.audio.WavValidator;
 import util.keyboards.yamaha.KeyboardUtil;
 import util.keyboards.yamaha.entity.Keyboard;
 import util.midi.MidiSplitter;
+import util.midi.MidiValidator;
 import util.properties.AppProperties;
 import util.properties.PropertyKeys;
 import util.registry.Registry;
 
 import java.io.File;
 import java.math.BigInteger;
+import java.nio.file.Files;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static util.Util.capitalize;
 import static util.Util.setPaneBackground;
 
 public class UploadPane extends GridPane {
@@ -81,6 +86,7 @@ public class UploadPane extends GridPane {
     private List<String> audioFiles;
 
     private ListView<String> stylesListView;
+    @Getter
     private ProgressBar uploadProgressBar;
 
     private Map<String,List<String>> driveInfo = new HashMap<>();
@@ -222,6 +228,8 @@ public class UploadPane extends GridPane {
         });
 
         // audio uploading
+        ListView<String> audioListView = new ListView<>();
+
         row += 1;
 
         Button loadAudioFileButton = new Button("Load Audio ...");
@@ -255,17 +263,15 @@ public class UploadPane extends GridPane {
             NameDialog nameDialog = new NameDialog(arAudioType.get(), selectedKeyboardAudioFile);
             Optional<String> songName = nameDialog.showAndWait();
             if (songName.isPresent()) {
-/*                if (midiFiles.contains(songName.get())) {
+                if (audioFiles.contains(songName.get())) {
                     if (DialogFactory.getInstance().renderConfirmationDialog("File exists ...", "Overwrite ?")) {
-                        uploadMidiFile(selectedKeyboardMidiFile, midiFileProperty.get());
+                        uploadAudioFile(selectedDrive, selectedFolder, selectedKeyboardAudioFile, audioFileProperty.get(), audioListView);
                     }
                 } else {
-                    uploadMidiFile(songName.get(), midiFileProperty.get());
-                } */
+                    uploadAudioFile(selectedDrive, selectedFolder, songName.get(), audioFileProperty.get(), audioListView);
+                }
             }
         });
-
-        ListView<String> audioListView = new ListView<>();
 
         // audio checkboxes
         row += 1;
@@ -312,9 +318,10 @@ public class UploadPane extends GridPane {
         row += 1;
 
         audioListView.setMaxWidth(Double.MAX_VALUE);
-        audioListView.setMaxHeight(VIEW_HEIGHT);
+        audioListView.setMaxHeight(Double.MAX_VALUE);
         audioListView.setPrefHeight(VIEW_HEIGHT);
-        add (audioListView, 0, row, 10, 3);
+        GridPane.setVgrow(audioListView, Priority.ALWAYS); // Force the GridPane to give extra space to this ListView
+        add(audioListView, 0, row, 10, 3);
 
         uploadAudioFiles(selectedDrive, selectedFolder, audioListView);
 
@@ -328,11 +335,11 @@ public class UploadPane extends GridPane {
         uploadProgressBar.setPrefSize(300, 25);
         uploadProgressBar.setMaxSize(300, 25);
         uploadProgressBar.setVisible(false);
-
+/*
         GridPane.setHalignment(uploadProgressBar, HPos.CENTER);
         GridPane.setValignment(uploadProgressBar, VPos.CENTER);
         add(uploadProgressBar, 0, 0, 10, 10);
-
+*/
         logger.debug("Built {}", getId());
     }
 
@@ -425,6 +432,68 @@ public class UploadPane extends GridPane {
             uploadThread.start();
         }
     }
+
+    private void uploadAudioFile(String drive, String folder, String audioName, String selectedAudioFile, ListView<String> view) {
+        String extension;
+        boolean valid = false;
+        System.out.println("Uploading audio file");
+
+        if (AppInfo.INSTANCE.getSelectedDevice() == null) {
+            extension = ".xxx";
+            DialogFactory.getInstance().renderWarningDialog("No device selected");
+        } else {
+            if (arAudioType.get().equalsIgnoreCase("WAV")) {
+                extension = ".wav";
+                valid = WavValidator.isValidKeyboardWav(new File(selectedAudioFile));
+            } else {
+                extension = ".mid";
+                valid = MidiValidator.isValidMidiFile(new File(selectedAudioFile));
+            }
+        }
+
+        if (! valid) {
+            DialogFactory.getInstance().renderErrorDialog(capitalize(arAudioType.get()) + " is invalid");
+        } else {
+            Task<Void> uploadTask = new Task<>() {
+                @Override
+                protected Void call() throws Exception {
+                    System.out.println("UPLOADING");
+                    KeyboardUtil utils = new KeyboardUtil();
+
+                    utils.uploadFile(drive, folder, selectedAudioFile, audioName, this::updateProgress, extension);
+
+                    return null;
+                }
+            };
+
+            uploadProgressBar.progressProperty().bind(uploadTask.progressProperty());
+            uploadProgressBar.visibleProperty().bind(uploadTask.runningProperty());
+
+            this.disableProperty().bind(uploadTask.runningProperty());
+
+            uploadTask.setOnSucceeded(e -> {
+                this.disableProperty().unbind();
+                this.setDisable(false);
+
+                Registry.getInstance().showStatus("Upload Success");
+
+                uploadAudioFiles(selectedDrive, selectedFolder, view);
+            });
+
+            uploadTask.setOnFailed(e -> {
+                this.disableProperty().unbind();
+                this.setDisable(false);
+
+                Throwable ex = uploadTask.getException();
+                logger.error("Upload failed: {}", ex.getMessage());
+                Registry.getInstance().showStatus("Upload failed: " + ex.getMessage());
+            });
+
+            Thread uploadThread = new Thread(uploadTask);
+            uploadThread.setDaemon(true);
+            uploadThread.start();
+        }
+    };
 
     private void uploadMidiFile(String songName, String selectedMidiFile) {
         if (AppInfo.INSTANCE.getSelectedDevice() == null) {

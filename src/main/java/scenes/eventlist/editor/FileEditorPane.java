@@ -443,7 +443,6 @@ public class FileEditorPane extends VBox {
         if (AppInfo.INSTANCE.getSelectedDevice() == null) {
             DialogFactory.getInstance().renderWarningDialog("No device selected");
         } else {
-            System.out.println("PLAY MMP");
             table.getSelectionModel().clearSelection();
 
             midiPlayer.setHighlightHandlers(highlightSupplier, highlightConsumer);
