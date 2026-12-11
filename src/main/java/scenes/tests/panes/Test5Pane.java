@@ -5,7 +5,6 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.ComboBox;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
@@ -29,7 +28,7 @@ public class Test5Pane extends VBox {
         runTest();
     }
 
-    private ObjectProperty<Color> dsColor = new SimpleObjectProperty<>(Color.WHITE);
+    private final ObjectProperty<Color> dsColor = new SimpleObjectProperty<>(Color.WHITE);
 
     private  void  setupTest() {
         ObservableList<String> colorNames = FXCollections.observableArrayList(getColorNames());
@@ -62,7 +61,7 @@ public class Test5Pane extends VBox {
         Field[] fields = Color.class.getDeclaredFields();
 
         for (Field field : fields) {
-            // Filter op velden die public, static én van het type Color zijn
+            // Filter on public field die public, static and of type Color
             if (Modifier.isPublic(field.getModifiers()) &&
                     Modifier.isStatic(field.getModifiers()) &&
                     field.getType() == Color.class) {

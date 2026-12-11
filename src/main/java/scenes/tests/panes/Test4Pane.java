@@ -1,8 +1,6 @@
 package scenes.tests.panes;
 
 import javafx.scene.layout.HBox;
-import util.keyboards.yamaha.SysexBuilder;
-import util.midi.MidiHelper;
 
 import static util.Util.setPaneBackground;
 

@@ -1,19 +1,10 @@
 package scenes.tests.panes;
 
-import fx.component.LightIndicatorButton;
-import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
-import javafx.scene.paint.Color;
-import util.AppNotifications;
-import util.Constants;
-import util.Toast;
-import util.app.AppInfo;
-import util.communication.CommunicationType;
 import util.keyboards.yamaha.KeyboardUtil;
 import util.keyboards.yamaha.entity.KbDrive;
 import util.keyboards.yamaha.entity.Keyboard;
-import util.registry.CommunicationMessage;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -40,9 +31,7 @@ public class Test1Pane extends HBox {
 
     private void buildPane() {
         Button testButton = new Button("Test");
-        testButton.setOnAction(event -> {
-            handleTest();
-        });
+        testButton.setOnAction(event -> handleTest());
         getChildren().add(testButton);
     }
 
@@ -53,15 +42,9 @@ public class Test1Pane extends HBox {
         driveInfo.put("USER", "SONG");
     }
 
-    private Consumer<KbDrive> driveConsumer = kbDrive -> {
-        System.out.println("Handling Drive: " + kbDrive.getName());
+    private final Consumer<KbDrive> driveConsumer = kbDrive -> {
         String folder = driveInfo.get(kbDrive.getName());
-        System.out.println("LOOKING FOR FOLDER: " + folder);
-        kbDrive.getFolders().stream().filter(f -> f.getName().equalsIgnoreCase(folder)).findFirst().ifPresentOrElse(fldr -> {
-            System.out.println("Folder found: " + fldr.getName());
-        }, () -> {
-            System.out.println("Folder not found");
-        });
+        kbDrive.getFolders().stream().filter(f -> f.getName().equalsIgnoreCase(folder)).findFirst().ifPresentOrElse(fldr -> System.out.println("Folder found: " + fldr.getName()), () -> System.out.println("Folder not found"));
     };
 
     private void handleTest() {

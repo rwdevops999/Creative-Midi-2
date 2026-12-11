@@ -22,7 +22,6 @@ import util.app.AppInfo;
 import util.audio.WavValidator;
 import util.keyboards.yamaha.KeyboardUtil;
 import util.keyboards.yamaha.entity.Keyboard;
-import util.midi.MidiSplitter;
 import util.midi.MidiValidator;
 import util.properties.AppProperties;
 import util.properties.PropertyKeys;
@@ -30,7 +29,6 @@ import util.registry.Registry;
 
 import java.io.File;
 import java.math.BigInteger;
-import java.nio.file.Files;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -68,14 +66,11 @@ public class UploadPane extends GridPane {
         buildPane();
     }
 
-    private BooleanProperty styleUploadPropertyDisabled = new SimpleBooleanProperty(true);
-    private BooleanProperty audioUploadPropertyDisabled = new SimpleBooleanProperty(true);
+    private final BooleanProperty styleUploadPropertyDisabled = new SimpleBooleanProperty(true);
+    private final BooleanProperty audioUploadPropertyDisabled = new SimpleBooleanProperty(true);
 
-    private StringProperty styleFileProperty = new SimpleStringProperty("");
-    private StringProperty audioFileProperty = new SimpleStringProperty("");
-
-    private boolean styleSelected = false;
-    private boolean audioSelected = false;
+    private final StringProperty styleFileProperty = new SimpleStringProperty("");
+    private final StringProperty audioFileProperty = new SimpleStringProperty("");
 
     private String selectedKeyboardStyleFile = null;
     private String selectedKeyboardAudioFile = null;
@@ -89,7 +84,7 @@ public class UploadPane extends GridPane {
     @Getter
     private ProgressBar uploadProgressBar;
 
-    private Map<String,List<String>> driveInfo = new HashMap<>();
+    private final Map<String,List<String>> driveInfo = new HashMap<>();
     private String selectedDrive = "USER";
     private String selectedFolder = "SONG";
 
@@ -104,12 +99,10 @@ public class UploadPane extends GridPane {
                 String drive = midiList.get(i);
                 String folder = midiList.get(i+1);
 
-                kb.getDrives().stream().filter(d -> d.getName().equalsIgnoreCase(drive)).forEach(d -> {
-                    d.getFolders().stream().filter(f -> f.getName().equalsIgnoreCase(folder)).forEach(f -> {
-                        driveInfo.computeIfAbsent(d.getName(), k -> new ArrayList<>());
-                        driveInfo.get(d.getName()).add(f.getName());
-                    });
-                });
+                kb.getDrives().stream().filter(d -> d.getName().equalsIgnoreCase(drive)).forEach(d -> d.getFolders().stream().filter(f -> f.getName().equalsIgnoreCase(folder)).forEach(f -> {
+                    driveInfo.computeIfAbsent(d.getName(), k -> new ArrayList<>());
+                    driveInfo.get(d.getName()).add(f.getName());
+                }));
             }
 
             // handling wav
@@ -117,18 +110,14 @@ public class UploadPane extends GridPane {
                 String drive = wavList.get(i);
                 String folder = wavList.get(i+1);
 
-                kb.getDrives().stream().filter(d -> d.getName().equalsIgnoreCase(drive)).forEach(d -> {
-                    d.getFolders().stream().filter(f -> f.getName().equalsIgnoreCase(folder)).forEach(f -> {
-                        driveInfo.computeIfAbsent(d.getName(), k -> new ArrayList<>());
-                        driveInfo.get(d.getName()).add(f.getName());
-                    });
-                });
+                kb.getDrives().stream().filter(d -> d.getName().equalsIgnoreCase(drive)).forEach(d -> d.getFolders().stream().filter(f -> f.getName().equalsIgnoreCase(folder)).forEach(f -> {
+                    driveInfo.computeIfAbsent(d.getName(), k -> new ArrayList<>());
+                    driveInfo.get(d.getName()).add(f.getName());
+                }));
             }
         } catch (Exception e) {
-            System.out.println("Exception: " + e.getMessage());
+            logger.error("Exception. CAUSE {}", e.getMessage());
         }
-
-        System.out.println("BREAKIE");
     }
 
     private void setupDriveInfo() {
@@ -148,7 +137,7 @@ public class UploadPane extends GridPane {
         setupDrivesInfo(midiList, wavList);
     }
 
-    private AtomicReference<String> arAudioType = new AtomicReference<>("midi");
+    private final AtomicReference<String> arAudioType = new AtomicReference<>("midi");
 
     private void buildPane() {
         logger.debug("Building {}", getId());
@@ -191,7 +180,7 @@ public class UploadPane extends GridPane {
                 fileChooser.setInitialDirectory(new File(AppInfo.INSTANCE.getWorkingDir()));
             }
             File selectedFile = fileChooser.showOpenDialog(AppInfo.INSTANCE.getPrimaryStage());
-            styleSelected = false;
+            boolean styleSelected = false;
             if (selectedFile != null) {
                 styleFileProperty.set(selectedFile.getAbsolutePath());
                 styleSelected = true;
@@ -239,7 +228,7 @@ public class UploadPane extends GridPane {
             }
 
             File selectedFile = fileChooser.showOpenDialog(AppInfo.INSTANCE.getPrimaryStage());
-            audioSelected = false;
+            boolean audioSelected = false;
             if (selectedFile != null) {
                 audioFileProperty.set(selectedFile.getAbsolutePath());
                 audioSelected = true;
@@ -335,11 +324,7 @@ public class UploadPane extends GridPane {
         uploadProgressBar.setPrefSize(300, 25);
         uploadProgressBar.setMaxSize(300, 25);
         uploadProgressBar.setVisible(false);
-/*
-        GridPane.setHalignment(uploadProgressBar, HPos.CENTER);
-        GridPane.setValignment(uploadProgressBar, VPos.CENTER);
-        add(uploadProgressBar, 0, 0, 10, 10);
-*/
+
         logger.debug("Built {}", getId());
     }
 
@@ -379,28 +364,18 @@ public class UploadPane extends GridPane {
         }
     }
 
-/*    private void setMidiFiles(ListView<String> listView) {
-        try {
-            KeyboardUtil utils = new KeyboardUtil();
-            midiFiles = utils.getSongFiles().stream().sorted(String.CASE_INSENSITIVE_ORDER).toList();
-            listView.getItems().addAll(midiFiles);
-        } catch (Exception e) {
-            listView.getItems().addAll(new ArrayList<>());
-        }
-    }
-*/
     private void uploadStyleFile(String styleName, String selectedStyleFile) {
         if (AppInfo.INSTANCE.getSelectedDevice() == null) {
             DialogFactory.getInstance().renderWarningDialog("No device selected");
         } else {
             Task<Void> uploadTask = new Task<>() {
                 @Override
-                protected Void call() throws Exception {
-                    KeyboardUtil utils = new KeyboardUtil();
+                protected Void call() {
+                KeyboardUtil utils = new KeyboardUtil();
 
-                    utils.uploadStyle(selectedStyleFile, styleName, this::updateProgress);
+                utils.uploadStyle(selectedStyleFile, styleName, this::updateProgress);
 
-                    return null;
+                return null;
                 }
             };
 
@@ -436,7 +411,6 @@ public class UploadPane extends GridPane {
     private void uploadAudioFile(String drive, String folder, String audioName, String selectedAudioFile, ListView<String> view) {
         String extension;
         boolean valid = false;
-        System.out.println("Uploading audio file");
 
         if (AppInfo.INSTANCE.getSelectedDevice() == null) {
             extension = ".xxx";
@@ -456,8 +430,7 @@ public class UploadPane extends GridPane {
         } else {
             Task<Void> uploadTask = new Task<>() {
                 @Override
-                protected Void call() throws Exception {
-                    System.out.println("UPLOADING");
+                protected Void call() {
                     KeyboardUtil utils = new KeyboardUtil();
 
                     utils.uploadFile(drive, folder, selectedAudioFile, audioName, this::updateProgress, extension);
@@ -478,49 +451,6 @@ public class UploadPane extends GridPane {
                 Registry.getInstance().showStatus("Upload Success");
 
                 uploadAudioFiles(selectedDrive, selectedFolder, view);
-            });
-
-            uploadTask.setOnFailed(e -> {
-                this.disableProperty().unbind();
-                this.setDisable(false);
-
-                Throwable ex = uploadTask.getException();
-                logger.error("Upload failed: {}", ex.getMessage());
-                Registry.getInstance().showStatus("Upload failed: " + ex.getMessage());
-            });
-
-            Thread uploadThread = new Thread(uploadTask);
-            uploadThread.setDaemon(true);
-            uploadThread.start();
-        }
-    };
-
-    private void uploadMidiFile(String songName, String selectedMidiFile) {
-        if (AppInfo.INSTANCE.getSelectedDevice() == null) {
-            DialogFactory.getInstance().renderWarningDialog("No device selected");
-        } else {
-            Task<Void> uploadTask = new Task<>() {
-                @Override
-                protected Void call() throws Exception {
-                    KeyboardUtil utils = new KeyboardUtil();
-
-                    utils.uploadSong(selectedMidiFile, songName, this::updateProgress);
-
-                    return null;
-                }
-            };
-
-            uploadProgressBar.progressProperty().bind(uploadTask.progressProperty());
-            uploadProgressBar.visibleProperty().bind(uploadTask.runningProperty());
-
-            this.disableProperty().bind(uploadTask.runningProperty());
-
-            uploadTask.setOnSucceeded(e -> {
-                this.disableProperty().unbind();
-                this.setDisable(false);
-
-                Registry.getInstance().showStatus("Upload Success");
-                // Optioneel: ververs hier je styleFiles / midiFiles ListView
             });
 
             uploadTask.setOnFailed(e -> {
