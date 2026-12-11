@@ -38,7 +38,7 @@ public class StatusPane extends HBox {
         buildPane();
     }
 
-    private StringProperty dsStatus = new SimpleStringProperty("");
+    private final StringProperty dsStatus = new SimpleStringProperty("");
 
     private void buildPane() {
         logger.debug("Building {}", getId());

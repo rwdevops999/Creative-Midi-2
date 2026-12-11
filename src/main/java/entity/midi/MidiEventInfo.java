@@ -7,7 +7,6 @@ import lombok.Setter;
 import util.midi.EventKeyType;
 
 import javax.sound.midi.MidiEvent;
-import javax.swing.text.Position;
 
 public class MidiEventInfo extends NameEntity {
     /**

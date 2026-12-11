@@ -9,8 +9,8 @@ import org.slf4j.helpers.MessageFormatter;
  * e.g. 3/4 or 6/8
  */
 public class TimeSignature {
-    private int numerator;
-    private int denominator;
+    private final int numerator;
+    private final int denominator;
 
     public TimeSignature(int numerator, int denominator) {
         this.numerator = numerator;

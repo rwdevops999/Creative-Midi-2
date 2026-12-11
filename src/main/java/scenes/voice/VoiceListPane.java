@@ -28,7 +28,6 @@ import scenes.voice.subpanes.VoiceDetailDialog;
 import util.Util;
 import util.app.AppInfo;
 import util.midi.MidiHelper;
-import util.midi.MidiPlayer;
 import util.midi.MidiUtil;
 import util.midi.MultiMidiPlayer;
 import util.user.UserData;
@@ -38,7 +37,6 @@ import util.voice.VoiceType;
 import java.util.*;
 
 import static util.Constants.*;
-import static util.app.colors.ColorScheme.getColor;
 
 public class VoiceListPane extends AnchorPane {
     private static final Logger logger = LoggerFactory.getLogger(VoiceListPane.class);

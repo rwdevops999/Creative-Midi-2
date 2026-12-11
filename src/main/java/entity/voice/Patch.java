@@ -1,19 +1,15 @@
 package entity.voice;
 
 import entity.NameEntity;
-import entity.sysex.Sysex;
 import javafx.beans.property.*;
 import lombok.Getter;
 import lombok.Setter;
-import util.voice.VoiceType;
 
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.io.Serializable;
+import java.io.*;
 import java.util.Objects;
 
 public class Patch extends NameEntity implements Serializable {
+    @Serial
     private static final long serialVersionUID = 1L; //
 
     @Getter
@@ -118,42 +114,37 @@ public class Patch extends NameEntity implements Serializable {
 
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder();
 
-        sb.append(name)
-                .append("[")
-                .append("BANK=").append(bank)
-                .append(", MSB=").append(msb)
-                .append(", LSB=").append(lsb)
-                .append(", PC=").append(pc)
-                .append("]");
-
-        return sb.toString();
+        return name +
+                "[" +
+                "BANK=" + bank +
+                ", MSB=" + msb +
+                ", LSB=" + lsb +
+                ", PC=" + pc +
+                "]";
     }
 
+    @Serial
     private void writeObject(ObjectOutputStream out) throws IOException {
-        // 1. Schrijf de niet-transiente velden (zoals long serialVersionUID indien van toepassing)
+        // 1. Write the non-transient fields (such as if applicable)
         out.defaultWriteObject();
 
-        // 2. Schrijf de objecten en de ruwe waarden uit de transiente properties weg
-        out.writeObject(parent);               // Schrijft Group object
-        out.writeObject(name);          // Schrijft String object
-        out.writeInt(msb);               // Schrijft primitieve int (efficiënter)
-        out.writeInt(lsb);               // Schrijft primitieve int
-        if (pc == null) {
-            out.writeInt(-1);
-        } else {
-            out.writeInt(pc);
-        }
+        // 2. Write the objects and de raw values of the transient properties
+        out.writeObject(parent);               // write Group object
+        out.writeObject(name);          // write String object
+        out.writeInt(msb);               // write primitieve int (more efficient)
+        out.writeInt(lsb);               // write primitieve int
+        out.writeInt(Objects.requireNonNullElse(pc, -1));
         out.writeObject(path);
     }
 
-    // Aangeroepen door ObjectInputStream achter de schermen
+    // Called by ObjectInputStream (behind the scenes)
+    @Serial
     private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
-        // 1. Lees de standaard niet-transiente velden
+        // 1. Read the non-transient fields
         in.defaultReadObject();
 
-        // 2. Lees exact in dezelfde volgorde de velden terug!
+        // 2. Read exactly the same sequence te fields back!
         this.parent = (Group) in.readObject();  // Cast terug naar Group
 
         this.name = (String) in.readObject();
@@ -173,6 +164,6 @@ public class Patch extends NameEntity implements Serializable {
 
         this.path = (String) in.readObject();
 
-        // 3. Vergeet niet de bank property opnieuw te berekenen en te initialiseren!
+        // 3. Don't forget to recalculate the bank property and to initialize!
         this.bank = (rawMsb << 7) | rawLsb;
     }}

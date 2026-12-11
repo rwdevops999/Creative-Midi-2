@@ -10,7 +10,7 @@ import lombok.Setter;
 @Setter
 public class MidiFileEventInfo {
     /**
-     * The added ritme in ticks from the beginning
+     * The added rhythm in ticks from the beginning
      */
     public long tick;
 

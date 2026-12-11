@@ -3,16 +3,7 @@ package entity.midi;
 /**
  * The MBT Values
  */
-public class MbtPosition {
-    public final long measure;
-    public final long beat;
-    public final long tickWithinBeat;
-
-    public MbtPosition(long measure, long beat, long tickWithinBeat) {
-        this.measure = measure;
-        this.beat = beat;
-        this.tickWithinBeat = tickWithinBeat;
-    }
+public record MbtPosition(long measure, long beat, long tickWithinBeat) {
 
     @Override
     public String toString() {

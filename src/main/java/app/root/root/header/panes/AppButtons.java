@@ -1,7 +1,5 @@
 package app.root.root.header.panes;
 
-import app.root.root.header.ControlsPane;
-import entity.device.DeviceInfo;
 import fx.component.IconButton;
 import fx.dialog.DialogFactory;
 import javafx.geometry.HPos;
@@ -20,7 +18,6 @@ import org.slf4j.LoggerFactory;
 import util.Theme;
 import util.Util;
 import util.app.AppInfo;
-import util.midi.MidiHelper;
 import util.midi.MidiWriter;
 import util.midi.MultiMidiPlayer;
 import util.registry.Registry;
@@ -67,10 +64,6 @@ public class AppButtons extends GridPane {
             }
 
             // 2. Stop any playing midi
-            if (MidiHelper.getInstance().isMidiPlaying()) {
-                MidiHelper.getInstance().stopMidiFile( null);
-            }
-
             if (MultiMidiPlayer.getInstance().isPlaying()) {
                 MultiMidiPlayer.getInstance().stop();
             }

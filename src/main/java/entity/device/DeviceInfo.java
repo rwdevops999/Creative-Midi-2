@@ -1,8 +1,6 @@
 package entity.device;
 
-import app.root.root.header.ControlsPane;
 import entity.NameEntity;
-import entity.sysex.Sysex;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

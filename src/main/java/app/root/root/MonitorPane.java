@@ -4,20 +4,15 @@ import entity.monitor.ColoredItem;
 import fx.display.ColoredListCell;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.geometry.Pos;
 import javafx.scene.control.ContextMenu;
-import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.MenuItem;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import util.AppNotifications;
 import util.Constants;
 import util.Toast;
 import util.app.AppInfo;
@@ -70,7 +65,6 @@ public class MonitorPane extends VBox {
             if (event != null && AppEvent.AppEventType.MONITOR.equals(event.type())) {
                 ColoredItem coloredItem = (ColoredItem) event.data();
                 if (coloredItem.getType().equals(ACTION)) {
-//                    handleMonitorEvent(event);
                     messageProperty.set(event);
                 } else {
                     messages.add(coloredItem);
@@ -83,9 +77,7 @@ public class MonitorPane extends VBox {
         addContextMenu();
 
         // Hidden
-        messageProperty.addListener((observable, oldValue, newValue) -> {
-            handleMonitorEvent(newValue);
-        });
+        messageProperty.addListener((observable, oldValue, newValue) -> handleMonitorEvent(newValue));
 
         logger.info("built Pane {}", getId());
     }
@@ -127,7 +119,7 @@ public class MonitorPane extends VBox {
         }
     }
 
-    private Registry registry = Registry.getInstance();
+    private final Registry registry = Registry.getInstance();
 
     private void handleSelectSong(String songName) {
         AppEvent appEvent = new AppEvent(SONG, songName);

@@ -12,12 +12,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.AppNotifications;
 import util.app.AppInfo;
-import util.device.DeviceDirection;
 import util.properties.AppProperties;
 import util.properties.PropertyKeys;
 import util.registry.AppEvent;
 import util.registry.Registry;
-import util.voice.InstrumentProvider;
 import util.voice.InstrumentProviderFactory;
 
 import java.io.IOException;
@@ -51,7 +49,6 @@ public class SelectorsPane extends HBox {
         parent = owner;
 
         setPaneSizeAsPercentage(this, owner, width, height);
-//        showPaneBorder(this, getColor("border", "blue"));
 
         buildPane();
     }
@@ -68,7 +65,7 @@ public class SelectorsPane extends HBox {
         getChildren().add(deviceSelector);
 
         deviceSelector.getComboBox().getSelectionModel().selectedItemProperty().addListener((obs, oldDevice, newDevice) -> {
-            if (isUpdatingList) return; // Negeren tijdens achtergrond updates van de lijst
+            if (isUpdatingList) return; // ignore during background updates of the list
 
             if (newDevice != null) {
                 AppInfo.INSTANCE.setSelectedDevice(newDevice);
@@ -96,12 +93,12 @@ public class SelectorsPane extends HBox {
                         String defaultDeviceName = AppProperties.getInstance().getPropertyAsString(PropertyKeys.DEVICE, null);
 
                         try {
-                            isUpdatingList = true; // Blokkeer de listener tijdens het verversen van de lijst
+                            isUpdatingList = true; // Block the listener during refresh of the list
                             comboBox.getItems().setAll(deviceList);
 
                             DeviceInfo deviceToSelect = null;
 
-                            // SCENARIO A: Eerste keer opstarten -> Zoek de default uit de properties
+                            // SCENARIO A: First time -> lookup default from properties
                             if (isFirstLoad) {
                                 if (defaultDeviceName != null) {
                                     deviceToSelect = deviceList.stream()
@@ -111,7 +108,7 @@ public class SelectorsPane extends HBox {
                                 }
                                 isFirstLoad = false;
                             }
-                            // SCENARIO B: Normale werking -> Behoud het apparaat dat actief was
+                            // SCENARIO B: Normal -> keep the device that was active
                             else if (currentlySelected != null) {
                                 final String finalName = currentlySelected.getName();
 
@@ -120,7 +117,7 @@ public class SelectorsPane extends HBox {
                                         .findFirst()
                                         .orElse(null);
 
-                                // EENMALIGE MELDING: Het actieve apparaat is zojuist UITGESCHAKELD (niet meer in de lijst)
+                                // Only Once Notification: The active device is disconnected (not anymore in the list)
                                 if (deviceToSelect == null) {
                                     AppNotifications.showNotification("Device Disconnected (1)",
                                             "The device '" + currentlySelected.getName() + "' is disconnected.");
@@ -128,12 +125,12 @@ public class SelectorsPane extends HBox {
                                 }
                             }
 
-                            // UITVOERING VAN DE SELECTIE IN DE UI
+                            // Execution of the selection in the UI
                             if (deviceToSelect != null) {
                                 comboBox.getSelectionModel().select(deviceToSelect);
                                 AppInfo.INSTANCE.setSelectedDevice(deviceToSelect);
 
-                                // Geef melding als er een nieuw apparaat actief is geworden
+                                // Notify if there became a new device active
                                 if (lastNotifiedDevice == null || !lastNotifiedDevice.getName().equals(deviceToSelect.getName())) {
                                     AppNotifications.showNotification("Device Connected", "Device '" + deviceToSelect.getName() + "' is connected.");
                                     lastNotifiedDevice = deviceToSelect;
@@ -155,7 +152,7 @@ public class SelectorsPane extends HBox {
                             }
 
                         } finally {
-                            isUpdatingList = false; // Listener weer aanzetten voor handmatige UI-acties
+                            isUpdatingList = false; // Reactivate listener again
                         }
                     });
                 }
@@ -181,7 +178,6 @@ public class SelectorsPane extends HBox {
         KeyboardVoice defaultVoice = getDefaultVoiceFile();
         if (defaultVoice != null) {
             keyboardSelector.getComboBox().setValue(defaultVoice);
-//            AppInfo.INSTANCE.setKeyboardVoice(defaultVoice);
         }
         getChildren().add(keyboardSelector);
     }

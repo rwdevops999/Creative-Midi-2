@@ -6,7 +6,6 @@ import entity.sysex.Sysex;
 import lombok.Getter;
 import lombok.Setter;
 import util.convertors.StringToSysexConverter;
-import util.convertors.SysexListToStringListConverter;
 import util.convertors.SysexToStringConverter;
 
 import java.io.Serial;

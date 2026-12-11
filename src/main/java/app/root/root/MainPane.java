@@ -40,8 +40,6 @@ public class MainPane extends BorderPane {
         setPaneSizeAsPercentage(this, parent, width, height);
         setPaneBackground(this);
 
-//        showPaneBorder(this, getColor("border", "red"));
-
         buildPane();
     }
 
@@ -49,7 +47,6 @@ public class MainPane extends BorderPane {
         logger.info("Building {}", getId());
 
         if (AppProperties.getInstance().getPropertyAsBoolean(APP_RENDER_BACKGROUND, true)) {
-            // 1. Set a background
             Image image = new Image(Objects.requireNonNull(CreativeApp.class.getClassLoader().getResourceAsStream("backgrounds/background.png")));
             BackgroundFill backgroundColor = new BackgroundFill(getColor(), CornerRadii.EMPTY, javafx.geometry.Insets.EMPTY);
             BackgroundImage backgroundImage = new BackgroundImage(
@@ -75,16 +72,13 @@ public class MainPane extends BorderPane {
             int seconds = AppProperties.getInstance().getPropertyAsInteger(APP_RENDER_ABOUT_TIMING, 2);
             PauseTransition delay = new PauseTransition(Duration.seconds(seconds));
 
-            // 3. Define the action when the timer finishes
             delay.setOnFinished(event -> {
                 aboutDialog.getDialogPane().getScene().getWindow().hide();
                 continueApplication();
             });
 
-            // 4. Start the timer
             delay.play();
 
-            // 5. Display the dialog and wait
             aboutDialog.showAndWait();
 
         }

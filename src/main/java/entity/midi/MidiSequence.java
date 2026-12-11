@@ -13,7 +13,6 @@ public class MidiSequence {
      * - type 0 (single-track)
      * - type 1 (multi-track)
      * - type 2 (pattern/song sequence)
-     *
      * We only treat type 0 and type 1
      */
     @Getter
