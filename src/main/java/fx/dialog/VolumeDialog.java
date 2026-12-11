@@ -2,13 +2,10 @@ package fx.dialog;
 
 import entity.events.ChanneledEventResult;
 import entity.events.EventMbtPosition;
-import entity.events.EventResult;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-
-import java.nio.charset.StandardCharsets;
 
 import static util.ui.UIUtil.createMbtSpinner;
 
@@ -147,19 +144,4 @@ public class VolumeDialog extends Dialog<ChanneledEventResult> {
         previewLabel.setText(String.format("%s  →  Ch %d  |  Vol %d", effectivePos, displayChannel, volume));
         hexPreviewLabel.setText(buildVolumeHex(midiChannel, volume));
     }
-
-/*    private Spinner<Integer> createMbtSpinner(int min, int max, int initial, double width) {
-        Spinner<Integer> spinner = new Spinner<>(min, max, initial);
-        spinner.setEditable(true);
-        spinner.setPrefWidth(width);
-        spinner.setMinWidth(width);
-        spinner.setMaxWidth(width);
-
-        spinner.focusedProperty().addListener((obs, wasFocused, isFocused) -> {
-            if (!isFocused) {
-                spinner.increment(0);
-            }
-        });
-        return spinner;
-    } */
 }

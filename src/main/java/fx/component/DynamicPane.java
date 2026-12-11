@@ -8,7 +8,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.RowConstraints;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,7 +22,7 @@ public class DynamicPane extends GridPane {
 
     private final StringProperty inputValue = new SimpleStringProperty();
 
-    private VoiceSearchSelectionPane parent;
+    private final VoiceSearchSelectionPane parent;
     public DynamicPane(VoiceSearchSelectionPane owner, int id) {
         super();
 

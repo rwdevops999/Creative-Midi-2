@@ -44,7 +44,6 @@ public class EventDetailPane extends GridPane {
         String comment = eventInfo.getComment();
         String message = eventInfo.getMessage();
 
-        String mbtPosition = eventInfo.getMbtPosition();
         Integer value = eventInfo.getValue();
         Integer channel = eventInfo.getChannel();
 

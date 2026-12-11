@@ -2,11 +2,8 @@ package fx.component;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
 import lombok.Getter;
-import util.Util;
 
 public class CopyButtonsPane extends VBox {
     public CopyButtonsPane() {
@@ -21,10 +18,6 @@ public class CopyButtonsPane extends VBox {
         setPrefSize(40, 140);
 
         setAlignment(Pos.CENTER);
-    }
-
-    public CopyButtonsPane(Pane owner) {
-        this();
 
         buildPane();
     }
@@ -48,54 +41,30 @@ public class CopyButtonsPane extends VBox {
 
     private void buildPane() {
         addAllButton = new Button("»"); // >>
-//        addAll.setDisable(availableVoiceTypes.isEmpty());
         addAllButton.setAlignment(Pos.CENTER);
         addAllButton.setStyle(flatButtonStyle);
         addAllButton.setOnAction(e -> {
-/*            if (! availableVoiceTypes.isEmpty()) {
-                move(availableVoiceTypes, excludedVoiceTypes);
-                updateListViews();
-                updateResults();
-            } */
         });
         getChildren().add(addAllButton);
 
         addSelectionButton = new Button(">"); // >
-//        addSel.setDisable(availableVoiceTypes.isEmpty());
         addSelectionButton.setStyle(flatButtonStyle);
         addSelectionButton.setAlignment(Pos.CENTER);
         addSelectionButton.setOnAction(e -> {
-/*            if (! availableTypesListView.getSelectionModel().getSelectedIndices().isEmpty()) {
-                excludedVoiceTypes = moveSelected (availableVoiceTypes, excludedVoiceTypes, new HashSet<>(availableTypesListView.getSelectionModel().getSelectedItems()));
-                updateListViews();
-                updateResults();
-            } */
         });
         getChildren().add(addSelectionButton);
 
         deleteSelectionButton = new Button("<"); // <
-//        delSel.setDisable(excludedVoiceTypes.isEmpty());
         deleteSelectionButton.setStyle(flatButtonStyle);
         deleteSelectionButton.setAlignment(Pos.CENTER);
         deleteSelectionButton.setOnAction(e -> {
-/*            if (! excludedTypesListView.getSelectionModel().getSelectedIndices().isEmpty()) {
-                availableVoiceTypes = moveSelected (excludedVoiceTypes, availableVoiceTypes, new HashSet<>(excludedTypesListView.getSelectionModel().getSelectedItems()));
-                updateListViews();
-                updateResults();
-            } */
         });
         getChildren().add(deleteSelectionButton);
 
         deleteAllButton = new Button("«"); // <<
-//        delAll.setDisable(excludedVoiceTypes.isEmpty());
         deleteAllButton.setAlignment(Pos.CENTER);
         deleteAllButton.setStyle(flatButtonStyle);
         deleteAllButton.setOnAction(e -> {
-/*            if (! excludedVoiceTypes.isEmpty()) {
-                move (excludedVoiceTypes, availableVoiceTypes);
-                updateListViews();
-                updateResults();
-            } */
         });
         getChildren().add(deleteAllButton);
     }

@@ -53,7 +53,7 @@ public class CueDialog extends Dialog<EventResult> {
 
         oneMeasureEarlyCheck.setSelected(defaultEarly);
 
-        // Registration presets [R1] .. [R8] + Custom
+        // Registration presets [R1] ... [R8] + Custom
         presetBox.getItems().addAll(
                 "[R1]", "[R2]", "[R3]", "[R4]",
                 "[R5]", "[R6]", "[R7]", "[R8]",
@@ -186,18 +186,4 @@ public class CueDialog extends Dialog<EventResult> {
         hexPreviewLabel.setText(buildFullMetaHex(payload));
     }
 
-/*    private Spinner<Integer> createMbtSpinner(int min, int max, int initial, double width) {
-        Spinner<Integer> spinner = new Spinner<>(min, max, initial);
-        spinner.setEditable(true);
-        spinner.setPrefWidth(width);
-        spinner.setMinWidth(width);
-        spinner.setMaxWidth(width);
-
-        spinner.focusedProperty().addListener((obs, wasFocused, isFocused) -> {
-            if (!isFocused) {
-                spinner.increment(0);
-            }
-        });
-        return spinner;
-    } */
 }

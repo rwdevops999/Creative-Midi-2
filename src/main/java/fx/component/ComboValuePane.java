@@ -20,7 +20,6 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 
 import static util.Util.setPaneSizeAsPercentage;
-import static util.app.colors.ColorScheme.getColor;
 
 public class ComboValuePane extends GridPane {
     private static final Logger logger = LoggerFactory.getLogger(ComboValuePane.class);

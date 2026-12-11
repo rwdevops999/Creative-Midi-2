@@ -94,7 +94,7 @@ public class ExcludePane extends GridPane {
         add(excludedTypesListView, 2, row, 1, 4);
 
         // Buttons
-        CopyButtonsPane copyButtonsPane = new CopyButtonsPane(this);
+        CopyButtonsPane copyButtonsPane = new CopyButtonsPane();
         add(copyButtonsPane, 1, row, 1, 4);
 
         Button addAll = copyButtonsPane.getAddAllButton();

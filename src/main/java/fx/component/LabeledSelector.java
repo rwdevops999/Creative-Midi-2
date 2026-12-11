@@ -1,7 +1,6 @@
 package fx.component;
 
 import entity.NameEntity;
-import entity.device.DeviceInfo;
 import fx.display.EntityListCell;
 import javafx.geometry.Insets;
 import javafx.scene.control.ComboBox;
@@ -48,7 +47,7 @@ public class LabeledSelector<T extends NameEntity> extends VBox {
             }
         });
 
-        comboBox.setConverter(new StringConverter<T>() {
+        comboBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(T device) {
                 // Return the property you want the user to see

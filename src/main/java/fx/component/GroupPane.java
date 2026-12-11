@@ -85,20 +85,6 @@ public class GroupPane extends GridPane {
             }
         });
 
-/*        Registry.register("VoiceGroupSelector", groupsComboBox, (node, data) -> {
-            List<String> newGroupNames = VoiceFinder.getGroupsNames(ApplicationInfo.getInstance().getInstrumentProvider().getGroups(), "");
-            groupsComboBox.getItems().clear();
-            ObservableList<String> newGroups = FXCollections.observableArrayList(newGroupNames);
-            groupsComboBox.setItems(newGroups);
-            setShowingProperty(groupsComboBox);
-
-            // update excludes pane
-            getGroupSearchPane().getVoiceSearchPane().getExcludesPane().updateExcludes();
-
-            // clean results pane
-            getGroupSearchPane().getVoiceSearchPane().getVoicePane().getVoiceSearchResultsPane().clear();
-        });
-*/
         groupsComboBox.setMaxWidth(Double.MAX_VALUE);
         add(groupsComboBox, 0, row, 5, 1);
     }
@@ -120,11 +106,6 @@ public class GroupPane extends GridPane {
     private Button linkedSearchButton;
     public void addLinkedSearchButton(Button button) {
         linkedSearchButton = button;
-    }
-
-    public void setSelectedGroup(String selectedGroup) {
-        this.selectedGroup = selectedGroup;
-        groupsComboBox.getSelectionModel().select(null);
     }
 
     // ACCESSOR

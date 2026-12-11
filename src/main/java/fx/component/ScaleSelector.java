@@ -19,15 +19,6 @@ public class ScaleSelector extends HBox {
         create(addScaleLabel);
     }
 
-    public void setScaleValue(String scale) {
-        scaleProperty.set(scale);
-        pitchProperty.set("major");
-    }
-
-    public void setPitchValue(String pitch) {
-        pitchProperty.set(pitch);
-    }
-
     public Node create(boolean addScaleLabel) {
         this.setMaxHeight(10);
         this.setAlignment(Pos.CENTER_LEFT);

@@ -1,7 +1,6 @@
 package fx.dialog;
 
 import entity.playlist.SongMapping;
-import entity.sysex.Sysex;
 import fx.component.Selector;
 import javafx.beans.property.ListProperty;
 import javafx.collections.FXCollections;
@@ -45,12 +44,6 @@ public class MappingDialog extends Dialog<SongMapping> {
         content.setHgap(10);
         content.setVgap(10);
 
-/*        Label partLabel = new Label("Part");
-        content.add(partLabel, 0, 0);
-
-        Spinner<Integer> partSpinner = new Spinner<>(1, 10, 1);
-        content.add(partSpinner, 1, 0);
-*/
         Label receiveLabel = new Label("Receive");
         content.add(receiveLabel, 0, 1);
 
@@ -63,9 +56,7 @@ public class MappingDialog extends Dialog<SongMapping> {
         Selector<String> receiveSelect = new Selector<>(null, availableReceiveMappings, isUpdate ? table.getSelectionModel().getSelectedItem().getReceive().getName() : null);
         content.add(receiveSelect, 1, 1);
 
-        List<String> replyMappings = mappingProperty.get().stream().map(sm -> sm.getReply().getName()).toList();
         List<String> availableReplyMappings = new ArrayList<>(availableMappings);
-//        availableReplyMappings.removeAll(replyMappings);
 
         Label replyLabel = new Label("Reply");
         content.add(replyLabel, 0, 2);

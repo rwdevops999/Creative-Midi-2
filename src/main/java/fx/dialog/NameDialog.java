@@ -41,12 +41,10 @@ public class NameDialog extends Dialog<String> {
                 return nameProperty.get();
             }
 
-            return null; // Geeft null terug bij annuleren
+            return null; // return null by annulation
         });
 
-        setOnShowing(event -> {
-            Platform.runLater(nameTextField::requestFocus);
-        });
+        setOnShowing(event -> Platform.runLater(nameTextField::requestFocus));
 
     }
 }

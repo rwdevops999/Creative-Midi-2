@@ -9,7 +9,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import scenes.sysex.SysexDetailsPane;
 
 import static util.Util.setPaneSizeAsPercentage;
 
@@ -21,7 +20,7 @@ public class LabelValuePane extends GridPane {
 
         setId("LabelValuePane");
 
-        // 1. Kolommen instellen (onveranderd)
+        // 1. Setup columns
         int totalColumns = 10;
         double percentagePerColumn = (100.0 - 10.0) / totalColumns;
         for (int i = 0; i < totalColumns; i++) {

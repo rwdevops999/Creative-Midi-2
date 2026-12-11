@@ -19,7 +19,7 @@ public class DialogFactory {
     @Getter
     private static final DialogFactory instance = new DialogFactory();
 
-    private Alert renderDialog (String message, Alert.AlertType alertType, String headerText) {
+    private void renderDialog (String message, Alert.AlertType alertType, String headerText) {
         logger.debug("[CM_DIALOG_FACTORY] Render a uniform dialog. Type = {}", alertType.name());
         Alert alert = new Alert(alertType);
         alert.setHeaderText(headerText);
@@ -28,8 +28,6 @@ public class DialogFactory {
         alert.initOwner(AppInfo.INSTANCE.getPrimaryStage());
         alert.initStyle(StageStyle.UNDECORATED);
         alert.showAndWait();
-
-        return alert;
     }
 
     public void renderWarningDialog (String message) {

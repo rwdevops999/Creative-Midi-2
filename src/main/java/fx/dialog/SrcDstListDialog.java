@@ -86,7 +86,7 @@ public class SrcDstListDialog<T extends String> extends Dialog<List<T>> {
         listView.setId("listview");
         listView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         listView.itemsProperty().bind(listProperty);
-        listView.setCellFactory(lv -> new ListCell<T>() {
+        listView.setCellFactory(lv -> new ListCell<>() {
             @Override
             protected void updateItem(T item, boolean empty) {
                 super.updateItem(item, empty);
@@ -94,8 +94,7 @@ public class SrcDstListDialog<T extends String> extends Dialog<List<T>> {
                 if (empty || item == null) {
                     setText(null);
                 } else {
-                    String value = item.toString();
-                    setText(value);
+                    setText(item);
                 }
             }
         });

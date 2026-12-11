@@ -7,7 +7,6 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.util.StringConverter;
 import util.convertors.SysexToHexStringConvertor;
-import util.ui.UIUtil;
 
 import java.util.Comparator;
 
@@ -181,30 +180,6 @@ public class ChordMappingDialog extends Dialog<EventResult> {
         });
     }
 
-    private String formatChordName(byte[] metaBytes) {
-        // metaBytes = [FF, 7F, 07, 43, 7B, 01, cr, ct, bn, bt]
-        int cr = metaBytes[6] & 0xFF;
-        int ct = metaBytes[7] & 0xFF;
-        int bn = metaBytes[8] & 0xFF;
-        int bt = metaBytes[9] & 0xFF;
-        return decodeXfChord(cr, ct, bn, bt);
-    }
-
-/*    private Spinner<Integer> createMbtSpinner(int min, int max, int initial, double width) {
-        Spinner<Integer> spinner = new Spinner<>(min, max, initial);
-        spinner.setEditable(true);
-        spinner.setPrefWidth(width);
-        spinner.setMinWidth(width);
-        spinner.setMaxWidth(width);
-
-        spinner.focusedProperty().addListener((obs, wasFocused, isFocused) -> {
-            if (!isFocused) {
-                spinner.increment(0);
-            }
-        });
-        return spinner;
-    }
-*/
     private void setupNoteComboBox(ComboBox<Integer> box) {
         for (int i = 1; i < XF_NOTES.length; i++) {
             box.getItems().add(i);

@@ -11,10 +11,8 @@ import javafx.scene.layout.RowConstraints;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import util.Util;
 
 import static util.Util.setPaneWidthAsPercentage;
-import static util.app.colors.ColorScheme.getColor;
 
 @Getter
 public class TitledSearchPane extends GridPane {
@@ -43,12 +41,12 @@ public class TitledSearchPane extends GridPane {
         rowConstraints.setValignment(VPos.CENTER);
         getRowConstraints().add(rowConstraints);
 
-        buildPane(owner, title);
+        buildPane(title);
     }
 
     private Button searchButton;
 
-    private void buildPane(Pane owner, String title) {
+    private void buildPane(String title) {
         logger.debug("Building {}", getId());
 
         int row = 0;
@@ -58,11 +56,6 @@ public class TitledSearchPane extends GridPane {
 
         searchButton = new Button("Search");
         searchButton.setOnAction(event -> {
-/*            if (owner instanceof PatchSearchPane patchSearchPane) {
-                patchSearchPane.handleSearch(false);
-            } else if (owner instanceof GroupSearchPane groupSearchPane) {
-                groupSearchPane.handleSearch();
-            } */
         });
 
         add(searchButton, 4, row, 2, 1);
