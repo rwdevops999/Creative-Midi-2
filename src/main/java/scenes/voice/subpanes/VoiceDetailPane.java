@@ -8,16 +8,17 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.RowConstraints;
 
 public class VoiceDetailPane extends GridPane {
     public VoiceDetailPane() {
         super();
-
         setId("VoiceDetailPane");
 
-        int[] columnSizes = {1,10,1,10,5,10,1,10,5,10,1,10,5,10,1,10};
-        for (int size: columnSizes) {
+        // Keep your existing 16-column layout (sums to 100%)
+        int[] columnSizes = {1, 10, 1, 10, 5, 10, 1, 10, 5, 10, 1, 10, 5, 10, 1, 10};
+        for (int size : columnSizes) {
             ColumnConstraints col = new ColumnConstraints();
             col.setPercentWidth(size);
             col.setHalignment(HPos.LEFT);
@@ -75,7 +76,7 @@ public class VoiceDetailPane extends GridPane {
         // ROW 4 (SEPARATOR)
         row++;
         Separator separator = new Separator(Orientation.HORIZONTAL);
-        add(separator, 1, row, 7, 1);
+        add(separator, 1, row, 15, 1);
 
         // ROW 5 (PATH)
         row++;

@@ -151,6 +151,7 @@ public class VoicePlayPane extends HBox {
             } else {
                 if (AppInfo.INSTANCE.getSelectedDevice() == null) {
                     DialogFactory.getInstance().renderErrorDialog("No device selected");
+                    playBtn.setSelected(false);
                 } else {
                     if (midiPlayer.getMidiEvents() != null && ! midiPlayer.getMidiEvents().isEmpty()) {
                         if (dsValue.get() != null) {

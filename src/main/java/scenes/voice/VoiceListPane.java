@@ -162,8 +162,8 @@ public class VoiceListPane extends AnchorPane {
 
         voiceSubMenu.getItems().addAll(right1, left, right2);
 
-        MenuItem details = new MenuItem("Show details");
-        details.setOnAction(event -> {
+        MenuItem detailsMenuItem = new MenuItem("Show details");
+        detailsMenuItem.setOnAction(event -> {
             Patch patch = table.getSelectionModel().getSelectedItem();
 
             InstrumentProvider instrumentProvider = AppInfo.INSTANCE.getInstrumentProvider();
@@ -227,48 +227,8 @@ public class VoiceListPane extends AnchorPane {
 
         favoritesSubMenu.getItems().addAll(add, remove);
 
-        contextMenu.getItems().addAll(voiceSubMenu, new SeparatorMenuItem(), details, new SeparatorMenuItem(), favoritesSubMenu);
+        contextMenu.getItems().addAll(voiceSubMenu, new SeparatorMenuItem(), detailsMenuItem, new SeparatorMenuItem(), favoritesSubMenu);
 
-/*        // MenuItem (Details)
-        MenuItem details = new MenuItem("Show details");
-        details.setOnAction(event -> {
-            Patch patch = table.getSelectionModel().getSelectedItem();
-
-            InstrumentProvider instrumentProvider = ApplicationInfo.getInstance().getInstrumentProvider();
-            if ("INS".equals(instrumentProvider.getSourceType())) {
-                patch = instrumentProvider.findLinkedPatch(patch);
-            }
-
-            VoiceDetailDialog dialog = new VoiceDetailDialog(patch);
-            dialog.showAndWait();
-        });
-
-        // MenuItem (Favorites)
-        MenuItem favorites = new MenuItem("Add as favorite");
-
-        contextMenu.getItems().addAll(right1, left, new SeparatorMenuItem(), details, new SeparatorMenuItem(), favorites);
-
-        contextMenu.setOnShowing(event -> {
-            Patch selectedPatch = table.getSelectionModel().getSelectedItem();
-
-            if (selectedPatch != null) {
-                // Check if the patch is in the ObservableSet
-                if (SysData.isFavorite(selectedPatch)) {
-                    favorites.setText("Remove from Favorites");
-                    favorites.setOnAction(e -> {
-                        SysData.removeFromFavorites(selectedPatch);
-                        table.refresh(); // Update the star immediately
-                    });
-                } else {
-                    favorites.setText("Add to Favorites");
-                    favorites.setOnAction(e -> {
-                        SysData.getFavorites().add(selectedPatch);
-                        table.refresh(); // Update the star immediately
-                    });
-                }
-            }
-        });
-*/
         table.setContextMenu(contextMenu);
     }
 

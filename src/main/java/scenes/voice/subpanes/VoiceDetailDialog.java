@@ -38,6 +38,7 @@ public class VoiceDetailDialog extends Dialog<Void> {
         getDialogPane().setHeader(headerLabel);
 
         VoiceDetailPane voiceDetailPane = new VoiceDetailPane(patch);
+        voiceDetailPane.setMaxWidth(Double.MAX_VALUE);
 
         getDialogPane().setContent(voiceDetailPane);
         getDialogPane().getButtonTypes().add(ButtonType.OK);
