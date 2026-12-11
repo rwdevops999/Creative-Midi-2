@@ -394,5 +394,80 @@ public class MidiUtil {
 
         return false;
     }
+
+    public static final int CC_VOLUME = 7;
+
+    public static boolean isVolumeEvent(MidiEvent event) {
+        if (event.getMessage() instanceof ShortMessage sm) {
+            return sm.getCommand() == ShortMessage.CONTROL_CHANGE && sm.getData1() == CC_VOLUME;
+        }
+        return false;
+    }
+
+    public static boolean hasVolumeEvents(Sequence sequence) {
+        if (sequence == null) return false;
+
+        for (Track track : sequence.getTracks()) {
+            for (int i = 0; i < track.size(); i++) {
+                MidiMessage msg = track.get(i).getMessage();
+                if (isVolumeEvent(track.get(i))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean removeVolumeEvents(Sequence sequence, List<MidiEventInfo> events) {
+        if (sequence == null || events == null || events.isEmpty()) {
+            return false;
+        }
+
+        boolean modified = false;
+        Track[] tracks = sequence.getTracks();
+        List<MidiEventInfo> toRemoveFromList = new ArrayList<>();
+
+        for (MidiEventInfo info : events) {
+            MidiEvent targetEvent = info.getOriginalEvent();
+            if (targetEvent != null && isVolumeEvent(targetEvent)) {
+                int trackId = info.getTrackId();
+                if (trackId >= 0 && trackId < tracks.length) {
+                    Track track = tracks[trackId];
+
+                    // 1. Try direct object removal first
+                    boolean removed = track.remove(targetEvent);
+
+                    // 2. Fallback: match by tick, channel, controller (7), and value if reference differs
+                    if (!removed && targetEvent.getMessage() instanceof ShortMessage targetSm) {
+                        for (int i = track.size() - 1; i >= 0; i--) {
+                            MidiEvent ev = track.get(i);
+                            if (ev.getTick() == targetEvent.getTick()
+                                    && ev.getMessage() instanceof ShortMessage sm
+                                    && sm.getCommand() == ShortMessage.CONTROL_CHANGE
+                                    && sm.getChannel() == targetSm.getChannel()
+                                    && sm.getData1() == 7
+                                    && sm.getData2() == targetSm.getData2()) {
+                                track.remove(ev);
+                                removed = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (removed) {
+                        toRemoveFromList.add(info);
+                        modified = true;
+                    }
+                }
+            }
+        }
+
+        // Remove the deleted items from the passed list if it is currentEvents
+        if (!toRemoveFromList.isEmpty()) {
+            events.removeAll(toRemoveFromList);
+        }
+
+        return modified;
+    }
 }
 

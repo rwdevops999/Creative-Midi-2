@@ -3,10 +3,7 @@ package scenes.eventlist.editor;
 import entity.events.EventMbtPosition;
 import entity.events.FilterBlock;
 import entity.midi.MidiEventInfo;
-import fx.dialog.ChordMappingDialog;
-import fx.dialog.CueDialog;
-import fx.dialog.DialogFactory;
-import fx.dialog.EventDetailDialog;
+import fx.dialog.*;
 import javafx.animation.AnimationTimer;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -37,8 +34,7 @@ import java.util.function.Supplier;
 
 import static util.Util.showSmallPaneBorder;
 import static util.app.colors.ColorScheme.getColor;
-import static util.midi.EventKeyType.META_CHORD_NAME;
-import static util.midi.EventKeyType.META_CUE;
+import static util.midi.EventKeyType.*;
 import static util.midi.MidiUtil.*;
 import static util.properties.PropertyKeys.TARGET_PPQ;
 
@@ -199,7 +195,9 @@ public class FileEditorPane extends VBox {
     private final BooleanProperty editChordMenuItemDisable = new SimpleBooleanProperty(true);
     private final BooleanProperty removeAllChordsMenuItemDisable = new SimpleBooleanProperty(true);
     private final BooleanProperty removeAllLyricsMenuItemDisable = new SimpleBooleanProperty(true);
+    private final BooleanProperty removeAllVolumeMenuItemDisable = new SimpleBooleanProperty(true);
     private final BooleanProperty editCueMenuItemDisable = new SimpleBooleanProperty(true);
+    private final BooleanProperty editVolumeMenuItemDisable = new SimpleBooleanProperty(true);
 
     private void createContextMenu(TableView<MidiEventInfo> table) {
         ContextMenu contextMenu = new ContextMenu();
@@ -299,6 +297,38 @@ public class FileEditorPane extends VBox {
         cueSubMenu.getItems().addAll(addCueEvent, editCueEvent, clearLyricsEvent);
         contextMenu.getItems().add(cueSubMenu);
 
+        Menu volumeSubMenu = new Menu("Volume");
+        volumeSubMenu.disableProperty().bindBidirectional(contextMenuItemDisable);
+
+        volumeSubMenu.setOnShowing(event -> {
+            MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
+            editVolumeMenuItemDisable.set(! MIDI_MAIN_VOLUME.equals(selectedEvent.getEventEventKey()));
+        });
+
+        MenuItem addVolumeEvent = new MenuItem("Add");
+        addVolumeEvent.setOnAction(e -> {
+            MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
+            openVolumeDialog(selectedEvent, false);
+        });
+
+        MenuItem editVolumeEvent = new MenuItem("Edit");
+        editVolumeEvent.disableProperty().bindBidirectional(editVolumeMenuItemDisable);
+        editVolumeEvent.setOnAction(e -> {
+            MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
+            if (isVolumeEvent(selectedEvent.getOriginalEvent())) {
+                openVolumeDialog(selectedEvent, true);
+            }
+        });
+
+        MenuItem clearVolumeEvents = new MenuItem("Clear");
+        clearVolumeEvents.disableProperty().bindBidirectional(removeAllVolumeMenuItemDisable);
+        clearVolumeEvents.setOnAction(e -> {
+            removeAllVolumeEvents();
+        });
+
+        volumeSubMenu.getItems().addAll(addVolumeEvent, editVolumeEvent, clearVolumeEvents);
+        contextMenu.getItems().add(volumeSubMenu);
+
         table.setContextMenu(contextMenu);
     }
 
@@ -310,6 +340,7 @@ public class FileEditorPane extends VBox {
 
         removeAllChordsMenuItemDisable.set(! hasChordEvents(currentSequence));
         removeAllLyricsMenuItemDisable.set(! hasLyricEvents(currentSequence));
+        removeAllVolumeMenuItemDisable.set(! hasVolumeEvents(currentSequence));
 
         // Pass this information also to the File Handling Pane (just in case for saving)
         getEventListEditorPane().getFileHandlerPane().setEventInfo(sequence, events);
@@ -631,6 +662,17 @@ public class FileEditorPane extends VBox {
         }
     }
 
+    public void removeAllVolumeEvents() {
+        if (removeVolumeEvents(currentSequence, currentEvents)) {
+            executeFiltering();
+            AppInfo.INSTANCE.setMidifileChanged(true);
+
+            midiFileHasChangedCallback();
+
+            removeAllVolumeMenuItemDisable.set(true);
+        }
+    }
+
     private void openCueDialog(MidiEventInfo selectedInfo, boolean isEditMode) {
         if (currentSequence == null) return;
 
@@ -723,6 +765,113 @@ public class FileEditorPane extends VBox {
 
                 midiFileHasChangedCallback();
                 removeAllLyricsMenuItemDisable.set(!hasLyricEvents(currentSequence));
+
+            } catch (InvalidMidiDataException ex) {
+                logger.error("Exception. CAUSE {}", ex.getMessage());
+            }
+        });
+    }
+
+    private void openVolumeDialog(MidiEventInfo selectedInfo, boolean isEditMode) {
+        if (currentSequence == null) return;
+
+        int targetPPQ = AppProperties.getInstance().getPropertyAsInteger(TARGET_PPQ, 480);
+        int trackId = (selectedInfo != null) ? selectedInfo.getTrackId() : 0;
+
+        // 1. Determine initial MBT position, channel, and existing volume (if editing)
+        EventMbtPosition initialPos = (selectedInfo != null && selectedInfo.getMbtPosition() != null)
+                ? EventMbtPosition.parse(selectedInfo.getMbtPosition())
+                : new EventMbtPosition(1, 1, 0);
+
+        int initialChannel = 0;
+        int initialVolume = 100;
+
+        if (selectedInfo != null && selectedInfo.getOriginalEvent() != null
+                && selectedInfo.getOriginalEvent().getMessage() instanceof ShortMessage sm) {
+            initialChannel = sm.getChannel();
+            if (isEditMode && sm.getCommand() == ShortMessage.CONTROL_CHANGE && sm.getData1() == 7) {
+                initialVolume = sm.getData2();
+            }
+        }
+
+        long refSeqTick = (selectedInfo != null && selectedInfo.getOriginalEvent() != null)
+                ? selectedInfo.getOriginalEvent().getTick()
+                : 0L;
+        int beatsPerBar = getBeatsPerBarAtTick(currentSequence, refSeqTick);
+
+        // 2. Open VolumeDialog
+        VolumeDialog dialog = new VolumeDialog(
+                initialPos,
+                initialChannel,
+                initialVolume,
+                beatsPerBar,
+                targetPPQ,
+                isEditMode
+        );
+
+        dialog.showAndWait().ifPresent(result -> {
+            try {
+                EventMbtPosition pos = result.position();
+                long sequenceTick = MidiTimingHelper.mbtToSequenceTick(currentSequence, pos, targetPPQ);
+                int channel = result.channel();
+                int volume = Math.max(0, Math.min(127, result.value()));
+                String hexString = String.format("%02X 07 %02X", 0xB0 | channel, volume);
+
+                Track targetTrack = currentSequence.getTracks()[trackId];
+
+                if (isEditMode && selectedInfo != null) {
+                    // --- EDIT IN PLACE ---
+                    MidiEvent originalEvent = selectedInfo.getOriginalEvent();
+
+                    if (originalEvent != null && originalEvent.getMessage() instanceof ShortMessage sm) {
+                        sm.setMessage(ShortMessage.CONTROL_CHANGE, channel, 7, volume);
+                    }
+
+                    // Move event inside Track if its tick changed
+                    if (originalEvent != null && originalEvent.getTick() != sequenceTick) {
+                        targetTrack.remove(originalEvent);
+                        MidiEvent movedEvent = new MidiEvent(originalEvent.getMessage(), sequenceTick);
+                        targetTrack.add(movedEvent);
+                        selectedInfo.setOriginalEvent(movedEvent);
+                    }
+
+                    // Update existing MidiEventInfo row directly
+                    selectedInfo.setTick(sequenceTick);
+                    selectedInfo.setMbtPosition(String.format("%03d:%d:%04d", pos.measure(), pos.beat(), pos.tick()));
+                    selectedInfo.setDescription("Main Volume");
+                    selectedInfo.setChannel(result.channel() + 1);
+                    selectedInfo.setValue(result.value());
+                    selectedInfo.setMessage(result.hexString());
+                } else {
+                    // --- ADD NEW VOLUME EVENT (CC 7) ---
+                    ShortMessage volMsg = new ShortMessage(ShortMessage.CONTROL_CHANGE, channel, 7, volume);
+                    MidiEvent newEvent = new MidiEvent(volMsg, sequenceTick);
+                    targetTrack.add(newEvent);
+
+                    MidiEventInfo newInfo = new MidiEventInfo("Control Change");
+                    newInfo.setRootEventKey(MIDI);      // Adjust to your EventKeyType constant
+                    newInfo.setEventEventKey(EventKeyType.MIDI_MAIN_VOLUME);   // Adjust to your EventKeyType constant for CC 7
+                    newInfo.setTick(sequenceTick);
+                    newInfo.setMbtPosition(String.format("%03d:%d:%04d", pos.measure(), pos.beat(), pos.tick()));
+                    newInfo.setTrackId(trackId);
+                    newInfo.setOriginalEvent(newEvent);
+                    newInfo.setDescription("Main Volume");
+                    newInfo.setValue(result.value());
+                    newInfo.setMessage(result.hexString());
+                    newInfo.setColor(getColor("midi", "main volume"));
+                    newInfo.setChannel(result.channel() + 1);
+
+                    currentEvents.add(newInfo);
+                }
+
+                // 3. Re-sort, refresh table, and update Remove All Volume menu state
+                getEventListEditorPane().getEventListPane().updateSequence(currentSequence);
+                executeFiltering();
+
+                AppInfo.INSTANCE.setMidifileChanged(true);
+
+                midiFileHasChangedCallback();
+                removeAllVolumeMenuItemDisable.set(!hasVolumeEvents(currentSequence));
 
             } catch (InvalidMidiDataException ex) {
                 logger.error("Exception. CAUSE {}", ex.getMessage());
