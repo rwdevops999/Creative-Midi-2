@@ -11,10 +11,7 @@ import javafx.concurrent.Task;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.VPos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.ProgressBar;
+import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
 import org.apache.commons.io.FilenameUtils;
@@ -22,15 +19,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.app.AppInfo;
 import util.keyboards.yamaha.KeyboardUtil;
+import util.keyboards.yamaha.entity.Keyboard;
 import util.midi.MidiSplitter;
+import util.properties.AppProperties;
+import util.properties.PropertyKeys;
 import util.registry.Registry;
 
 import java.io.File;
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static util.Util.setPaneBackground;
 
@@ -66,27 +64,90 @@ public class UploadPane extends GridPane {
     }
 
     private BooleanProperty styleUploadPropertyDisabled = new SimpleBooleanProperty(true);
-    private BooleanProperty midiUploadPropertyDisabled = new SimpleBooleanProperty(true);
+    private BooleanProperty audioUploadPropertyDisabled = new SimpleBooleanProperty(true);
 
     private StringProperty styleFileProperty = new SimpleStringProperty("");
-    private StringProperty midiFileProperty = new SimpleStringProperty("");
+    private StringProperty audioFileProperty = new SimpleStringProperty("");
 
     private boolean styleSelected = false;
-    private boolean midiSelected = false;
+    private boolean audioSelected = false;
 
     private String selectedKeyboardStyleFile = null;
-    private String selectedKeyboardMidiFile = null;
+    private String selectedKeyboardAudioFile = null;
 
     private static final int VIEW_HEIGHT = 175;
 
     private List<String> styleFiles;
-    private List<String> midiFiles;
+    private List<String> audioFiles;
 
     private ListView<String> stylesListView;
     private ProgressBar uploadProgressBar;
 
+    private Map<String,List<String>> driveInfo = new HashMap<>();
+    private String selectedDrive = "USER";
+    private String selectedFolder = "SONG";
+
+    private void setupDrivesInfo(List<String> midiList, List<String> wavList) {
+        KeyboardUtil keyboardUtil = new KeyboardUtil();
+
+        try {
+            Keyboard kb = keyboardUtil.getDrives();
+
+            // handling midi
+            for (int i = 0; i < midiList.size(); i += 2) {
+                String drive = midiList.get(i);
+                String folder = midiList.get(i+1);
+
+                kb.getDrives().stream().filter(d -> d.getName().equalsIgnoreCase(drive)).forEach(d -> {
+                    d.getFolders().stream().filter(f -> f.getName().equalsIgnoreCase(folder)).forEach(f -> {
+                        driveInfo.computeIfAbsent(d.getName(), k -> new ArrayList<>());
+                        driveInfo.get(d.getName()).add(f.getName());
+                    });
+                });
+            }
+
+            // handling wav
+            for (int i = 0; i < wavList.size(); i += 2) {
+                String drive = wavList.get(i);
+                String folder = wavList.get(i+1);
+
+                kb.getDrives().stream().filter(d -> d.getName().equalsIgnoreCase(drive)).forEach(d -> {
+                    d.getFolders().stream().filter(f -> f.getName().equalsIgnoreCase(folder)).forEach(f -> {
+                        driveInfo.computeIfAbsent(d.getName(), k -> new ArrayList<>());
+                        driveInfo.get(d.getName()).add(f.getName());
+                    });
+                });
+            }
+        } catch (Exception e) {
+            System.out.println("Exception: " + e.getMessage());
+        }
+
+        System.out.println("BREAKIE");
+    }
+
+    private void setupDriveInfo() {
+        String midi = AppProperties.getInstance().getPropertyAsString(PropertyKeys.KEYBOARD_MIDI, null);
+        String wav = AppProperties.getInstance().getPropertyAsString(PropertyKeys.KEYBOARD_WAV, null);
+
+        List<String> midiList = new ArrayList<>();
+        if (midi != null) {
+            midiList.addAll(Arrays.asList(midi.split(",")));
+        }
+
+        List<String> wavList = new ArrayList<>();
+        if (wav != null) {
+            wavList.addAll(Arrays.asList(wav.split(",")));
+        }
+
+        setupDrivesInfo(midiList, wavList);
+    }
+
+    private AtomicReference<String> arAudioType = new AtomicReference<>("midi");
+
     private void buildPane() {
         logger.debug("Building {}", getId());
+
+        setupDriveInfo();
 
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Select a file");
@@ -160,74 +221,106 @@ public class UploadPane extends GridPane {
             }
         });
 
-        // midi uploading
+        // audio uploading
         row += 1;
 
-        Button loadMidiFileButton = new Button("Load Midi ...");
-        loadMidiFileButton.setOnAction(event -> {
-            fileChooser.getExtensionFilters().clear();
-            fileChooser.getExtensionFilters().add(
-                    new FileChooser.ExtensionFilter("MIDI", "*.mid")
-            );
-
+        Button loadAudioFileButton = new Button("Load Audio ...");
+        loadAudioFileButton.setOnAction(event -> {
             if (AppInfo.INSTANCE.getWorkingDir() != null) {
                 fileChooser.setInitialDirectory(new File(AppInfo.INSTANCE.getWorkingDir()));
             }
 
             File selectedFile = fileChooser.showOpenDialog(AppInfo.INSTANCE.getPrimaryStage());
-            midiSelected = false;
+            audioSelected = false;
             if (selectedFile != null) {
-                midiFileProperty.set(selectedFile.getAbsolutePath());
-                midiSelected = true;
+                audioFileProperty.set(selectedFile.getAbsolutePath());
+                audioSelected = true;
             } else {
-                midiFileProperty.set(null);
+                audioFileProperty.set(null);
             }
-            midiUploadPropertyDisabled.set(!midiSelected);
+            audioUploadPropertyDisabled.set(!audioSelected);
         });
-        add (loadMidiFileButton, 0, row);
+        add (loadAudioFileButton, 0, row);
 
-        Label midiFilenameLabel = new Label();
-        midiFilenameLabel.textProperty().bind(
-                midiFileProperty.map(path -> path != null ? FilenameUtils.getBaseName(path) : "")
+        Label audioFilenameLabel = new Label();
+        audioFilenameLabel.textProperty().bind(
+                audioFileProperty.map(path -> path != null ? FilenameUtils.getBaseName(path) : "")
         );
-        add (midiFilenameLabel, 2, row, 5, 1);
+        add (audioFilenameLabel, 2, row, 5, 1);
 
-        ImageButton uploadMidiButton = new ImageButton("icons/upload-down.png", 100, 35);
-        uploadMidiButton.disableProperty().bindBidirectional(midiUploadPropertyDisabled);
-        add (uploadMidiButton, 8, row, 2, 1);
-        uploadMidiButton.setOnAction(event -> {
-            NameDialog nameDialog = new NameDialog("style", selectedKeyboardMidiFile);
+        ImageButton uploadAudioButton = new ImageButton("icons/upload-down.png", 100, 35);
+        uploadAudioButton.disableProperty().bindBidirectional(audioUploadPropertyDisabled);
+        add (uploadAudioButton, 8, row, 2, 1);
+        uploadAudioButton.setOnAction(event -> {
+            NameDialog nameDialog = new NameDialog(arAudioType.get(), selectedKeyboardAudioFile);
             Optional<String> songName = nameDialog.showAndWait();
             if (songName.isPresent()) {
-                if (midiFiles.contains(songName.get())) {
+/*                if (midiFiles.contains(songName.get())) {
                     if (DialogFactory.getInstance().renderConfirmationDialog("File exists ...", "Overwrite ?")) {
                         uploadMidiFile(selectedKeyboardMidiFile, midiFileProperty.get());
                     }
                 } else {
                     uploadMidiFile(songName.get(), midiFileProperty.get());
-                }
+                } */
             }
         });
 
-        // midis list
+        ListView<String> audioListView = new ListView<>();
+
+        // audio checkboxes
+        row += 1;
+        int col = 0;
+
+        ToggleGroup group = new ToggleGroup();
+
+        for (String drive: driveInfo.keySet()) {
+            for (String folder: driveInfo.get(drive)) {
+                String name = drive + "\\" + folder;
+                RadioButton radioButton = new RadioButton(name);
+                radioButton.setId(name);
+                radioButton.setToggleGroup(group);
+                radioButton.setSelected(name.equals(selectedDrive + "\\" + selectedFolder));
+                radioButton.setOnAction(event -> {
+                    String[] parts = ((RadioButton)event.getSource()).getId().split("\\\\");
+                    selectedDrive = parts[0];
+                    selectedFolder = parts[1];
+
+                    FileChooser.ExtensionFilter filter = new FileChooser.ExtensionFilter("MIDI", "*.mid");
+                    arAudioType.set("midi");
+                    if (selectedFolder.equalsIgnoreCase("AUDIO")) {
+                        arAudioType.set("wav");
+                        filter = new FileChooser.ExtensionFilter("WAV", "*.wav");
+                    }
+                    fileChooser.getExtensionFilters().clear();
+                    fileChooser.getExtensionFilters().add(filter);
+
+                    updateAudioInfoLabel();
+                    uploadAudioFiles(selectedDrive, selectedFolder, audioListView);
+                });
+                add (radioButton, col, row, 1, 1);
+                col += 2;
+            }
+        }
+
+        // audio list
         row += 1;
 
-        Label midiInfoLabel = new Label("Available midi files");
-        add (midiInfoLabel, 0, row);
+        Label audioInfoLabel = new Label("Available " + arAudioType.get() + " files");
+        audioInfoLabel.setId("AudioInfoLabel");
+        add (audioInfoLabel, 0, row);
 
         row += 1;
 
-        ListView<String> midisListView = new ListView<>();
-        midisListView.setMaxWidth(Double.MAX_VALUE);
-        midisListView.setMaxHeight(VIEW_HEIGHT);
-        midisListView.setPrefHeight(VIEW_HEIGHT);
-        add (midisListView, 0, row, 10, 3);
+        audioListView.setMaxWidth(Double.MAX_VALUE);
+        audioListView.setMaxHeight(VIEW_HEIGHT);
+        audioListView.setPrefHeight(VIEW_HEIGHT);
+        add (audioListView, 0, row, 10, 3);
 
-        setMidiFiles(midisListView);
+        uploadAudioFiles(selectedDrive, selectedFolder, audioListView);
 
-        midisListView.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+        audioListView.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) {
-                selectedKeyboardMidiFile = newValue;
+                selectedKeyboardAudioFile = newValue;
             }
         });
 
@@ -241,6 +334,11 @@ public class UploadPane extends GridPane {
         add(uploadProgressBar, 0, 0, 10, 10);
 
         logger.debug("Built {}", getId());
+    }
+
+    private void updateAudioInfoLabel() {
+        Label audioInfoLabel = (Label)lookup("#AudioInfoLabel");
+        audioInfoLabel.setText("Available " + arAudioType.get() + " files");
     }
 
     private void setStyleFiles(ListView<String> listView) {
@@ -264,7 +362,17 @@ public class UploadPane extends GridPane {
         }
     }
 
-    private void setMidiFiles(ListView<String> listView) {
+    private void uploadAudioFiles(String fromDrive, String fromFolder, ListView<String> listView) {
+        try {
+            KeyboardUtil utils = new KeyboardUtil();
+            audioFiles = utils.getFiles(fromDrive, fromFolder).stream().sorted(String.CASE_INSENSITIVE_ORDER).toList();
+            listView.getItems().setAll(audioFiles);
+        } catch (Exception e) {
+            System.out.println("Exception");
+        }
+    }
+
+/*    private void setMidiFiles(ListView<String> listView) {
         try {
             KeyboardUtil utils = new KeyboardUtil();
             midiFiles = utils.getSongFiles().stream().sorted(String.CASE_INSENSITIVE_ORDER).toList();
@@ -273,7 +381,7 @@ public class UploadPane extends GridPane {
             listView.getItems().addAll(new ArrayList<>());
         }
     }
-
+*/
     private void uploadStyleFile(String styleName, String selectedStyleFile) {
         if (AppInfo.INSTANCE.getSelectedDevice() == null) {
             DialogFactory.getInstance().renderWarningDialog("No device selected");

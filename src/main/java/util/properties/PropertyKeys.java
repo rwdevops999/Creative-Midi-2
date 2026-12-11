@@ -15,6 +15,9 @@ public class PropertyKeys {
     public static String VOICE_TYPE = "voice.type";
     public static String BASE_OCTAVE = "base.octave";
     public static String TARGET_PPQ = "target.ppq";
+    public static String KEYBOARD_STYLE = "kb.style";
+    public static String KEYBOARD_MIDI = "kb.midi";
+    public static String KEYBOARD_WAV = "kb.wav";
 
     public static String VOICES_DIR = "voices.dir";
     public static String EXPORT_DIR = "export.dir";

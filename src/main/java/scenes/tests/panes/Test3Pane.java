@@ -35,20 +35,8 @@ public class Test3Pane extends HBox {
     }
 
     private  void  setupTest() {
-        SysexContainer.getInstance().load();
     }
 
-    private void runTest() throws InvalidMidiDataException, MidiUnavailableException {
-        Sysex tempoSysex = SysexContainer.getInstance().getSysexByName("Tempo");
-        if (tempoSysex != null) {
-            Function<Integer, Parameter> tempoFunction = ParametrizedFunctionFactory.getInstance().getParametrizedFunction("Tempo");
-            Parameter result = tempoFunction.apply(120);
-
-            String sysex = tempoSysex.getContent().getSysex().replace(result.getParameterString(), result.getReplacementString());
-            tempoSysex.getContent().setSysex(sysex);
-            System.out.println(sysex);
-
-            SysexWriter.getInstance().send(AppInfo.INSTANCE.getSelectedDevice(), tempoSysex);
-        }
+    private void runTest() {
     }
 }

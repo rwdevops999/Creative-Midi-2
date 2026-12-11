@@ -33,6 +33,9 @@ public class KbCommunication {
     @Getter
     private boolean isInitialised = false;
 
+    @Getter
+    private boolean connected = false;
+
     private DeviceInfo dev = null;
 
     private MidiDevice keyboardIn, keyboardOut;
@@ -57,27 +60,6 @@ public class KbCommunication {
             if (dev.getMidiOutputDevice() == null || dev.getMidiInputDevice() == null) {
                 logger.error("MidiDevice not valid for output and input");
             } else {
-/*                try {
-                    if (!keyboardIn.isOpen()) {
-                        keyboardIn.open();
-                    }
-                } catch (MidiUnavailableException e) {
-                    logger.error("Exception. CAUSE {}", e.getMessage());
-                }
-
-                try {
-                    keyboardOut.open();
-                } catch (MidiUnavailableException e) {
-                    logger.error("Exception. CAUSE {}", e.getMessage());
-                }
-*/
-                /*
-                 * Now both should be open
-                 */
-
-                    /* keyboardInput has a receiver, keyboardOutput has a transmitter */
-//                    receiver = keyboardIn.getReceiver();
-  //                  transmitter = keyboardOut.getTransmitter();
                 dev.getTransmitter().setReceiver(new Receiver() {
                     public void send(MidiMessage msg, long stamp) {
                         if (msg instanceof SysexMessage) {
@@ -194,7 +176,9 @@ public class KbCommunication {
     /*
      * The 3 messages included here test for a response. It is for a connection check.
      */
-    public void checkCommunication() throws Exception {
+    public boolean checkCommunication() throws Exception {
+        boolean retry = false;
+
         logger.debug("Test Communication");
 
         byte[] expected1 = {
@@ -230,8 +214,11 @@ public class KbCommunication {
         };
         byte[] response3 = sendAndWaitForResponse("F0 43 50 00 00 01 01 F7", expected3, 1000);
         if (response3 == null) {
-            throw new IOException("Connection test 3 failed");
+            disconnect();
+            retry = true;
         }
+
+        return retry;
     }
 
     /**
@@ -259,6 +246,7 @@ public class KbCommunication {
                 (byte) 0xF0,0x43,0x50,0x00,0x00,0x01,0x02,0x01
         };
         sendAndWaitForResponse("F0 43 50 00 00 01 00 01 F7", expected4, 1000);
+        connected = true;
     }
 
     /**
@@ -277,6 +265,8 @@ public class KbCommunication {
                 expected,
                 10000
         );
+
+        connected = false;
     }
 
     /**

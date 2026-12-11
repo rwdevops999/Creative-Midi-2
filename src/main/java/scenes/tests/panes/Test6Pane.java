@@ -42,60 +42,8 @@ public class Test6Pane extends VBox {
         runTest();
     }
 
-    private StringProperty dsResult = new SimpleStringProperty();
-    private StringProperty dsText = new SimpleStringProperty();
-
-    private static byte[] inBytes;
     private void setupTest() {
-        byte[] in = {
-                0x01,
-                0x48, 0x65, 0x6C,
-                0x6C, 0x6F, 0x00
-        };
-
-        inBytes = in;
-
         setSpacing(10);
-
-        /* UI */
-        Label inpLabel = new Label("Test6");
-        getChildren().add(inpLabel);
-
-        TextField textField = new TextField();
-        textField.textProperty().bindBidirectional(dsText);
-        getChildren().add(textField);
-
-        Button submitButton = new Button("Submit");
-        submitButton.setOnAction(e -> {
-            dsResult.set(makeClean(dsText.get()));
-        });
-
-        getChildren().add(submitButton);
-
-        Label result = new Label();
-        result.textProperty().bindBidirectional(dsResult);
-        getChildren().add(result);
-    }
-
-    private String makeClean(String input) {
-        StringBuilder sb = new StringBuilder();
-
-        for (String token : input.trim().split("\\s+")) {
-            if (token.isEmpty()) continue;
-
-            int value = Integer.parseInt(token, 16);
-
-            if (value == 0x00) {
-                sb.append("NULL");
-            } else if (value >= 0x20 && value <= 0x7E) {
-                sb.append((char) value);
-            }
-        }
-
-        String result = sb.toString();
-        System.out.println("RESULT = " + result);
-
-        return result;
     }
 
     private void runTest() {

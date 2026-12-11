@@ -110,4 +110,79 @@ public class KeyboardUtil {
             }
         }
     }
+
+    public synchronized Keyboard getDrives() throws Exception {
+        Keyboard kb = null;
+
+        if (!kbComm.isInitialised()) {
+            DialogFactory.getInstance().renderErrorDialog("No device selected");
+        }
+
+        if (!kbComm.isInitialised()) {
+            return kb;
+        }
+
+        try {
+            if (! kbComm.isConnected()) {
+                if (kbComm.checkCommunication()) {
+                    if (kbComm.checkCommunication()) {
+                        throw new Exception("Communication error");
+                    }
+                };
+                kbComm.identity();
+                kbComm.connect();
+            }
+
+            kb = kbComm.getKeyboardDrives();
+
+            for (KbDrive drive : kb.getDrives()) {
+                String sysex = SysexBuilder.getAllFilesOnDriveSysex(drive.getId());
+                kbComm.retrieveData(drive, sysex);
+            }
+        } finally {
+            try {
+                kbComm.disconnect();
+            } catch (Exception ignored) {
+            }
+        }
+
+        return kb;
+    }
+
+    public synchronized List<String> getFiles(String fromDrive, String fromFolder) throws Exception {
+        List<String> files;
+
+        if (!kbComm.isInitialised()) {
+            return new ArrayList<>();
+        }
+
+        try {
+            if (! kbComm.isConnected()) {
+                if (kbComm.checkCommunication()) {
+                    if (kbComm.checkCommunication()) {
+                        throw new Exception("Communication error");
+                    }
+                };
+                kbComm.identity();
+                kbComm.connect();
+            }
+
+            Keyboard kb = kbComm.getKeyboardDrives();
+
+            for (KbDrive drive : kb.getDrives()) {
+                String sysex = SysexBuilder.getAllFilesOnDriveSysex(drive.getId());
+                kbComm.retrieveData(drive, sysex);
+            }
+
+            files = getFilesFrom(kb, fromDrive, fromFolder, kbComm);
+        } finally {
+            try {
+                kbComm.disconnect();
+            } catch (Exception ignored) {
+            }
+        }
+
+        return files;
+    }
+
 }

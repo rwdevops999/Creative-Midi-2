@@ -19,10 +19,6 @@ import static util.Util.setPaneBackground;
 import static util.keyboards.yamaha.General.hex;
 
 public class Test2Pane extends HBox {
-    private SysexWriter writer = SysexWriter.getInstance();
-    private MidiWriter mwriter = MidiWriter.getInstance();
-    private KbCommunication kbComm = KbCommunication.getInstance();
-
     public Test2Pane() {
         super();
 
@@ -37,28 +33,7 @@ public class Test2Pane extends HBox {
     private  void  setupTest() {
     }
 
-    private byte[] ack = new byte[] { (byte) 0xF0, 0x43, 0x50, 0x00, 0x03, 0x00, (byte) 0xF7 };
-
     private void runTest() {
-        try {
-            byte[] fileClose = new byte[] { (byte) 0xF0, 0x43, 0x50, 0x00, 0x06, 0x00, (byte) 0xF7 };
-            kbComm.send(fileClose);
-            kbComm.waitForResponse(ack, 5000);
-
-            byte[] unlockSession = new byte[] { (byte) 0xF0, 0x43, 0x50, 0x00, 0x00, 0x01, 0x00, 0x00, (byte) 0xF7 };
-            kbComm.send(unlockSession);
-            kbComm.waitForResponse(ack, 5000);
-        } catch (MidiUnavailableException | InvalidMidiDataException | InterruptedException e) {
-            System.out.println("Exception: " + e.getMessage());
-        }
-
-        /*        try {
-            ShortMessage sm = new ShortMessage(ShortMessage.STOP);
-
-            mwriter.send(sm);
-        } catch (Exception e) {
-            System.out.println("Exception: " + e.getMessage());
-        } */
     }
 
 }
