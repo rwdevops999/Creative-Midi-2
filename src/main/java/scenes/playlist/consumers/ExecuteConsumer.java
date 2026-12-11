@@ -2,8 +2,6 @@ package scenes.playlist.consumers;
 
 import entity.NameEntity;
 import entity.device.DeviceInfo;
-import entity.playlist.Song;
-import entity.sysex.Sysex;
 import fx.dialog.DialogFactory;
 import javafx.concurrent.Service;
 import javafx.scene.layout.Pane;
@@ -12,13 +10,8 @@ import org.slf4j.LoggerFactory;
 import scenes.SceneActionsPane;
 import scenes.playlist.service.KeyboardPlayService;
 import util.app.AppInfo;
-import util.communication.CommunicationType;
 import util.registry.CommunicationMessage;
 import util.registry.Registry;
-import util.sysex.SysexWriter;
-
-import javax.sound.midi.InvalidMidiDataException;
-import javax.sound.midi.MidiUnavailableException;
 import java.util.function.BiConsumer;
 
 import static util.Constants.MONITOR_ACTION_CLEAR;
@@ -31,12 +24,11 @@ public class ExecuteConsumer<T extends NameEntity, P extends Pane>  extends Name
         this.name = name;
     }
 
-    private DeviceInfo dev = null;
     @Override
     public void accept(T entity, P pane) {
         logger.debug("Handling Startup Playlist Thread");
 
-        dev = AppInfo.INSTANCE.getSelectedDevice();
+        DeviceInfo dev = AppInfo.INSTANCE.getSelectedDevice();
 
         SceneActionsPane actionsPane = (SceneActionsPane) pane;
 

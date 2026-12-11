@@ -1,7 +1,6 @@
 package scenes.playlist;
 
 import entity.playlist.Song;
-import entity.sysex.Sysex;
 import fx.component.ScaleSelector;
 import fx.component.SignatureSelector;
 import javafx.beans.property.ObjectProperty;
@@ -12,16 +11,13 @@ import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
-import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 import org.apache.commons.lang3.SerializationUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import scenes.playlist.container.PlaylistContainer;
 import scenes.sysex.statemachine.States;
 import util.app.AppInfo;
 
@@ -96,7 +92,7 @@ public class SongDetailsPane extends GridPane {
 
     private boolean muteListenerUpdating = false;
 
-    private void fillDatasources(Song song) {
+    private void fillDatasource(Song song) {
         songIdProperty.set(song.getId());
         songNameProperty.set(song.getName());
         performerProperty.set(song.getSongInfo().getPerformer());
@@ -192,10 +188,10 @@ public class SongDetailsPane extends GridPane {
         tempoSpinner.getEditor().textProperty().addListener((observable, oldText, newText) -> {
             if (newText != null && !newText.isEmpty()) {
                 try {
-                    StringConverter<Integer> converter = ((SpinnerValueFactory<Integer>) tempoSpinner.getValueFactory()).getConverter();
+                    StringConverter<Integer> converter = tempoSpinner.getValueFactory().getConverter();
                     Integer value = converter.fromString(newText);
                     tempoSpinner.getValueFactory().setValue(value);
-                } catch (NumberFormatException e) {
+                } catch (NumberFormatException ignored) {
                 }
             }
         });
@@ -228,7 +224,7 @@ public class SongDetailsPane extends GridPane {
             }
 
             getPlaylistDetailsPane().getSongTitlePane().updateSongTitle(song.getName());
-            fillDatasources(song);
+            fillDatasource(song);
             addComponents();
         } else {
             getChildren().clear();

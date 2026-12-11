@@ -1,10 +1,6 @@
 package scenes.playlist;
 
-import entity.playlist.Song;
-import entity.sysex.Sysex;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.VBox;
-import util.app.AppInfo;
 
 import static util.Util.*;
 import static util.app.colors.ColorScheme.getColor;

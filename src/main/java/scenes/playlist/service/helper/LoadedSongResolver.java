@@ -7,7 +7,7 @@ import java.util.HexFormat;
 
 public class LoadedSongResolver {
     @Getter
-    private static LoadedSongResolver instance = new LoadedSongResolver();
+    private static final LoadedSongResolver instance = new LoadedSongResolver();
 
     private LoadedSongResolver() {
     }

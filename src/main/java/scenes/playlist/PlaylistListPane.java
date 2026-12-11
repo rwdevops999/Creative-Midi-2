@@ -1,7 +1,6 @@
 package scenes.playlist;
 
 import entity.playlist.Song;
-import entity.sysex.Sysex;
 import fx.dialog.DialogFactory;
 import fx.display.EntityListCell;
 import javafx.collections.FXCollections;
@@ -11,14 +10,10 @@ import javafx.scene.layout.VBox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.playlist.container.PlaylistContainer;
-import scenes.sysex.SysexListPane;
-import scenes.sysex.container.SysexContainer;
 import scenes.sysex.statemachine.States;
-import util.app.AppInfo;
 import util.registry.AppEvent;
 import util.registry.Registry;
 
-import java.awt.Container;
 import java.util.List;
 
 import static util.Util.*;
@@ -53,8 +48,7 @@ public class PlaylistListPane extends VBox {
 
                 int part = 1;
 
-                boolean available = false;
-                available = PlaylistContainer.getInstance().contains(songName);
+                boolean available = PlaylistContainer.getInstance().contains(songName);
                 if (! available) {
                     songName = songName+part;
                     available = PlaylistContainer.getInstance().contains(songName);

@@ -6,21 +6,17 @@ import entity.sysex.Sysex;
 import fx.dialog.MappingDialog;
 import fx.dialog.SysexMappingDialog;
 import javafx.beans.property.*;
-import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
-import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import scenes.sysex.container.SysexContainer;
 import util.Util;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import static util.Util.setPaneHeightAsPercentage;
 import static util.Util.showSmallPaneBorder;
@@ -48,8 +44,8 @@ public class SongMappingsPane extends HBox {
         buildPane(new Song());
     }
 
-    private final ListProperty<Sysex> preMappingProperty = new SimpleListProperty<>(FXCollections.observableArrayList());;
-    private final ListProperty<Sysex> postMappingProperty = new SimpleListProperty<>(FXCollections.observableArrayList());;
+    private final ListProperty<Sysex> preMappingProperty = new SimpleListProperty<>(FXCollections.observableArrayList());
+    private final ListProperty<Sysex> postMappingProperty = new SimpleListProperty<>(FXCollections.observableArrayList());
     private final ListProperty<SongMapping> mappingProperty = new SimpleListProperty<>(FXCollections.observableArrayList());
 
     private Song currentSong;
@@ -143,9 +139,7 @@ public class SongMappingsPane extends HBox {
     private void buildContextMenu(TableView<SongMapping> table, ListProperty<SongMapping> mappingProperty) {
         ContextMenu contextMenu = new ContextMenu();
         MenuItem addMenuItem = new MenuItem("Add mapping");
-        addMenuItem.setOnAction(e -> {
-            showAddMappingDialog(table, false, mappingProperty);
-        });
+        addMenuItem.setOnAction(e -> showAddMappingDialog(table, false, mappingProperty));
 
         MenuItem deleteMenuItem = new MenuItem("Delete mapping");
         deleteMenuItem.setOnAction(e -> {
@@ -158,9 +152,7 @@ public class SongMappingsPane extends HBox {
         );
 
         MenuItem editMenuItem = new MenuItem("Edit mapping");
-        editMenuItem.setOnAction(e -> {
-            showAddMappingDialog(table, true, mappingProperty);
-        });
+        editMenuItem.setOnAction(e -> showAddMappingDialog(table, true, mappingProperty));
         editMenuItem.disableProperty().bind(
                 table.getSelectionModel().selectedItemProperty().isNull()
         );
@@ -172,9 +164,7 @@ public class SongMappingsPane extends HBox {
     private void buildContextMenuForSimpleTable(TableView<Sysex> table, ListProperty<Sysex> mappingProperty) {
         ContextMenu contextMenu = new ContextMenu();
         MenuItem addMenuItem = new MenuItem("Add mapping");
-        addMenuItem.setOnAction(e -> {
-            showAddSysexMappingDialog(table, false, mappingProperty);
-        });
+        addMenuItem.setOnAction(e -> showAddSysexMappingDialog(table, false, mappingProperty));
 
         MenuItem deleteMenuItem = new MenuItem("Delete mapping");
         deleteMenuItem.setOnAction(e -> {
@@ -187,9 +177,7 @@ public class SongMappingsPane extends HBox {
         );
 
         MenuItem editMenuItem = new MenuItem("Edit mapping");
-        editMenuItem.setOnAction(e -> {
-            showAddSysexMappingDialog(table, true, mappingProperty);
-        });
+        editMenuItem.setOnAction(e -> showAddSysexMappingDialog(table, true, mappingProperty));
         editMenuItem.disableProperty().bind(
                 table.getSelectionModel().selectedItemProperty().isNull()
         );
@@ -199,7 +187,7 @@ public class SongMappingsPane extends HBox {
     }
 
     private boolean muteUpdating = false;
-    private ListChangeListener<Sysex> preMappingListener = new ListChangeListener<>() {
+    private final ListChangeListener<Sysex> preMappingListener = new ListChangeListener<>() {
         @Override
         public void onChanged(Change<? extends Sysex> c) {
             if (! muteUpdating) {
@@ -211,7 +199,7 @@ public class SongMappingsPane extends HBox {
         }
     };
 
-    private ListChangeListener<Sysex> postMappingListener = new ListChangeListener<>() {
+    private final ListChangeListener<Sysex> postMappingListener = new ListChangeListener<>() {
         @Override
         public void onChanged(Change<? extends Sysex> c) {
             if (! muteUpdating) {
@@ -223,7 +211,7 @@ public class SongMappingsPane extends HBox {
         }
     };
 
-    private ListChangeListener<SongMapping> mappingListener = new ListChangeListener<>() {
+    private final ListChangeListener<SongMapping> mappingListener = new ListChangeListener<>() {
         @Override
         public void onChanged(Change<? extends SongMapping> sm) {
             if (! muteUpdating) {

@@ -16,7 +16,6 @@ import scenes.sysex.parametrized.ParametrizedFunctionFactory;
 import scenes.sysex.parametrized.TempoFunction;
 import util.convertors.SysexToHexStringConvertor;
 import util.communication.CommunicationType;
-import util.midi.MidiWriter;
 import util.registry.CommunicationMessage;
 import util.sysex.SysexWriter;
 
@@ -39,7 +38,6 @@ public class KeyboardPlayService extends Service<Void> {
      */
     private final CommunicationMessage comm = CommunicationMessage.getInstance();
     private final LoadedSongResolver songResolver = LoadedSongResolver.getInstance();
-    private final MidiWriter midiWriter = MidiWriter.getInstance();
     private final SysexWriter sysexWriter = SysexWriter.getInstance();
     private final PlaylistContainer playlistContainer = PlaylistContainer.getInstance();
 
@@ -53,8 +51,8 @@ public class KeyboardPlayService extends Service<Void> {
 
 //    private List<Sysex> preMappings = new ArrayList<>();
 //    private List<Sysex> postMappings = new ArrayList<>();
-    private Map<ByteBuffer, ByteBuffer> mappingsMap = new HashMap<>();
-    private Map<ByteBuffer, String> mappingsNameMap = new HashMap<>();
+    private final Map<ByteBuffer, ByteBuffer> mappingsMap = new HashMap<>();
+    private final Map<ByteBuffer, String> mappingsNameMap = new HashMap<>();
 
     private int part = 1;
 
@@ -229,10 +227,10 @@ public class KeyboardPlayService extends Service<Void> {
                 }
             }
         } else if (hexMessage.startsWith("F0 43 7E 01") && ! preMappingsSent) {
-            logger.debug("SENDING PREMAPPINGS");
+            logger.debug("SENDING PRE-MAPPINGS");
             sendPreMappings();
         }
-    };
+    }
 
     private static final byte ACTIVE_SENSING = -2;
     private static final byte STOP = -4;
@@ -260,9 +258,9 @@ public class KeyboardPlayService extends Service<Void> {
                 sendPostMappings();
             }
         }
-    };
+    }
 
-    private DeviceInfo dev = null;
+    private final DeviceInfo dev;
 
     public KeyboardPlayService(DeviceInfo dev) {
         this.dev = dev;
@@ -281,15 +279,13 @@ public class KeyboardPlayService extends Service<Void> {
             return null;
         }
 
-        return new Task() {
+        return new Task<>() {
 
             /**
              * Entry point of the task itself. Here the thread starts executing
-             * @return
-             * @throws Exception
              */
             @Override
-            protected Object call() throws Exception {
+            protected Void call() throws Exception {
 
                 /**
                  * We start up the receiver of messages from the keyboard

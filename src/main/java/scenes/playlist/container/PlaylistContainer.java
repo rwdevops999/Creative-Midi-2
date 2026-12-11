@@ -5,15 +5,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import entity.playlist.Song;
-import entity.sysex.Sysex;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import scenes.sysex.container.SysexContainer;
 import util.AppNotifications;
 import util.properties.AppProperties;
 
-import java.awt.Container;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,13 +21,12 @@ import java.util.Comparator;
 import java.util.List;
 
 import static util.properties.PropertyKeys.*;
-import static util.properties.PropertyKeys.SYSEX_FILENAME;
 
 public class PlaylistContainer {
     private static final Logger logger = LoggerFactory.getLogger(PlaylistContainer.class);
 
     @Getter
-    private static PlaylistContainer instance = new PlaylistContainer();
+    private static final PlaylistContainer instance = new PlaylistContainer();
 
     private final ObjectMapper mapper;
 
@@ -42,7 +38,6 @@ public class PlaylistContainer {
                 .enable(SerializationFeature.INDENT_OUTPUT)
                 .build();
 
-        // INGEBOUWD & VEILIG: Verwijdert alle nulls en lege strings ("") globally!
         mapper.setSerializationInclusion(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY);
 
         playList = new ArrayList<>();
@@ -80,16 +75,16 @@ public class PlaylistContainer {
         String playlistPath = AppProperties.getInstance().getPropertyAsString(PLAYLIST_DIR, "./data/playlist");
         String playlistFilename = AppProperties.getInstance().getPropertyAsString(PLAYLIST_FILENAME, "playlist.json");
 
-        String fullPlaylistFilnamee = playlistPath + "/" + playlistFilename;
+        String fullPlaylistFilename = playlistPath + "/" + playlistFilename;
 
         ObjectMapper mapperExport = JsonMapper.builder()
                 .enable(SerializationFeature.INDENT_OUTPUT)
                 .build();
 
         try {
-            File file = new File(fullPlaylistFilnamee);
+            File file = new File(fullPlaylistFilename);
             mapperExport.writeValue(file, playList);
-            AppNotifications.showNotification("Playlist export", "Playlist written to: " + fullPlaylistFilnamee);
+            AppNotifications.showNotification("Playlist export", "Playlist written to: " + fullPlaylistFilename);
         } catch (Exception e) {
             logger.error("Exception: CAUSE: {}", e.getMessage());
         }

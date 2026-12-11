@@ -2,7 +2,6 @@ package scenes.playlist;
 
 import entity.NameEntity;
 import entity.playlist.Song;
-import entity.sysex.Sysex;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import scenes.SceneActionsPane;
@@ -15,9 +14,9 @@ import scenes.sysex.statemachine.States;
 import java.util.function.BiConsumer;
 
 public class PlaylistPane extends BorderPane {
-    private PlaylistContainer playlistContainer = PlaylistContainer.getInstance();
+    private final PlaylistContainer playlistContainer = PlaylistContainer.getInstance();
 
-    private StateMachine stateMachine = StateMachine.getInstance();
+    private final StateMachine stateMachine = StateMachine.getInstance();
 
     public PlaylistPane() {
         super();

@@ -1,13 +1,10 @@
 package scenes.merge;
 
 import fx.component.ImageButton;
-import fx.dialog.DialogFactory;
-import fx.dialog.NameDialog;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
-import javafx.concurrent.Task;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.VPos;
@@ -20,17 +17,9 @@ import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.app.AppInfo;
-import util.keyboards.yamaha.KeyboardUtil;
 import util.midi.MidiMerger;
-import util.midi.MidiSplitter;
-import util.registry.Registry;
 
 import java.io.File;
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
 
 import static util.Util.setPaneBackground;
 
@@ -65,16 +54,16 @@ public class MergePane extends GridPane {
         buildPane();
     }
 
-    private StringProperty midi1FileProperty = new SimpleStringProperty("");
-    private StringProperty midi2FileProperty = new SimpleStringProperty("");
-    private StringProperty mergedFileProperty = new SimpleStringProperty("");
+    private final StringProperty midi1FileProperty = new SimpleStringProperty("");
+    private final StringProperty midi2FileProperty = new SimpleStringProperty("");
+    private final StringProperty mergedFileProperty = new SimpleStringProperty("");
 
-    private BooleanProperty skipEmptyBarsProperty = new SimpleBooleanProperty(true);
+    private final BooleanProperty skipEmptyBarsProperty = new SimpleBooleanProperty(true);
 
     private boolean midi1Selected = false;
     private boolean midi2Selected = false;
 
-    private BooleanProperty mergeButtonDisabledProperty = new SimpleBooleanProperty(true);
+    private final BooleanProperty mergeButtonDisabledProperty = new SimpleBooleanProperty(true);
 
     private void buildPane() {
         logger.debug("Building {}", getId());

@@ -2,7 +2,6 @@ package scenes.playlist.consumers;
 
 import entity.NameEntity;
 import entity.playlist.Song;
-import entity.sysex.Sysex;
 import fx.dialog.DialogFactory;
 import javafx.scene.layout.Pane;
 import org.slf4j.Logger;
@@ -10,8 +9,6 @@ import org.slf4j.LoggerFactory;
 import scenes.SceneActionsPane;
 import scenes.playlist.PlaylistPane;
 import scenes.playlist.container.PlaylistContainer;
-import scenes.sysex.SysexPane;
-import scenes.sysex.container.SysexContainer;
 
 import java.util.function.BiConsumer;
 
