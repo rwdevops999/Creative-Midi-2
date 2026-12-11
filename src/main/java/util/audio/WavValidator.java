@@ -22,7 +22,7 @@ public class WavValidator {
             return isWaveFile && isPcmSigned && is44100Hz && is16Bit && isStereo;
 
         } catch (UnsupportedAudioFileException | IOException e) {
-            // Geen geldig audiobestand of bestand is onleesbaar
+            // Not a valid audio file or fine is not readable
             return false;
         }
     }

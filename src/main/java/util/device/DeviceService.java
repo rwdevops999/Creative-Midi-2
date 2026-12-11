@@ -85,6 +85,7 @@ public class DeviceService {
         System.out.println("     num TX: " + ANSI_BLUE + dev.getMaxTransmitters() + ANSI_RESET);
         System.out.println("     num RX: " + ANSI_BLUE + dev.getMaxReceivers() + ANSI_RESET);
     }
+
     private void addDevice(String deviceName, MidiDevice dev, DeviceDirection direction) {
         DeviceInfo devInfo = devices.stream().filter(d -> d.getName().equals(deviceName)).findFirst().orElse(null);
         if (devInfo == null) {

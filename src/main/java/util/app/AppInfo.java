@@ -3,7 +3,6 @@ package util.app;
 import entity.device.DeviceInfo;
 import entity.playlist.Song;
 import entity.sysex.Sysex;
-import entity.voice.KeyboardVoice;
 import javafx.concurrent.Service;
 import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
@@ -49,9 +48,6 @@ public enum AppInfo {
         private DeviceInfo selectedDevice;
 
         // Add your properties and methods here
-        @Setter
-        private KeyboardVoice keyboardVoice;
-
         @Getter
         @Setter
         private Sysex sysex;
@@ -62,7 +58,7 @@ public enum AppInfo {
 
         @Getter
         @Setter
-        private boolean midifileChanged = false;
+        private boolean midiFileChanged;
 
         @Getter
         @Setter

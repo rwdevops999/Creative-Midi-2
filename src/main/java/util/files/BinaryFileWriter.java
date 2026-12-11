@@ -3,15 +3,13 @@ package util.files;
 import java.io.BufferedOutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 
 public class BinaryFileWriter implements AutoCloseable {
-    private final FileOutputStream fos;
     private final BufferedOutputStream bos;
 
-    // De constructor opent de stream éénmalig
+    // The constructor opens the stream once
     public BinaryFileWriter(String filePath) throws IOException {
-        this.fos = new FileOutputStream(filePath);
+        FileOutputStream fos = new FileOutputStream(filePath);
         this.bos = new BufferedOutputStream(fos);
     }
 
@@ -28,21 +26,10 @@ public class BinaryFileWriter implements AutoCloseable {
         });
     }
 
-    public void writeChunk(String name, int size, byte[] data) throws IOException {
-        String result = name.substring(0, Math.min(name.length(), size));
-        byte[] chunk = result.getBytes(StandardCharsets.UTF_8);
-
-        writeBytes(chunk);
-        write32BitInt(data.length);
-        writeBytes(data);
-    }
-
-    // AutoCloseable zorgt ervoor dat de try-with-resources de buffer flusht en sluit
+    // AutoCloseable takes care that the try-with-resources flushes the buffer and close it
     @Override
     public void close() throws IOException {
-        if (bos != null) {
-            bos.flush(); // Duw de allerlaatste bytes naar de schijf
-            bos.close(); // Sluit de stream netjes af
-        }
+            bos.flush(); // Push the final bytes to the disk
+            bos.close(); // close the stream
     }
 }

@@ -5,30 +5,29 @@ import java.io.FileInputStream;
 import java.io.IOException;
 
 public class BinaryFileReader implements AutoCloseable {
-    private final FileInputStream fis;
     private final BufferedInputStream bis;
 
-    // De constructor opent de stream éénmalig voor het hele bestand
+    // The constructor opens the stream once for the complete file
     public BinaryFileReader(String filePath) throws IOException {
-        this.fis = new FileInputStream(filePath);
+        FileInputStream fis = new FileInputStream(filePath);
         this.bis = new BufferedInputStream(fis);
     }
 
     /**
-     * Leest exact 'num' bytes. Garandeert dat de buffer vol is (Java 9+).
+     * Read exactly 'num' bytes. Guarantees that the buffer is full.
      */
     public byte[] readBytes(int num) throws IOException {
         byte[] data = bis.readNBytes(num);
 
         if (data.length < num) {
-            throw new IOException("Onverwacht einde van bestand. Verwachtte "
-                    + num + " bytes, maar las er slechts " + data.length);
+            throw new IOException("Unexpected end of file. Expected "
+                    + num + " bytes, but got only " + data.length);
         }
         return data;
     }
 
     /**
-     * Reconstructeert een 32-bit integer uit 4 opeenvolgende bytes (Big-Endian).
+     * Re-construct a 32-bit integer from 4 sequential bytes (Big-Endian).
      */
     public int read32BitInt() throws IOException {
         byte[] bytes = readBytes(4);
@@ -39,12 +38,10 @@ public class BinaryFileReader implements AutoCloseable {
     }
 
     /**
-     * Sluit de streams netjes af aan het einde van de try-with-resources.
+     * Close the stream at the end of the try-with-resources.
      */
     @Override
     public void close() throws IOException {
-        if (bis != null) {
-            bis.close();
-        }
+        bis.close();
     }
 }

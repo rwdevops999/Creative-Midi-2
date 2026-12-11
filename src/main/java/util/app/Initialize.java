@@ -30,7 +30,7 @@ public class Initialize {
         Thread thread = new Thread(task);
         thread.start();
 
-        // 3. Set the PPQ from the propeties file
+        // 3. Set the PPQ from the properties file
         int targetPPQ = AppProperties.getInstance().getPropertyAsInteger(TARGET_PPQ, 480);
         MBTCalculator.setTargetPPQ(targetPPQ);
 

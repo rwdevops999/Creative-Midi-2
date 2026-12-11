@@ -18,7 +18,7 @@ public class SysexToHexStringConvertor {
     }
 
     /**
-     * This is excatly the same as above except it returns a StringBuilder
+     * This is exactly the same as above except it returns a StringBuilder
      * @param data: The data to convert to hex string
      * @return the StringBuilder
      */

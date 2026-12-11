@@ -4,9 +4,6 @@ import com.fasterxml.jackson.databind.util.StdConverter;
 import entity.sysex.Sysex;
 import scenes.sysex.container.SysexContainer;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class StringToSysexConverter extends StdConverter<String, Sysex> {
 
     @Override

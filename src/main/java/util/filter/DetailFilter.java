@@ -12,7 +12,7 @@ import static util.Util.toPascalCaseWithAcronyms;
 
 public class DetailFilter {
     @Getter
-    private static DetailFilter instance = new DetailFilter();
+    private static final DetailFilter instance = new DetailFilter();
     private DetailFilter() {
     }
 
