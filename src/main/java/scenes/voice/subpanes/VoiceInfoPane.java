@@ -2,13 +2,9 @@ package scenes.voice.subpanes;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import scenes.voice.VoiceFilterPane;
-import scenes.voice.VoiceResultPane;
 import util.Util;
-
-import static util.app.colors.ColorScheme.getColor;
 
 public class VoiceInfoPane extends VBox {
     public VoiceInfoPane() {
@@ -19,9 +15,9 @@ public class VoiceInfoPane extends VBox {
 
     private VoiceFilterPane parent;
 
-    private StringProperty voiceRight1 = new SimpleStringProperty("");
-    private StringProperty voiceLeft = new SimpleStringProperty("");
-    private StringProperty voiceRight2 = new SimpleStringProperty("");
+    private final StringProperty voiceRight1 = new SimpleStringProperty("");
+    private final StringProperty voiceLeft = new SimpleStringProperty("");
+    private final StringProperty voiceRight2 = new SimpleStringProperty("");
 
     public VoiceInfoPane(VoiceFilterPane owner, double width, double height) {
         this();

@@ -6,8 +6,6 @@ import org.slf4j.LoggerFactory;
 import scenes.voice.subpanes.ExcludePane;
 import util.Util;
 
-import static util.app.colors.ColorScheme.getColor;
-
 public class VoiceSearchExclusionPane extends VBox {
     private static final Logger logger = LoggerFactory.getLogger(VoiceSearchExclusionPane.class);
 

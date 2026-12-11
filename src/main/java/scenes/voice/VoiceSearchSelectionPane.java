@@ -6,17 +6,13 @@ import fx.component.GroupPane;
 import fx.component.TitledSearchPane;
 import fx.component.ValuePane;
 import javafx.application.Platform;
-import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,8 +23,6 @@ import util.voice.VoiceFinder;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static util.app.colors.ColorScheme.getColor;
 
 public class VoiceSearchSelectionPane extends VBox {
     private static final Logger logger = LoggerFactory.getLogger(VoiceSearchSelectionPane.class);
@@ -66,7 +60,7 @@ public class VoiceSearchSelectionPane extends VBox {
 
     private static int selectedTIndex = TAB_PATCH;
 
-    private StringProperty groupTabName = new SimpleStringProperty();
+    private final StringProperty groupTabName = new SimpleStringProperty();
 
     private void buildPane() {
         logger.debug("building {}", getId());
@@ -75,7 +69,7 @@ public class VoiceSearchSelectionPane extends VBox {
         tabPane.getSelectionModel().selectedIndexProperty().addListener((obs, oldIdx, newIdx) -> {
             if (selectedTIndex != (int)newIdx) {
                 selectedTIndex = (int)newIdx;
-                handleSearch(true);
+                handleSearch();
             }
         });
 
@@ -102,19 +96,17 @@ public class VoiceSearchSelectionPane extends VBox {
 
         tabPane.getTabs().addAll(tab1, tab2, tab3);
 
-        Platform.runLater(() -> {
-            tabPane.getSelectionModel().select(selectedTIndex);
-        });
+        Platform.runLater(() -> tabPane.getSelectionModel().select(selectedTIndex));
 
         getChildren().add(tabPane);
 
-        handleSearch(false);
+        handleSearch();
 
         logger.debug("built {}", getId());
     }
 
-    private List<DynamicPane> dynamicPanes = new ArrayList<>();
-    private List<ValuePane> valuePanes = new ArrayList<>();
+    private final List<DynamicPane> dynamicPanes = new ArrayList<>();
+    private final List<ValuePane> valuePanes = new ArrayList<>();
 
     private void buildDynamicSearchPane(VBox pane) {
         if (! pane.getChildren().isEmpty()) {
@@ -128,9 +120,7 @@ public class VoiceSearchSelectionPane extends VBox {
         pane.getChildren().add(titleSearchPane);
 
         Button searchButton = titleSearchPane.getSearchButton();
-        searchButton.setOnAction(event -> {
-            handleSearch(true);
-        });
+        searchButton.setOnAction(event -> handleSearch());
 
         for (DynamicPane dynaPane : dynamicPanes) {
             if (dynaPane != null) {
@@ -194,7 +184,7 @@ public class VoiceSearchSelectionPane extends VBox {
                 groupTabName.set(provider.getGroupingName());
             }
 
-            handleSearch(true);
+            handleSearch();
         });
 
         groupPane = new GroupPane(this);
@@ -215,9 +205,7 @@ public class VoiceSearchSelectionPane extends VBox {
         pane.getChildren().add(titleSearchPane);
 
         Button searchButton = titleSearchPane.getSearchButton();
-        searchButton.setOnAction(event -> {
-            handleSearch(true);
-        });
+        searchButton.setOnAction(event -> handleSearch());
 
         ValuePane valuePane = new ValuePane(this, "Bank", bankChangedProperty.get());
         valuePane.addLinkedSearchButton(searchButton);
@@ -247,10 +235,10 @@ public class VoiceSearchSelectionPane extends VBox {
     private static final int LSB_PANE = 2;
     private static final int PC_PANE = 3;
 
-    private StringProperty bankChangedProperty = new SimpleStringProperty("" + 0);
-    private StringProperty msbChangedProperty = new SimpleStringProperty("" + 0);
-    private StringProperty lsbChangedProperty = new SimpleStringProperty(""+ 0);
-    private StringProperty pcChangedProperty = new SimpleStringProperty();
+    private final StringProperty bankChangedProperty = new SimpleStringProperty("" + 0);
+    private final StringProperty msbChangedProperty = new SimpleStringProperty("" + 0);
+    private final StringProperty lsbChangedProperty = new SimpleStringProperty(""+ 0);
+    private final StringProperty pcChangedProperty = new SimpleStringProperty();
 
     private void setupValuePanes() {
         ValuePane bankPane = valuePanes.get(BANK_PANE);
@@ -327,25 +315,15 @@ public class VoiceSearchSelectionPane extends VBox {
         });
     }
 
-    public void handleSearch(boolean checkgroups) {
+    public void handleSearch() {
         if (selectedTIndex == TAB_PATCH) {
-/*            if (checkgroups) {
-                if ( getVoiceSearchPane().getGroupSearchPane().getGroupPane().getSelectedGroup() != null) {
-                    getVoiceSearchPane().getGroupSearchPane().handleSearch();
-                    return;
-                }
-            }
-
-            getVoiceSearchPane().getGroupSearchPane().getGroupPane().setSelectedGroup(null);
-*/
             String voiceToSearch = dynamicPanes.get(0).getInputValue();
-            List<Patch> result = new ArrayList<>();
 
             if (voiceToSearch == null) {
                 voiceToSearch = "";
             }
 
-            result = VoiceFinder.findVoice(voiceToSearch);
+            List<Patch> result = VoiceFinder.findVoice(voiceToSearch);
 
             for (int i = 1; i < dynamicPanes.size(); i++) {
                 if (dynamicPanes.get(i) != null) {
@@ -372,8 +350,7 @@ public class VoiceSearchSelectionPane extends VBox {
             searchPatch.setLsb(lsb);
             searchPatch.setPc(pc);
 
-            List<Patch> result = new ArrayList<>();
-            result = VoiceFinder.findVoice(searchPatch);
+            List<Patch> result = VoiceFinder.findVoice(searchPatch);
             getVoiceSearchPane().getVoicePane().getVoiceResultPane().getVoiceListPane().showResults(result, false);
         }  else if (selectedTIndex == TAB_GROUP) {
             List<Patch> result = new ArrayList<>();

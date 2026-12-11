@@ -7,7 +7,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.geometry.VPos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -23,8 +22,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import static util.Util.setPaneWidthAsPercentage;
 
 public class ExcludePane extends GridPane {
     public ExcludePane() {
@@ -65,8 +62,8 @@ public class ExcludePane extends GridPane {
         buildPanel();
     }
 
-    private BooleanProperty dsDisabledAdd = new SimpleBooleanProperty(true);
-    private BooleanProperty dsDisabledRemove = new SimpleBooleanProperty(false);
+    private final BooleanProperty dsDisabledAdd = new SimpleBooleanProperty(true);
+    private final BooleanProperty dsDisabledRemove = new SimpleBooleanProperty(false);
 
     private void buildPanel() {
         int row = 0;

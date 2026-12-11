@@ -1,11 +1,10 @@
 package scenes.voice;
 
 import javafx.scene.layout.VBox;
+import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.Util;
-
-import static util.app.colors.ColorScheme.getColor;
 
 public class VoiceResultPane extends VBox {
     private static final Logger logger = LoggerFactory.getLogger(VoiceResultPane.class);
@@ -27,8 +26,12 @@ public class VoiceResultPane extends VBox {
         buildPane();
     }
 
+    @Getter
     private VoiceListPane voiceListPane;
+
+    @Getter
     private VoiceFilterPane voiceFilterPane;
+
     private void buildPane() {
         logger.debug("building {}", getId());
 
@@ -45,14 +48,6 @@ public class VoiceResultPane extends VBox {
     // ACCESSORS
     public VoicePane getVoicePane() {
         return parent;
-    }
-
-    public VoiceListPane getVoiceListPane() {
-        return voiceListPane;
-    }
-
-    public VoiceFilterPane getVoiceFilterPane() {
-        return voiceFilterPane;
     }
 }
 

@@ -1,17 +1,13 @@
 package scenes.voice;
 
 import entity.NameEntity;
-import entity.midi.Midi;
 import entity.midi.MidiEventInfo;
 import entity.midi.MidiFileInfo;
-import entity.voice.Patch;
-import fx.component.ChannelIndicator;
 import fx.component.ComboValuePane;
 import fx.component.LightIndicatorButton;
 import fx.dialog.DialogFactory;
 import javafx.beans.property.*;
 import javafx.geometry.Insets;
-import javafx.geometry.NodeOrientation;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -23,30 +19,20 @@ import javafx.stage.FileChooser;
 import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import scenes.base.Base;
-import scenes.base.BaseClosePane;
 import util.Util;
 import util.app.AppInfo;
 import util.midi.*;
-import util.voice.receiver.MultiChannelMidiReceiver;
-
-import javax.sound.midi.InvalidMidiDataException;
-import javax.sound.midi.MidiSystem;
-import javax.sound.midi.Sequence;
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import static util.Util.setPaneBackground;
-import static util.app.colors.ColorScheme.getColor;
 
 public class VoicePlayPane extends HBox {
     private static final Logger logger = LoggerFactory.getLogger(VoicePlayPane.class);
 
-    private MidiHelper midiHelper = MidiHelper.getInstance();
-    private MultiMidiPlayer midiPlayer = MultiMidiPlayer.getInstance();
+    private final MidiHelper midiHelper = MidiHelper.getInstance();
+    private final MultiMidiPlayer midiPlayer = MultiMidiPlayer.getInstance();
 
     // TODO MidiFileInfo must still be filled in
 
@@ -77,14 +63,12 @@ public class VoicePlayPane extends HBox {
         buildPane();
     }
 
-    private StringProperty dsFilename = new SimpleStringProperty("<No file loaded>");
-    private File selectedFile = null;
+    private final StringProperty dsFilename = new SimpleStringProperty("<No file loaded>");
 
-    private BooleanProperty dsEnabled = new SimpleBooleanProperty(true);
-    private BooleanProperty dsLoop = new SimpleBooleanProperty(true);
-    private ObjectProperty<NameEntity> dsValue = new SimpleObjectProperty<>();
+    private final BooleanProperty dsEnabled = new SimpleBooleanProperty(true);
+    private final BooleanProperty dsLoop = new SimpleBooleanProperty(true);
+    private final ObjectProperty<NameEntity> dsValue = new SimpleObjectProperty<>();
 
-    private LightIndicatorButton playButton;
     private void buildPane() {
         logger.debug("building {}", getId());
 
@@ -97,7 +81,7 @@ public class VoicePlayPane extends HBox {
                 new FileChooser.ExtensionFilter("MIDI", "*.mid")
         );
 
-        playButton = new LightIndicatorButton("Play", 40, "red", null);
+        LightIndicatorButton playButton = new LightIndicatorButton("Play", 40, "red", null);
         setupPlayHandler(playButton);
 
         ComboValuePane markerSelectValuePane = new ComboValuePane(this, "🚩", dsValue, dsEnabled, new ArrayList<>(MidiUtil.extractMarkers(midiPlayer.getMidiEvents())), null, 20, 80, 2);
@@ -124,8 +108,7 @@ public class VoicePlayPane extends HBox {
             if (AppInfo.INSTANCE.getWorkingDir() != null) {
                 fileChooser.setInitialDirectory(new File(AppInfo.INSTANCE.getWorkingDir()));
             }
-            selectedFile = fileChooser.showOpenDialog(AppInfo.INSTANCE.getPrimaryStage());
-
+            File selectedFile = fileChooser.showOpenDialog(AppInfo.INSTANCE.getPrimaryStage());
             if (selectedFile != null) {
                 AppInfo.INSTANCE.setMidiToPlay(selectedFile);
 
@@ -155,50 +138,6 @@ public class VoicePlayPane extends HBox {
         logger.debug("built {}", getId());
     }
 
-/*    private void setupPlayHandler(LightIndicatorButton play) {
-       Map<Integer, ChannelIndicator> ledMap = midiHelper.getLedMap();
-
-        try (MultiChannelMidiReceiver multiChannelMidiReceiver = new MultiChannelMidiReceiver(ledMap)) {
-            play.setOnAction((e) -> {
-                MidiEventInfo marker = (MidiEventInfo) dsValue.get();
-                final Long startTick;
-                if (marker != null) {
-                    startTick = marker.getTick();
-                } else {
-                    startTick = null;
-                }
-
-                if (play.isSelected()) {
-                    if (AppInfo.INSTANCE.getMidiToPlay() != null) {
-                        Map<Integer, Patch> patches = getVoiceResultPane().getVoiceListPane().getChannelPatches();
-                        BaseClosePane closePane = ((Base)AppInfo.INSTANCE.getSpa()).getClosePane();
-                        closePane.setActionHandler(event -> {
-                            if (midiHelper.isMidiPlaying()) {
-                                midiHelper.stopMidiFile(null);
-                            }
-                        });
-
-                        for (Integer channel : patches.keySet()) {
-                            Patch selectedPatch = patches.get(channel);
-                            midiHelper.sendAsMidi(AppInfo.INSTANCE.getSelectedDevice(), channel, selectedPatch);
-                        }
-
-                        if (!midiHelper.playMidiFile(multiChannelMidiReceiver, play, startTick)) {
-                            play.setSelected(false);
-                        }
-                    } else {
-                        DialogFactory.getInstance().renderErrorDialog("No midi file selected to play");
-                        play.setSelected(false);
-                    }
-                } else {
-                    BaseClosePane closePane = ((Base)AppInfo.INSTANCE.getSpa()).getClosePane();
-                    closePane.setActionHandler(null);
-                    midiHelper.stopMidiFile(ledMap);
-                }
-            });
-        }
-    }
-*/
     private void setupPlayHandler(LightIndicatorButton playBtn) {
         if (midiPlayer.isPlaying()) {
             playBtn.setSelected(true);

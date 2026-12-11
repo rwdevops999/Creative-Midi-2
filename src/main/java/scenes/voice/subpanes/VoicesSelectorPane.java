@@ -1,28 +1,17 @@
 package scenes.voice.subpanes;
 
-import fx.component.ChannelIndicator;
 import fx.component.LightIndicatorButton;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.SimpleBooleanProperty;
 import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
-import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
 import javafx.scene.layout.HBox;
-import lombok.Getter;
 import scenes.voice.VoiceFilterPane;
-import util.Util;
-import util.app.colors.ColorScheme;
 import util.midi.MidiHelper;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import static util.Constants.*;
-import static util.app.colors.ColorScheme.getColor;
 
 public class VoicesSelectorPane extends HBox {
-    private MidiHelper midiHelper = MidiHelper.getInstance();
+    private final MidiHelper midiHelper = MidiHelper.getInstance();
 
     public VoicesSelectorPane() {
         super();

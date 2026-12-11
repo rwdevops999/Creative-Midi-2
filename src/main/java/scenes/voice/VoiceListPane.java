@@ -6,21 +6,15 @@ import entity.voice.VoiceInfo;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.control.skin.TableViewSkin;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.Text;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,8 +35,8 @@ import static util.Constants.*;
 public class VoiceListPane extends AnchorPane {
     private static final Logger logger = LoggerFactory.getLogger(VoiceListPane.class);
 
-    private MidiHelper midiHelper = MidiHelper.getInstance();
-    private MultiMidiPlayer midiPlayer = MultiMidiPlayer.getInstance();
+    private final MidiHelper midiHelper = MidiHelper.getInstance();
+    private final MultiMidiPlayer midiPlayer = MultiMidiPlayer.getInstance();
 
     private final UserData userData = UserData.getInstance();
     private final AppInfo appInfo = AppInfo.INSTANCE;
@@ -137,7 +131,7 @@ public class VoiceListPane extends AnchorPane {
 
     private TableColumn<Patch, String> nameColumn;
 
-    private BooleanProperty favoriteDisabled = new SimpleBooleanProperty(true);
+    private final BooleanProperty favoriteDisabled = new SimpleBooleanProperty(true);
 
     private void createContextMenu(TableView<Patch> table) {
         DeviceInfo dev = AppInfo.INSTANCE.getSelectedDevice();
@@ -308,7 +302,7 @@ public class VoiceListPane extends AnchorPane {
                     // Retrieve the Patch object from the current row
                     Patch currentPatch = getTableView().getItems().get(getIndex());
 
-                    // is it a favortie?
+                    // is it a favorite?
                     if (appInfo.getInstrumentProvider().isFavorite(currentPatch)) {
                         // Place the icon right of the text
                         setContentDisplay(ContentDisplay.RIGHT);
@@ -357,17 +351,13 @@ public class VoiceListPane extends AnchorPane {
     private List<String> excludes = new ArrayList<>();
     private List<Patch> oldData;
     public void showResults (List<Patch> data, boolean areFavorites) {
-        List<Patch> tableData = null;
-
         if (data != null && !data.isEmpty()) {
             if (getVoiceResultPane().getVoiceFilterPane().isFavoritesShown()) {
                 if (areFavorites) {
                     oldData = currentData;
                     currentData = data;
-                    tableData = currentData;
                 } else {
                     oldData = data;
-                    tableData = currentData;
                 }
             } else {
                 if (! areFavorites) {
@@ -377,7 +367,7 @@ public class VoiceListPane extends AnchorPane {
         } else {
             if (data == null) {
                 if (areFavorites && getVoiceResultPane().getVoiceFilterPane().isFavoritesShown()) {
-                    currentData = data;
+                    currentData = null;
                 } else {
                     currentData = oldData;
                 }
@@ -442,7 +432,6 @@ public class VoiceListPane extends AnchorPane {
                                 Patch singleItem = selectedItems.get(0);
                                 channelPatches.put(targetChannel,singleItem);
                                 getVoiceResultPane().getVoiceFilterPane().setVoice(targetChannel, singleItem);
-//                                midiHelper.sendAsMidi(targetChannel, singleItem);
                             }
 
                         }

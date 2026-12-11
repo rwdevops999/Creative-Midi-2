@@ -1,26 +1,13 @@
 package scenes.voice;
 
-import entity.NameEntity;
-import entity.sysex.Sysex;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.VBox;
+import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import scenes.SceneActionsPane;
-import scenes.sysex.SysexDetailsPane;
-import scenes.sysex.SysexListPane;
 import scenes.sysex.consumers.*;
-import scenes.sysex.statemachine.StateMachine;
-import scenes.sysex.statemachine.States;
-import util.Util;
-
-import java.util.function.BiConsumer;
-
 import static util.Util.setPaneBackground;
-import static util.app.colors.ColorScheme.getColor;
 
+@Getter
 public class VoicePane extends HBox {
     private static final Logger logger = LoggerFactory.getLogger(VoicePane.class);
 
@@ -32,6 +19,7 @@ public class VoicePane extends HBox {
         buildPane();
     }
 
+    // ACCESSORS
     private VoiceSearchPane voiceSearchPane;
     private VoiceResultPane voiceResultPane;
     private void buildPane() {
@@ -50,12 +38,4 @@ public class VoicePane extends HBox {
         logger.debug("Built {}", getId());
     }
 
-    // ACCESSORS
-    public VoiceSearchPane getVoiceSearchPane() {
-        return voiceSearchPane;
-    }
-
-    public VoiceResultPane getVoiceResultPane() {
-        return voiceResultPane;
-    }
 }

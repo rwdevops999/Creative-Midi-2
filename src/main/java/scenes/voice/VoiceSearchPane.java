@@ -1,14 +1,11 @@
 package scenes.voice;
 
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.Util;
 
 import static util.Util.setPaneBackground;
-import static util.Util.setPaneBackgroundWithColor;
-import static util.app.colors.ColorScheme.getColor;
 
 public class VoiceSearchPane extends VBox {
     private static final Logger logger = LoggerFactory.getLogger(VoiceSearchPane.class);

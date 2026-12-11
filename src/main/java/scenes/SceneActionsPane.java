@@ -1,8 +1,6 @@
 package scenes;
 
 import entity.NameEntity;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -10,8 +8,6 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import scenes.playlist.PlaylistPane;
-import scenes.sysex.SysexPane;
 
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
@@ -99,14 +95,6 @@ public class SceneActionsPane extends VBox {
     }
 
     // ACCESSOR
-/*    public SysexPane getSysexPane() {
-        return (SysexPane) parent;
-    }
-
-    public PlaylistPane getPlaylistPane() {
-        return (PlaylistPane) parent;
-    } */
-
     public <T> T getPane() {
         return (T)parent;
     }

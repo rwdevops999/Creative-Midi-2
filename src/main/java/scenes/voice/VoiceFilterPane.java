@@ -8,11 +8,11 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
+import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.voice.subpanes.VoiceInfoPane;
 import scenes.voice.subpanes.VoicesSelectorPane;
-import util.Constants;
 import util.Util;
 import util.app.AppInfo;
 import util.midi.MidiHelper;
@@ -22,7 +22,6 @@ import java.util.ArrayList;
 
 import static util.Constants.*;
 import static util.Util.setPaneBackground;
-import static util.app.colors.ColorScheme.getColor;
 
 public class VoiceFilterPane extends HBox {
     private static final Logger logger = LoggerFactory.getLogger(VoiceFilterPane.class);
@@ -54,6 +53,7 @@ public class VoiceFilterPane extends HBox {
         buildPane();
     }
 
+    @Getter
     private VoicesSelectorPane voicesSelectorPane;
     private VoiceInfoPane voiceInfoPane;
 
@@ -65,7 +65,6 @@ public class VoiceFilterPane extends HBox {
         Region spacer2 = new Region();
         HBox.setHgrow(spacer2, Priority.ALWAYS);
 
-        // 2. Zorg ervoor dat de spacer alle resterende horizontale ruimte inneemt
         favorites = new LightIndicatorButton("★", 43, "orange", Color.GOLD);
         favorites.setOnAction(e -> {
             if (favorites.isSelected()) {
@@ -136,10 +135,6 @@ public class VoiceFilterPane extends HBox {
     // ACCESSORS
     public VoiceResultPane getVoiceResultPane() {
         return parent;
-    }
-
-    public VoicesSelectorPane getVoicesSelectorPane() {
-        return voicesSelectorPane;
     }
 
     public VoiceInfoPane getVoicesInfoPane() {
