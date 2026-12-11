@@ -9,6 +9,8 @@ import javafx.scene.layout.*;
 
 import java.nio.charset.StandardCharsets;
 
+import static util.ui.UIUtil.createMbtSpinner;
+
 public class CueDialog extends Dialog<EventResult> {
     private final Spinner<Integer> measureSpinner;
     private final Spinner<Integer> beatSpinner;
@@ -184,7 +186,7 @@ public class CueDialog extends Dialog<EventResult> {
         hexPreviewLabel.setText(buildFullMetaHex(payload));
     }
 
-    private Spinner<Integer> createMbtSpinner(int min, int max, int initial, double width) {
+/*    private Spinner<Integer> createMbtSpinner(int min, int max, int initial, double width) {
         Spinner<Integer> spinner = new Spinner<>(min, max, initial);
         spinner.setEditable(true);
         spinner.setPrefWidth(width);
@@ -197,5 +199,5 @@ public class CueDialog extends Dialog<EventResult> {
             }
         });
         return spinner;
-    }
+    } */
 }

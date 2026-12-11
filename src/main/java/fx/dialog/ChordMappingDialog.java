@@ -7,11 +7,13 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.util.StringConverter;
 import util.convertors.SysexToHexStringConvertor;
+import util.ui.UIUtil;
 
 import java.util.Comparator;
 
 import static util.Constants.*;
 import static util.midi.eventprocessors.MetaProcessor.decodeXfChord;
+import static util.ui.UIUtil.createMbtSpinner;
 
 public class ChordMappingDialog extends Dialog<EventResult> {
 
@@ -188,7 +190,7 @@ public class ChordMappingDialog extends Dialog<EventResult> {
         return decodeXfChord(cr, ct, bn, bt);
     }
 
-    private Spinner<Integer> createMbtSpinner(int min, int max, int initial, double width) {
+/*    private Spinner<Integer> createMbtSpinner(int min, int max, int initial, double width) {
         Spinner<Integer> spinner = new Spinner<>(min, max, initial);
         spinner.setEditable(true);
         spinner.setPrefWidth(width);
@@ -202,7 +204,7 @@ public class ChordMappingDialog extends Dialog<EventResult> {
         });
         return spinner;
     }
-
+*/
     private void setupNoteComboBox(ComboBox<Integer> box) {
         for (int i = 1; i < XF_NOTES.length; i++) {
             box.getItems().add(i);
