@@ -5,12 +5,10 @@ import entity.midi.MidiEventInfo;
 import entity.midi.MidiFileInfo;
 import fx.component.ChannelIndicator;
 import javafx.animation.AnimationTimer;
-import javafx.application.Platform;
 import lombok.Getter;
 import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import scenes.eventlist.editor.FileHandlerPane;
 import util.app.AppInfo;
 import util.voice.receiver.MultiChannelMidiReceiver;
 
@@ -20,7 +18,6 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import static java.lang.Thread.sleep;
 import static util.midi.MidiUtil.findIndexForTick;
 import static util.midi.MidiUtil.findNextMarkerTick;
 
@@ -184,7 +181,7 @@ public class MultiMidiPlayer {
     }
 
     public void playFrom(long tick) {
-        stop(); // Zorgt voor een schone start en zet status op STOPPED
+        stop(); // Make sure that there is a clean start and put status on STOPPED
         AppInfo.INSTANCE.setMidiPlaying(true);
 
         DeviceInfo dev = AppInfo.INSTANCE.getSelectedDevice();
@@ -200,11 +197,11 @@ public class MultiMidiPlayer {
             channelReceiver.setKeyboardReceiver(dev != null ? dev.getReceiver() : null);
             sequencer.getTransmitter().setReceiver(channelReceiver);
 
-            // 2. Laad de sequence en zet de positie
+            // 2. Load the sequence and set the position
             sequencer.setSequence(sequenceToPlay);
             sequencer.setTickPosition(tick);
 
-            // 3. Stuur alle Program Changes, Bank Selects en Volumes die vóór 'tick' stonden
+            // 3. Send all Program Changes, Bank Selects and Volumes which are situated before 'tick'
             if (tick > 0) {
                 sendInitialChannelSettingsBeforeTick(tick);
             }
@@ -227,13 +224,13 @@ public class MultiMidiPlayer {
             for (int i = 0; i < track.size(); i++) {
                 MidiEvent event = track.get(i);
                 if (event.getTick() >= targetTick) {
-                    break; // Deze track is gesorteerd op tick, dus we kunnen stoppen
+                    break; // This track is sorted on tick, so we can stop
                 }
 
                 MidiMessage msg = event.getMessage();
                 if (msg instanceof ShortMessage sm) {
                     int cmd = sm.getCommand();
-                    // Stuur alleen instellingen (instrument, volume, panning, pitch) en géén oude noten
+                    // Send only settings (instrument, volume, panning, pitch) and not old notes
                     if (cmd == ShortMessage.PROGRAM_CHANGE || cmd == ShortMessage.CONTROL_CHANGE || cmd == ShortMessage.PITCH_BEND) {
                         channelReceiver.send(sm, -1);
                     }
@@ -297,12 +294,12 @@ public class MultiMidiPlayer {
             sequencer.setSequence(sequenceToPlay);
             sequencer.setTickPosition(startTick);
 
-            // Stuur alle instrumenten/volumes die vóór startTick stonden
+            // Send all instruments/volumes situated before startTick
             if (startTick > 0) {
                 sendInitialChannelSettingsBeforeTick(startTick);
             }
 
-            // Stel de oneindige loop in van startTick tot de volgende marker (of het einde)
+            // Set up the infinite loop for startTick till the next marker (or the end)
             sequencer.setLoopStartPoint(startTick);
             sequencer.setLoopEndPoint(loopEndTick);
             sequencer.setLoopCount(Sequencer.LOOP_CONTINUOUSLY);

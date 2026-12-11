@@ -7,7 +7,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.communication.CommunicationType;
 import util.registry.CommunicationMessage;
-import util.sysex.SysexWriter;
 
 import javax.sound.midi.*;
 import java.util.ArrayList;
@@ -20,8 +19,6 @@ public class MidiWriter {
 
     @Getter
     private static final MidiWriter instance = new MidiWriter();
-
-    private static final SysexWriter sysexWriter = SysexWriter.getInstance();
 
     private MidiWriter() {
     }
@@ -101,10 +98,6 @@ public class MidiWriter {
             // All Sound Off
             midi = new Midi("all sound off", 0, 0xB0, 0x78, 0x00);
             distributeOverAllChannels(midi);
-
-            // Note Offs
-//            midi = new Midi("note off using note on (velocity 0)", 0, 0x90, 0x00, 0x00);
-//            distributeOverAllNotes(midi);
 
             sendBulk(dev, midisList);
         } catch (InvalidMidiDataException | MidiUnavailableException e) {

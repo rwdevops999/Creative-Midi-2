@@ -14,13 +14,13 @@ import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MidifileParser {
-    private static final Logger logger = LoggerFactory.getLogger(MidifileParser.class);
+public class MidiFileParser {
+    private static final Logger logger = LoggerFactory.getLogger(MidiFileParser.class);
 
     @Getter
-    private MidiSequence customSequence;
+    private final MidiSequence customSequence;
 
-    public MidifileParser(File midiFile) {
+    public MidiFileParser(File midiFile) {
         customSequence = parseMidi(midiFile);
     }
 
@@ -29,7 +29,7 @@ public class MidifileParser {
 
         // read the raw bytes from the (binary) file
         try (FileInputStream fis = new FileInputStream(midiFile)) {
-            if (processHeaderChunck(fis, sequence)) {
+            if (processHeaderChunk(fis, sequence)) {
                 // The header is processed and is OK, now we are going to read the tracks
                 for (int i = 0; i < sequence.getTrackCount(); i++) {
                     // Read the track ID
@@ -65,9 +65,8 @@ public class MidifileParser {
      * @param fis      : the FileInputStream of the file
      * @param sequence : the custom midi sequence
      * @return true if chunks correct processed, otherwise false
-     * @throws IOException
      */
-    private boolean processHeaderChunck(FileInputStream fis, MidiSequence sequence) throws IOException {
+    private boolean processHeaderChunk(FileInputStream fis, MidiSequence sequence) throws IOException {
         try {
             // the header id is 4 bytes long
             byte[] headerId = new byte[4];
@@ -79,12 +78,12 @@ public class MidifileParser {
                 return false;
             }
 
-            /**
+            /*
              * It is a valid midi file
              */
-            int headerLength = read32BitInt(fis);
+            read32BitInt(fis);
 
-            /**
+            /*
              * Set values in Custom Sequence
              */
             sequence.setFileType(read16BitInt(fis));
@@ -102,8 +101,7 @@ public class MidifileParser {
      * Read an integer as 4 bytes(int) from the input stream
      *
      * @param fis The file input stream
-     * @return the integer respresented by the 4 bytes
-     * @throws IOException
+     * @return the integer represented by the 4 bytes
      */
     private int read32BitInt(FileInputStream fis) throws IOException {
         byte[] bytes = new byte[4];
@@ -115,13 +113,12 @@ public class MidifileParser {
      * Read a short (2 bytes) from the input stream
      *
      * @param fis The file input stream
-     * @return the short (as integer) respresented by the 2 bytes
-     * @throws IOException
+     * @return the short (as integer) represented by the 2 bytes
      */
     private static int read16BitInt(FileInputStream fis) throws IOException {
         byte[] bytes = new byte[2];
         fis.read(bytes);
-        return ByteBuffer.wrap(bytes).getShort() & 0xFFFF; // & 0xFFFF to convert from signed to unsigned
+        return ByteBuffer.wrap(bytes).getShort() & 0xFFFF; // to convert from signed to unsigned
     }
 
     /**
@@ -130,7 +127,6 @@ public class MidifileParser {
      * @param trackData  : the raw bytes of the track
      * @param trackIndex : the index to the beginning of the track
      * @return List of midi events
-     * @throws IOException
      */
     private List<MidiFileEventInfo> parseTrack(byte[] trackData, int trackIndex) throws IOException {
         List<MidiFileEventInfo> events = new ArrayList<>();
@@ -171,7 +167,7 @@ public class MidifileParser {
                     stream.read(data);
                 }
 
-                /**
+                /*
                  * Store the event
                  */
                 MidiFileEventInfo info = new MidiFileEventInfo(currentTick, status, data, metaType);
@@ -185,7 +181,7 @@ public class MidifileParser {
                 byte[] data = new byte[length];
                 stream.read(data);
 
-                /**
+                /*
                  * Store the event
                  */
                 MidiFileEventInfo info = new MidiFileEventInfo(currentTick, status, data);
@@ -202,7 +198,8 @@ public class MidifileParser {
 
                 byte[] data = new byte[dataLength];
 
-                if (status == runningStatus && stream.markSupported()) {
+//                if (status == runningStatus && stream.markSupported()) {
+                if (stream.markSupported()) {
                     // read first byte
                     data[0] = (byte) stream.read();
 
@@ -214,7 +211,7 @@ public class MidifileParser {
                     stream.read(data);
                 }
 
-                /**
+                /*
                  * Store the event
                  */
                 MidiFileEventInfo info = new MidiFileEventInfo(currentTick, status, data);
@@ -223,7 +220,7 @@ public class MidifileParser {
             }
         }
 
-        /**
+        /*
          * We have parsed all events
          */
         return events;
@@ -234,10 +231,8 @@ public class MidifileParser {
      *
      * @param stream the byte array stream on the raw data
      * @return a long value
-     *
-     * @throws IOException
      */
-    private long readVariableLengthInt(ByteArrayInputStream stream) throws IOException {
+    private long readVariableLengthInt(ByteArrayInputStream stream) {
         long value = 0;
         int b;
         do {

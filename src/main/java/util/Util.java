@@ -55,22 +55,6 @@ public class Util {
         control.prefWidthProperty().bind(parent.widthProperty().multiply(width));
     }
 
-    public static void setControlHeightAsPercentage(Control control, Pane parent, int size) {
-        double height = size / 100.0;
-
-        control.minHeightProperty().bind(parent.heightProperty().multiply(height));
-        control.maxHeightProperty().bind(parent.heightProperty().multiply(height));
-        control.prefHeightProperty().bind(parent.heightProperty().multiply(height));
-    }
-
-    public static void setControlHeightAsPercentage(Control control, Pane parent, double size) {
-        double height = size / 100.0;
-
-        control.minHeightProperty().bind(parent.heightProperty().multiply(height));
-        control.maxHeightProperty().bind(parent.heightProperty().multiply(height));
-        control.prefHeightProperty().bind(parent.heightProperty().multiply(height));
-    }
-
     public static void setPaneSizeAsPercentage(Pane child, Pane parent, double width, double height) {
         setPaneWidthAsPercentage(child, parent, width);
         setPaneHeightAsPercentage(child, parent, height);
@@ -103,12 +87,12 @@ public class Util {
         node.setStyle("-fx-border-color: " + s + "; -fx-border-width: 1;");
     }
 
-    public static NoteEntity calcNote (int notevalue) {
+    public static NoteEntity calcNote (int noteValue) {
         int baseOctave = AppProperties.getInstance().getPropertyAsInteger(BASE_OCTAVE, 0);
 
-        int noteIndex = notevalue % 12;
-        int octave = -2 + baseOctave + (notevalue / 12);
-        return new NoteEntity(notevalue, String.format("%s%d", BASE_NOTES[noteIndex], octave));
+        int noteIndex = noteValue % 12;
+        int octave = -2 + baseOctave + (noteValue / 12);
+        return new NoteEntity(noteValue, String.format("%s%d", BASE_NOTES[noteIndex], octave));
     }
 
     public static String toPascalCase(String input) {

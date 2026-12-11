@@ -61,7 +61,7 @@ public class MidiSequenceConverter {
                 return metaMessage;
             }
 
-            // Processs Sysex events
+            // Process Sysex events
             if (status == 0xF0 || status == 0xF7) {
                 SysexMessage sysex = new SysexMessage();
                 sysex.setMessage(status, data, data.length);
@@ -78,8 +78,8 @@ public class MidiSequenceConverter {
                 return shortMsg;
             }
 
-        } catch (InvalidMidiDataException imde) {
-            logger.error("Exception: CAUSE {}", imde.getMessage());
+        } catch (InvalidMidiDataException e) {
+            logger.error("Exception: CAUSE {}", e.getMessage());
         }
 
         logger.error("Error: event can't be processed");

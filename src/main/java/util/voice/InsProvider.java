@@ -15,13 +15,9 @@ import java.util.List;
 import static util.properties.PropertyKeys.VOICES_DIR;
 
 public class InsProvider implements InstrumentProvider {
-    private INSParser parser;
-    private MS2SParser linkedParser;
+    private final INSParser parser;
+    private final MS2SParser linkedParser;
     private final UserData userData = UserData.getInstance();
-
-    private InsProvider(INSParser parser) {
-        this.parser = parser;
-    }
 
     public InsProvider(String filename) {
         String voicesDir = AppProperties.getInstance().getPropertyAsString(VOICES_DIR," ././data/voices");

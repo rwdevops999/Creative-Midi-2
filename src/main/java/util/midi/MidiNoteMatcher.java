@@ -1,6 +1,5 @@
 package util.midi;
 
-import entity.midi.Midi;
 import entity.midi.MidiEventInfo;
 import lombok.Getter;
 import org.slf4j.Logger;
@@ -29,10 +28,6 @@ public class MidiNoteMatcher {
      * Here we process the Note On and Note Off events
      * - note on events are just store
      * - note off events search for matching note on event
-     *
-     * @param message
-     * @param midiEventInfo
-     * @return
      */
     public boolean processEvent(ShortMessage message, MidiEventInfo midiEventInfo) {
         boolean isNoteOn = (message.getStatus() & 0xF0) == 0x90;
@@ -97,9 +92,6 @@ public class MidiNoteMatcher {
 
     /**
      * Copy Event information from src to dst
-     *
-     * @param src
-     * @param dst
      */
     private void copyEvents(MidiEventInfo src, MidiEventInfo dst) {
         dst.setTick(src.getTick());

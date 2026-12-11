@@ -6,7 +6,6 @@ import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.app.AppInfo;
-import util.voice.InstrumentProvider;
 
 import java.io.File;
 import java.io.IOException;
@@ -17,7 +16,7 @@ public class MS2SParser {
     private static final Logger logger = LoggerFactory.getLogger(MS2SParser.class);
 
     @Getter
-    private static MS2SParser instance = new MS2SParser();
+    private static final MS2SParser instance = new MS2SParser();
     private File file;
 
     private MS2SParser() {
@@ -39,10 +38,10 @@ public class MS2SParser {
     private List<Group> rootGroups = new ArrayList<>();
 
     @Getter
-    private Set<String> types = new HashSet<>();
+    private final Set<String> types = new HashSet<>();
 
     @Getter
-    private List<Patch> patches = new ArrayList<>();
+    private final List<Patch> patches = new ArrayList<>();
 
     @Getter
     private Group currentGroup = null;
@@ -76,10 +75,10 @@ public class MS2SParser {
             String patchName = patchLine.substring(patchLine.indexOf("]") + 1);
 
             if (! patchName.isEmpty()) {
-                // e.g Live! ConcertGrand
+                // e.g.Live! ConcertGrand
                 int index = patchName.indexOf("!");
                 if (index == -1 && AppInfo.INSTANCE.isDebugMode()) {
-                    logger.error("Found a voice without type:" + patchName);
+                    logger.error("Found a voice without type: {}", patchName);
                 } else {
                     String type = patchName.substring(0, index);
                     types.add(type);
@@ -182,9 +181,7 @@ public class MS2SParser {
     }
 
     private String createPathToVoice(Group currentGroup) {
-        String result = "";
-
-        result = "/" + currentGroup.getName();
+        String result = "/" + currentGroup.getName();
 
         if (currentGroup.getParent() != null) {
             result = createPathToVoice(currentGroup.getParent()) + result;

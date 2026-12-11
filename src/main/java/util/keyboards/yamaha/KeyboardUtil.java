@@ -48,37 +48,6 @@ public class KeyboardUtil {
         return files;
     }
 
-    public synchronized List<String> getSongFiles() throws Exception {
-        List<String> files;
-
-        if (!kbComm.isInitialised()) {
-            return new ArrayList<>();
-        }
-
-        kbComm.checkCommunication();
-
-        try {
-            kbComm.identity();
-            kbComm.connect();
-
-            Keyboard kb = kbComm.getKeyboardDrives();
-
-            for (KbDrive drive : kb.getDrives()) {
-                String sysex = SysexBuilder.getAllFilesOnDriveSysex(drive.getId());
-                kbComm.retrieveData(drive, sysex);
-            }
-
-            files = getFilesFrom(kb, "USER", "SONG", kbComm);
-        } finally {
-            try {
-                kbComm.disconnect();
-            } catch (Exception ignored) {
-            }
-        }
-
-        return files;
-    }
-
     public synchronized void uploadStyle(String styleFileOnDisk, String styleName, BiConsumer<Integer, Integer> progressCallback) {
         if (!kbComm.isInitialised()) {
             DialogFactory.getInstance().renderErrorDialog("No device selected");
@@ -88,23 +57,7 @@ public class KeyboardUtil {
                 String newStyleName = styleName + ".sty";
 
                 styleUploader.upload(f.toPath(), newStyleName, progressCallback);
-                logger.debug("Uploaded style file on disk: " + styleFileOnDisk);
-            } catch (Exception e) {
-                logger.error("Exception. CAUSE {}", e.getMessage());
-            }
-        }
-    }
-
-    public synchronized void uploadSong(String midiFileOnDisk, String songName, BiConsumer<Integer, Integer> progressCallback) {
-        if (!kbComm.isInitialised()) {
-            DialogFactory.getInstance().renderErrorDialog("No device selected");
-        } else {
-            try (MidiUploader midiUploader = new MidiUploader()) {
-                File f = new File(midiFileOnDisk);
-                String newSongName = songName + ".mid";
-
-                midiUploader.upload(f.toPath(), newSongName, progressCallback);
-                logger.debug("Uploaded midi file on disk: " + midiFileOnDisk);
+                logger.debug("Uploaded style file on disk: {}", styleFileOnDisk);
             } catch (Exception e) {
                 logger.error("Exception. CAUSE {}", e.getMessage());
             }
@@ -112,14 +65,14 @@ public class KeyboardUtil {
     }
 
     public synchronized Keyboard getDrives() throws Exception {
-        Keyboard kb = null;
+        Keyboard kb;
 
         if (!kbComm.isInitialised()) {
             DialogFactory.getInstance().renderErrorDialog("No device selected");
         }
 
         if (!kbComm.isInitialised()) {
-            return kb;
+            return null;
         }
 
         try {
@@ -128,7 +81,7 @@ public class KeyboardUtil {
                     if (kbComm.checkCommunication()) {
                         throw new Exception("Communication error");
                     }
-                };
+                }
                 kbComm.identity();
                 kbComm.connect();
             }
@@ -162,7 +115,7 @@ public class KeyboardUtil {
                     if (kbComm.checkCommunication()) {
                         throw new Exception("Communication error");
                     }
-                };
+                }
                 kbComm.identity();
                 kbComm.connect();
             }
@@ -194,7 +147,7 @@ public class KeyboardUtil {
                 String newFileName = fileName + extension;
 
                 uploader.upload(drive, folder, f.toPath(), newFileName, progressCallback);
-                logger.debug("Uploaded file from disk: " + fileOnDisk);
+                logger.debug("Uploaded file from disk: {}", fileOnDisk);
             } catch (Exception e) {
                 logger.error("Exception. CAUSE {}", e.getMessage());
             }

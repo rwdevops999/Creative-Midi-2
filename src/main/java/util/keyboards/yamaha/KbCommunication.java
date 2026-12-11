@@ -26,9 +26,9 @@ public class KbCommunication {
     public static byte[] ACK = new byte[] { (byte) 0xF0, 0x43, 0x50, 0x00, 0x03, 0x00, (byte) 0xF7 };
 
     @Getter
-    private static KbCommunication instance = new KbCommunication();
+    private static final KbCommunication instance = new KbCommunication();
 
-    private static SysexWriter sysexWriter = SysexWriter.getInstance();
+    private static final SysexWriter sysexWriter = SysexWriter.getInstance();
 
     @Getter
     private boolean isInitialised = false;
@@ -36,12 +36,7 @@ public class KbCommunication {
     @Getter
     private boolean connected = false;
 
-    private DeviceInfo dev = null;
-
-    private MidiDevice keyboardIn, keyboardOut;
-
-    private Receiver receiver;
-    private Transmitter transmitter;
+    private final DeviceInfo dev;
 
     /**
      * Sets-up MidiDevices (input and output as we need both)
@@ -51,9 +46,6 @@ public class KbCommunication {
         if (dev == null) {
             DialogFactory.getInstance().renderWarningDialog("No device selected");
         } else {
-            keyboardOut = AppInfo.INSTANCE.getSelectedDevice().getMidiOutputDevice();
-            keyboardIn = AppInfo.INSTANCE.getSelectedDevice().getMidiInputDevice();
-
             /*
              * We need both, so neither one may be null
              */
@@ -82,15 +74,12 @@ public class KbCommunication {
 
     /**
      * Sysex received from keyboard and put in Q
-     *
-     * @param rawResponse
-     * @param rawResponse
      */
     public void onSysexReceived(byte[] rawResponse) {
 
         logMidi("RECEIVED", rawResponse);
 
-        // Bestaande overdracht naar de wachtende thread
+        // Existing transfer to the waiting thread
         boolean accepted = handshakeQueue.offer(rawResponse);
 
         if (!accepted) {
@@ -100,10 +89,6 @@ public class KbCommunication {
 
     /**
      * Sending sysex bytes to keyboard
-     *
-     * @param bytes
-     * @throws MidiUnavailableException
-     * @throws InvalidMidiDataException
      */
     public void send(byte[] bytes)
             throws MidiUnavailableException, InvalidMidiDataException {
@@ -153,8 +138,6 @@ public class KbCommunication {
          * @param expectedPrefix :  bytes array of expected response
          * @param timeoutMs : tome to wait
          * @return byte array, the response or null
-         *
-         * @throws Exception
          */
     public byte[] sendAndWaitForResponse(
             String s, byte[] expectedPrefix, long timeoutMs) throws Exception {
@@ -163,11 +146,10 @@ public class KbCommunication {
             throw new IllegalArgumentException("timeoutMs must be > 0, got: " + timeoutMs);
         }
 
-        /* clear the handschake Q */
+        /* clear the handshake Q */
         handshakeQueue.clear();
 
         /* send the string */
-        long sendStart = System.nanoTime();
         send(hex(s));
 
         return waitForResponse(expectedPrefix, timeoutMs);
@@ -223,8 +205,6 @@ public class KbCommunication {
 
     /**
      * request identification
-     *
-     * @throws Exception
      */
     public void identity() throws Exception {
         byte[] expected = {
@@ -238,8 +218,6 @@ public class KbCommunication {
     /**
      * Here we connect to the keyboard; The keyboard changes its display
      * to 'Connected to a computer or Smart device'
-     *
-     * @throws Exception
      */
     public void connect() throws Exception {
         byte[] expected4 = {
@@ -252,8 +230,6 @@ public class KbCommunication {
     /**
      * Here we disconnect from the keyboard; The keyboard changes its display
      * back to normal functionality
-     *
-     * @throws Exception
      */
     public void disconnect() throws Exception {
         byte[] expected = {
@@ -273,8 +249,6 @@ public class KbCommunication {
      * retrieve the drives (USER and USB1 if connected)
      *
      * @return Keyboard instance containing a list of present drives
-     *
-     * @throws Exception
      */
     public Keyboard getKeyboardDrives() throws Exception {
         byte[] expected = {
@@ -289,10 +263,9 @@ public class KbCommunication {
         if (resp1.contains("USB1")) {
             KbDrive kbUsbDrive = new KbDrive(0, "USB1");
             keyboard.getDrives().add(kbUsbDrive);
-            keyboard.setHasUsbDrive(true);
 
             KbDrive kbUserDrive = new KbDrive(1, "USER");
-            response = sendAndWaitForResponse(SysexBuilder.getDrive(1), expected, 1000);
+            sendAndWaitForResponse(SysexBuilder.getDrive(1), expected, 1000);
             keyboard.getDrives().add(kbUserDrive);
         } else {
             KbDrive kbUserDrive = new KbDrive(0, "USER");
@@ -307,8 +280,6 @@ public class KbCommunication {
      *
      * @param entity (a Drive or Folder instance)
      * @param sysex The sysex
-     *
-     * @throws Exception
      */
     public void retrieveData(DriveEntity entity, String sysex) throws Exception {
         byte[] expected = {
@@ -352,42 +323,11 @@ public class KbCommunication {
         }
     }
 
-    public byte[] sendMessageAndWait(String s, long timeout, boolean sendFirst) throws MidiUnavailableException {
-        try {
-            if (sendFirst) {
-                send(hex(s));
-            }
-
-            // 3. HIER BLOKKEERT DE THREAD: We wachten maximaal 3 seconden.
-            // Omdat de listener de array maakt, maakt de variabele lengte hier niks uit!
-            byte[] responseBytes = handshakeQueue.poll(timeout, TimeUnit.MILLISECONDS);
-
-            if (responseBytes != null) {
-                // 5. Geef de byte-array terug als resultaat van de functie
-                return responseBytes;
-            } else {
-                logger.error("[SendThread] Timeout: MIDI device didin't react in the time limit");
-            }
-
-        } catch (InvalidMidiDataException e) {
-            logger.error("Error in MIDI data format: {}", e.getMessage());
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            logger.error("Thread interrupted while waiting.");
-        }
-
-        return null; // Retourneer null als er een timeout of fout optreedt
-    }
-
     public void clearHandshakeQueue() {
         handshakeQueue.clear();
     }
 
     public void close() {
-//        try { keyboardIn.close(); } catch (Exception ignored) {}
-//        try { keyboardOut.close(); } catch (Exception ignored) {}
-//        try { receiver.close(); } catch (Exception ignored) {}
-//        try { transmitter.close(); } catch (Exception ignored) {}
     }
 
     private synchronized void logMidi(String direction, byte[] bytes) {
@@ -401,45 +341,6 @@ public class KbCommunication {
 
         logger.info("MIDI {} [{} bytes]: {}",
                 direction, bytes.length, hex.toString().trim());
-    }
-
-    private final Object transferLock = new Object();
-
-    public byte[] sendAndWaitForAck(byte[] packet, int packetNumber)
-            throws Exception {
-
-        synchronized (transferLock) {
-
-            // Oude antwoorden verwijderen vóór verzending
-            handshakeQueue.clear();
-
-            send(packet);
-
-            logger.info("WAIT ACK packet {}", packetNumber);
-
-            byte[] ack = waitForResponse(
-                    new byte[] {
-                            (byte) 0xF0, 0x43, 0x50, 0x00, 0x03
-                    },
-                    10000
-            );
-
-            if (ack == null) {
-                throw new IOException(
-                        "No ACK for packet " + packetNumber
-                );
-            }
-
-            if (ack.length < 7 || (ack[5] & 0xFF) != 0x00) {
-                throw new IOException(
-                        "Rejected packet " + packetNumber + ": " + asHex(ack)
-                );
-            }
-
-            logger.info("ACK packet {}: {}", packetNumber, asHex(ack));
-
-            return ack;
-        }
     }
 
 }

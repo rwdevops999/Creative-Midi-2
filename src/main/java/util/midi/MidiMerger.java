@@ -34,7 +34,7 @@ public class MidiMerger {
             trimTicks2 = (firstNote2 / ticksPerBar) * ticksPerBar;
         }
 
-        long lastEventTick1 = findLastMusicalTick(seq1, 1.0);
+        long lastEventTick1 = findLastMusicalTick(seq1);
         long file2StartOffset = ((lastEventTick1 / ticksPerBar) + 1) * ticksPerBar;
 
         Track[] tracks1 = seq1.getTracks();
@@ -65,7 +65,6 @@ public class MidiMerger {
                 return Boolean.compare(bMeta, aMeta);
             });
 
-            // Veranker tick 0 op Track 0 zodat Cakewalk de lege maat 1 niet wegknipt
             if (t == 0 && !events.isEmpty() && events.get(0).getTick() > 0L) {
                 MetaMessage anchor = new MetaMessage();
                 anchor.setMessage(0x03, new byte[0], 0);
@@ -100,8 +99,7 @@ public class MidiMerger {
             MidiMessage msg = event.getMessage();
             long scaledTick = Math.round(event.getTick() * tickScale);
 
-            if (msg instanceof MetaMessage) {
-                MetaMessage meta = (MetaMessage) msg;
+            if (msg instanceof MetaMessage meta) {
                 int type = meta.getType();
 
                 // Strip End-of-Track (written automatically at end) and problematic port/prefix events
@@ -122,8 +120,7 @@ public class MidiMerger {
 
             long adjustedTick = Math.max(0L, scaledTick - trimLeadingTicks) + appendOffset;
 
-            if (msg instanceof ShortMessage) {
-                ShortMessage sm = (ShortMessage) msg;
+            if (msg instanceof ShortMessage sm) {
                 int cmd = sm.getCommand();
                 int ch = sm.getChannel();
                 int data1 = sm.getData1();
@@ -176,8 +173,7 @@ public class MidiMerger {
                     writeVarLen(trackBytes, delta);
                     MidiMessage msg = ev.getMessage();
 
-                    if (msg instanceof MetaMessage) {
-                        MetaMessage meta = (MetaMessage) msg;
+                    if (msg instanceof MetaMessage meta) {
                         byte[] data = meta.getData();
                         trackBytes.write(0xFF);
                         trackBytes.write(meta.getType());
@@ -221,8 +217,7 @@ public class MidiMerger {
         for (Track track : seq.getTracks()) {
             for (int i = 0; i < track.size(); i++) {
                 MidiMessage msg = track.get(i).getMessage();
-                if (msg instanceof ShortMessage) {
-                    ShortMessage sm = (ShortMessage) msg;
+                if (msg instanceof ShortMessage sm) {
                     if (sm.getCommand() == ShortMessage.NOTE_ON && sm.getData2() > 0) {
                         earliest = Math.min(earliest, Math.round(track.get(i).getTick() * tickScale));
                     }
@@ -232,13 +227,13 @@ public class MidiMerger {
         return (earliest == Long.MAX_VALUE) ? 0L : earliest;
     }
 
-    private static long findLastMusicalTick(Sequence seq, double tickScale) {
+    private static long findLastMusicalTick(Sequence seq) {
         long latest = 0L;
         for (Track track : seq.getTracks()) {
             for (int i = 0; i < track.size(); i++) {
                 MidiEvent ev = track.get(i);
                 if (!(ev.getMessage() instanceof MetaMessage)) {
-                    latest = Math.max(latest, Math.round(ev.getTick() * tickScale));
+                    latest = Math.max(latest, Math.round(ev.getTick() * 1.0));
                 }
             }
         }

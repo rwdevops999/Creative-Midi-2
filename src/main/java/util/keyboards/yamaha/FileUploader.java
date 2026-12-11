@@ -14,7 +14,7 @@ import java.util.function.BiConsumer;
 
 public class FileUploader implements AutoCloseable {
     private static final Logger logger = LoggerFactory.getLogger(FileUploader.class);
-    private static KbCommunication kbComm = KbCommunication.getInstance();
+    private static final KbCommunication kbComm = KbCommunication.getInstance();
 
     public FileUploader() {
     }

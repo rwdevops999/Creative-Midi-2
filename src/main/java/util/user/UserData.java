@@ -4,7 +4,6 @@ import entity.voice.Patch;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableSet;
 import lombok.Getter;
-import util.app.AppInfo;
 import util.files.BinaryFileReader;
 import util.files.BinaryFileWriter;
 
@@ -38,7 +37,7 @@ public class UserData extends UserDataBase {
         List<Patch> found = favorites.stream().filter(p -> p.equals(patch)).toList();
         if (! found.isEmpty()) {
             found.forEach(favorites::remove);
-        };
+        }
     }
 
     public boolean isFavorite(Patch patch) {
@@ -51,8 +50,8 @@ public class UserData extends UserDataBase {
         writer.writeBytes(header);
     }
 
-    protected void writeChunk(BinaryFileWriter writer, String name, int size, byte[] data) throws Exception {
-        String result = name.substring(0, Math.min(name.length(), size));
+    protected void writeChunk(BinaryFileWriter writer, byte[] data) throws Exception {
+        String result = "CM_FAV";
         byte[] chunk = result.getBytes(StandardCharsets.UTF_8);
 
         writer.writeBytes(chunk);
@@ -73,7 +72,7 @@ public class UserData extends UserDataBase {
         }
 
         // Geef de writer mee om de chunk weg te schrijven
-        writeChunk(writer, "CM_FAV", 6, byteArray);
+        writeChunk(writer, byteArray);
     }
 
     public void save() throws Exception {

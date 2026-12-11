@@ -12,16 +12,11 @@ import java.util.List;
 
 public class FileTransferBuilder {
 
-    private static final int RAW_BYTES_PER_PACKET = 210; // 30 groepen van 7 bytes = 240 gecodeerde bytes
-
-    // Verwachte ACK van het keyboard na elk pakket: F0 43 50 00 03 00 F7
-    public static final byte[] EXPECTED_ACK = new byte[] {
-            (byte) 0xF0, 0x43, 0x50, 0x00, 0x03, 0x00, (byte) 0xF7
-    };
+    private static final int RAW_BYTES_PER_PACKET = 210; // 30 groups of 7 bytes = 240 coded bytes
 
     /**
      * Create a list with SysEx-messages for a complete data transfer:
-     * Index 0 .. N         = Data packets (02 02 xx)
+     * Index 0 ... N         = Data packets (02 02 xx)
      *
      * @param rawFileData   De complete byte[] content of the file
      * @return              List of all SysEx-messages to be sent one by one (after each ACK)
@@ -56,8 +51,6 @@ public class FileTransferBuilder {
             );
         }
 
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-
         KbDrive kbDrive = kb.getDrives().stream().filter(d -> drive.equals(d.getName())).findFirst().orElse(null);
         if (kbDrive != null) {
             KbFolder kbFolder = kbDrive.getFolders().stream().filter(f -> folder.equals(f.getName())).findFirst().orElse(null);
@@ -71,7 +64,7 @@ public class FileTransferBuilder {
     }
 
 
-    // 2. Daarna het 48-byte File Open pakket (met 00 05 00 + 4 grootte-bytes)
+    // 2. after that the 48-byte File Open package (met 00 05 00 + 4 size-bytes)
     private static byte[] buildFileOpenPacket(String targetPath, int rawFileSize) {
         byte[] pathWithNull = (targetPath + "\0").getBytes(StandardCharsets.US_ASCII);
         byte[] encodedPath = encode8to7(pathWithNull);
@@ -86,7 +79,7 @@ public class FileTransferBuilder {
 
         out.write(0x00);
         out.write(0x05);
-        out.write(0x00); // De 5e nul-byte zoals in 00 05 00 00 03 11 3C
+        out.write(0x00); // Thee 5th null-byte like in 00 05 00 00 03 11 3C
         out.write((rawFileSize >> 21) & 0x7F);
         out.write((rawFileSize >> 14) & 0x7F);
         out.write((rawFileSize >> 7) & 0x7F);
@@ -107,39 +100,39 @@ public class FileTransferBuilder {
         int bodyLength = 3 + encodedData.length; // 3 sub-header bytes + data
         byte[] packet = new byte[6 + bodyLength + 2];
 
-        // Vaste Yamaha header
+        // Fixed Yamaha header
         packet[0] = (byte) 0xF0;
         packet[1] = 0x43;
         packet[2] = 0x50;
         packet[3] = 0x01;
 
-        // 7-bits lengte van de body (bijv. 243 -> 0x01, 0x73)
+        // 7-bits length of the body (e.g. 243 -> 0x01, 0x73)
         packet[4] = (byte) ((bodyLength >> 7) & 0x7F);
         packet[5] = (byte) (bodyLength & 0x7F);
 
-        // Sub-header (telt mee voor lengte en checksum)
+        // Sub-header (counts also for length and checksum)
         packet[6] = 0x02;
         packet[7] = 0x02;
-        packet[8] = (byte) (packetNumber & 0x7F); // Rolt automatisch terug naar 0 na 127
+        packet[8] = (byte) (packetNumber & 0x7F); // Rolls automatically back to 0 after 127
 
-        // Gecodeerde data kopiëren
+        // copy coded data
         System.arraycopy(encodedData, 0, packet, 9, encodedData.length);
 
-        // Checksum berekenen over index 6 t/m einde van encodedData
+        // Calculate checksum over index 6 till the end of encodedData
         int sum = 0;
         for (int i = 6; i < 6 + bodyLength; i++) {
             sum += packet[i];
         }
         packet[6 + bodyLength] = (byte) ((-sum) & 0x7F);
 
-        // Einde SysEx
+        // End of SysEx
         packet[6 + bodyLength + 1] = (byte) 0xF7;
 
         return packet;
     }
 
     /**
-     * Bouwt het standaard sluitbericht na het laatste datapakket: F0 43 50 00 06 02 F7
+     * Build the standard close message after the last data package: F0 43 50 00 06 02 F7
      */
     public static byte[] buildFileClosePacket() {
         return new byte[] {
@@ -147,7 +140,7 @@ public class FileTransferBuilder {
         };
     }
     /**
-     * Yamaha 7-in-8 bit-packing: zet elke 7 ruwe bytes om in 8 7-bits bytes.
+     * Yamaha 7-to-8 bit-coding: convert each 7 raw bytes to 8 7-bits bytes.
      */
     public static byte[] encode8to7(byte[] raw) {
         int fullGroups = raw.length / 7;

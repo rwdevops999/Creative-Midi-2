@@ -1,5 +1,6 @@
 package scenes.sysex.container;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -40,8 +41,12 @@ public class SysexContainer {
                 .enable(SerializationFeature.INDENT_OUTPUT)
                 .build();
 
-        mapper.setSerializationInclusion(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY);
-
+        mapper.setDefaultPropertyInclusion(
+                JsonInclude.Value.construct(
+                        JsonInclude.Include.NON_EMPTY,
+                        JsonInclude.Include.NON_EMPTY
+                )
+        );
         sysexList = new ArrayList<>();
     }
 

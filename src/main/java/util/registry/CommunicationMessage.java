@@ -2,8 +2,6 @@ package util.registry;
 
 import entity.monitor.ColoredItem;
 import lombok.Getter;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import util.communication.CommunicationType;
 
 public class CommunicationMessage {

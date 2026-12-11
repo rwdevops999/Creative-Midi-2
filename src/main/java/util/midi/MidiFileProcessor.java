@@ -1,7 +1,6 @@
 package util.midi;
 
 import entity.midi.MidiEventInfo;
-import javafx.scene.paint.Color;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,37 +13,33 @@ import util.registry.Registry;
 import javax.sound.midi.*;
 import java.util.LinkedList;
 import java.util.Queue;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import static util.midi.EventKeyType.*;
 
 public class MidiFileProcessor {
     private static final Logger logger = LoggerFactory.getLogger(MidiFileProcessor.class);
 
-    private static int errors = 0;
-
     /**
      * Get instances of the 3 event processors
      */
-    private static MidiProcessor midiProcessor = MidiProcessor.getInstance();
-    private static MetaProcessor metaProcessor = MetaProcessor.getInstance();
-    private static SysexProcessor sysexProcessor = SysexProcessor.getInstance();
+    private static final MidiProcessor midiProcessor = MidiProcessor.getInstance();
+    private static final MetaProcessor metaProcessor = MetaProcessor.getInstance();
+    private static final SysexProcessor sysexProcessor = SysexProcessor.getInstance();
 
     @Getter
     private static Queue<MidiEventInfo> events = new LinkedList<>();
 
     /**
      * Process MIDI events in standard sequence
-     *
-     * @param sequence
      */
     public static void processMidi(Sequence sequence, String filename) {
-        errors = 0;
+        int errors;
+
         midiProcessor.setErrors(0);
         metaProcessor.setErrors(0);
         sysexProcessor.setErrors(0);
 
-        /**
+        /*
          * Create a new queue (i.e. a linked list) of events
          */
         events = new LinkedList<>();
@@ -58,31 +53,31 @@ public class MidiFileProcessor {
 
             // process all events in this track
             for (int i = 0; i < track.size(); i++) {
-                /**
+                /*
                  * We get a notification if the event is processed.
                  * Some events we don't want in the list (such as e.g. active sensing)
                  * if isProcessed == true we add it to the list
                  */
                 boolean isProcessed = false;
 
-                /**
+                /*
                  * get the event from the track
                  */
                 MidiEvent event = track.get(i);
 
-                /**
+                /*
                  * get the message of the event (=> from here we know of what the
                  * event is about)
                  */
                 MidiMessage message = event.getMessage();
 
-                /**
+                /*
                  * Convert the tick to target PPQ
                  */
                 long tick = MBTCalculator.convertTick(event.getTick());
                 MidiEventInfo midiEventInfo = new MidiEventInfo(tick, MBTCalculator.calculateMBT(tick), (trackNumber - 1), event);
 
-                /**
+                /*
                  * Here we are going to process the events by type
                  */
                 if (message instanceof ShortMessage midiMessage) {
@@ -104,7 +99,7 @@ public class MidiFileProcessor {
             }
         }
 
-        int errors = midiProcessor.getErrors() + metaProcessor.getErrors() + sysexProcessor.getErrors();
+        errors = midiProcessor.getErrors() + metaProcessor.getErrors() + sysexProcessor.getErrors();
         if ((errors > 0) && AppInfo.INSTANCE.isDebugMode()) {
             System.out.println("MIDI Error : " + midiProcessor.getErrors());
             System.out.println("META Error : " + metaProcessor.getErrors());

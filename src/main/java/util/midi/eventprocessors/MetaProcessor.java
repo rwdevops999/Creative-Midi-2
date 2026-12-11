@@ -34,7 +34,7 @@ public class MetaProcessor {
      *
      */
     private static final Map<ColorScheme.ColorKey, Color> colors = new HashMap<>();
-    private static final Map<String, String> MANUFACTUROR_REGISTRY = new HashMap<>();
+    private static final Map<String, String> MANUFACTURER_REGISTRY = new HashMap<>();
 
     static {
         // Global Color
@@ -53,24 +53,24 @@ public class MetaProcessor {
         ColorScheme.addColorsToScheme(colors);
 
         // --- 1-Byte Standard IDs ---
-        MANUFACTUROR_REGISTRY.put("01", "Sequential Circuits");
-        MANUFACTUROR_REGISTRY.put("04", "Moog Music");
-        MANUFACTUROR_REGISTRY.put("06", "Lexicon");
-        MANUFACTUROR_REGISTRY.put("41", "Roland Corporation");
-        MANUFACTUROR_REGISTRY.put("42", "Korg Inc.");
-        MANUFACTUROR_REGISTRY.put("43", "Yamaha Corporation");
-        MANUFACTUROR_REGISTRY.put("47", "Akai Professional");
+        MANUFACTURER_REGISTRY.put("01", "Sequential Circuits");
+        MANUFACTURER_REGISTRY.put("04", "Moog Music");
+        MANUFACTURER_REGISTRY.put("06", "Lexicon");
+        MANUFACTURER_REGISTRY.put("41", "Roland Corporation");
+        MANUFACTURER_REGISTRY.put("42", "Korg Inc.");
+        MANUFACTURER_REGISTRY.put("43", "Yamaha Corporation");
+        MANUFACTURER_REGISTRY.put("47", "Akai Professional");
 
         // --- 3-Byte Extended IDs (0x00XXXX) ---
-        MANUFACTUROR_REGISTRY.put("00000E", "Apple Inc.");
-        MANUFACTUROR_REGISTRY.put("000041", "Cakewalk / Twelve Tone Systems");
-        MANUFACTUROR_REGISTRY.put("00010B", "Propellerhead Software");
-        MANUFACTUROR_REGISTRY.put("00015B", "Steinberg Media Technologies");
-        MANUFACTUROR_REGISTRY.put("002011", "Gibson Guitar");
-        MANUFACTUROR_REGISTRY.put("00206B", "Arturia");
+        MANUFACTURER_REGISTRY.put("00000E", "Apple Inc.");
+        MANUFACTURER_REGISTRY.put("000041", "Cakewalk / Twelve Tone Systems");
+        MANUFACTURER_REGISTRY.put("00010B", "Propellerhead Software");
+        MANUFACTURER_REGISTRY.put("00015B", "Steinberg Media Technologies");
+        MANUFACTURER_REGISTRY.put("002011", "Gibson Guitar");
+        MANUFACTURER_REGISTRY.put("00206B", "Arturia");
 
         // --- Special IDs ---
-        MANUFACTUROR_REGISTRY.put("7D", "Educational / Research Use (Non-Commercial)");
+        MANUFACTURER_REGISTRY.put("7D", "Educational / Research Use (Non-Commercial)");
     }
 
     /**
@@ -83,8 +83,6 @@ public class MetaProcessor {
 
         midiEventInfo.setColor(getColor("meta"));
         midiEventInfo.setMessage(SysexToHexStringConvertor.convertToHexString(message.getMessage()));
-
-        String msg = SysexToHexStringConvertor.convertToHexString(message.getMessage());
 
         int type = message.getType();
         byte[] data = message.getData();
@@ -104,10 +102,7 @@ public class MetaProcessor {
             case 0x54 -> handleSMPTEOffset(data, midiEventInfo);
             case 0x58 -> handleTimeSignature(data, midiEventInfo);
             case 0x59 -> handleKeySignature(data, midiEventInfo);
-            case 0x7F -> {
-                handleSequencer(data, midiEventInfo);
-                result = true;
-            }
+            case 0x7F -> handleSequencer(data, midiEventInfo);
 
             default -> handleUnknowMessage(type, midiEventInfo);
         }
@@ -183,7 +178,6 @@ public class MetaProcessor {
 
         midiEventInfo.setDescription("Channel Prefix");
 
-        int prefix = data[0] & 0xFF;
         midiEventInfo.setComment(SysexToHexStringConvertor.convertToHexString(new byte[]{(byte)(data[0] & 0xFF)}));
     }
 
@@ -276,7 +270,7 @@ public class MetaProcessor {
 
         midiEventInfo.setDescription("Sequencer Data");
 
-        String manufacturerId = "";
+        String manufacturerId;
 
         // Determine Manufacturer ID (Standard MIDI Sysex/Meta Rules)
         if (data[0] != 0x00) {
@@ -284,22 +278,20 @@ public class MetaProcessor {
             manufacturerId = String.format("%02X", data[0] & 0xFF);
         } else if (data.length >= 3) {
             // 3-byte Manufacturer ID (starts with 0x00)
-            manufacturerId = String.format("%02X%02X%02X", ((data[0] & 0xFF) << 16), ((data[1] & 0xFF) << 8), (data[2] & 0xFF));
+//            manufacturerId = String.format("%02X%02X%02X", ((data[0] & 0xFF) << 16), ((data[1] & 0xFF) << 8), (data[2] & 0xFF));
+            manufacturerId = String.format("%02X%02X%02X", 0, ((data[1] & 0xFF) << 8), (data[2] & 0xFF));
         } else {
             midiEventInfo.setComment("Malformed Vendor Data");
             return;
         }
 
-        String vendorId = MANUFACTUROR_REGISTRY.getOrDefault(manufacturerId, "Unknown Manufacturer");
+        String vendorId = MANUFACTURER_REGISTRY.getOrDefault(manufacturerId, "Unknown Manufacturer");
         midiEventInfo.setComment(vendorId);
 
-        switch (manufacturerId) {
-            case "43":
-                handleYamahaMetaEvent(data, midiEventInfo);
-                break;
-            default:
-                System.out.println("Unknow Manufacturer Meta Event");
-                break;
+        if (manufacturerId.equals("43")) {
+            handleYamahaMetaEvent(data, midiEventInfo);
+        } else {
+            System.out.println("Unknow Manufacturer Meta Event");
         }
     }
 

@@ -248,7 +248,7 @@ public class MidiUtil {
         /**
          * parse the events from the file and put them in the custom sequence
          */
-        MidifileParser midiParser = new MidifileParser(midiFile);
+        MidiFileParser midiParser = new MidiFileParser(midiFile);
         /**
          * retrieve the custom sequence
          */

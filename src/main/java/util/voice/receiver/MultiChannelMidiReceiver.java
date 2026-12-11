@@ -13,16 +13,14 @@ import java.util.Map;
 
 import static util.Constants.CHANNEL_STYLE;
 
-import static util.Constants.CHANNEL_STYLE;
-
 public class MultiChannelMidiReceiver implements Receiver {
-    private MidiHelper midiHelper = MidiHelper.getInstance();
+    private final MidiHelper midiHelper = MidiHelper.getInstance();
 
     private Map<Integer, ChannelIndicator> indicators;
 
-    private boolean[] indicatorStatus = new boolean[16];
-    private boolean[] buttonStatus = new boolean[16];
-    private int[][] activeNotes = new int[16][128];
+    private final boolean[] indicatorStatus = new boolean[16];
+    private final boolean[] buttonStatus = new boolean[16];
+    private final int[][] activeNotes = new int[16][128];
 
     @Setter
     private Receiver keyboardReceiver;
@@ -49,7 +47,7 @@ public class MultiChannelMidiReceiver implements Receiver {
             return;
         }
 
-        // Bewaar welke noten momenteel lopen (ook als het kanaal gemute is)
+        // Keep track of which notes are playing (event if the channel is muted)
         if (command == ShortMessage.NOTE_ON) {
             activeNotes[channel][sm.getData1()] = sm.getData2();
         } else if (command == ShortMessage.NOTE_OFF) {
@@ -80,7 +78,7 @@ public class MultiChannelMidiReceiver implements Receiver {
             return;
         }
 
-        // Als het kanaal hiervoor uit stond (buttonStatus was false), herstart dan lopende noten
+        // If the channel was off (buttonStatus was false), restart the playing notes
         if (!buttonStatus[channel]) {
             buttonStatus[channel] = true;
             retriggerActiveNotes(channel, sm, timeStamp);
@@ -92,11 +90,7 @@ public class MultiChannelMidiReceiver implements Receiver {
 
         if (command == ShortMessage.NOTE_ON) {
             int velocity = sm.getData2();
-            if (velocity > 0) {
-                updateUIIndicator(targetIndicatorChannel, true);
-            } else {
-                updateUIIndicator(targetIndicatorChannel, false);
-            }
+            updateUIIndicator(targetIndicatorChannel, velocity > 0);
         } else if (command == ShortMessage.NOTE_OFF) {
             updateUIIndicator(targetIndicatorChannel, false);
         }

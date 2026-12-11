@@ -17,7 +17,7 @@ public class INSParser {
     private static final Logger logger = LoggerFactory.getLogger(INSParser.class);
 
     @Getter
-    private static INSParser instance = new INSParser();
+    private static final INSParser instance = new INSParser();
 
     private InsProvider provider;
     private File file;
@@ -30,11 +30,10 @@ public class INSParser {
     private String lastProcessedFile = null;
 
     public void startParsing(InsProvider provider, File file) {
-        this.provider = provider; // we can use the provider to find the linkedpatch in the MS2S file
+        this.provider = provider; // we can use the provider to find the linked patch in the MS2S file
         this.file = file;
 
         if (lastProcessedFile == null || !lastProcessedFile.equals(file.getName())) {
-            System.out.println("PARSING: " + file.getName());
             parse(this.file);
             lastProcessedFile = file.getName();
         }
@@ -45,10 +44,10 @@ public class INSParser {
     private List<Group> rootGroups = new ArrayList<>();
 
     @Getter
-    private Set<String> types = new HashSet<>();
+    private final Set<String> types = new HashSet<>();
 
     @Getter
-    private List<Patch> patches = new ArrayList<>();
+    private final List<Patch> patches = new ArrayList<>();
 
     @Getter
     private Group currentGroup = null;
@@ -96,13 +95,13 @@ public class INSParser {
                 currentGroup = group;
             } else if (line.startsWith("Patch")) {
                 int separator = line.indexOf("=");
-                String descr = line.substring(0, separator).trim();
-                int index = descr.indexOf("[");
-                int banknr = Integer.parseInt(descr.substring(index + 1, descr.indexOf("]")).trim());
+                String description = line.substring(0, separator).trim();
+                int index = description.indexOf("[");
+                int bankNr = Integer.parseInt(description.substring(index + 1, description.indexOf("]")).trim());
                 String groupName = line.substring(separator + 1).trim();
                 Group group = new Group(groupNr, groupName, currentGroup);
                 rootGroups.add(group);
-                CreatePatches(group, banks, groupName, banknr);
+                CreatePatches(group, banks, groupName, bankNr);
             } else if (line.contains("=")) {
                 int separator = line.indexOf("=");
                 int index = Integer.parseInt(line.substring(0, separator).trim());
@@ -112,12 +111,12 @@ public class INSParser {
         }
     }
 
-    private void CreatePatches(Group group, Map<String, String[]> banks, String bankName, int banknr) {
+    private void CreatePatches(Group group, Map<String, String[]> banks, String bankName, int bankNr) {
         if (banks.get(bankName) != null) {
             for (int pc = 0; pc < banks.get(bankName).length; pc++) {
                 if (banks.get(bankName)[pc] != null) {
-                    int msb = (banknr >> 7);
-                    int lsb = (banknr & 0x7F);
+                    int msb = (bankNr >> 7);
+                    int lsb = (bankNr & 0x7F);
 
                     String name = banks.get(bankName)[pc];
                     Patch linkedPatch = provider.findPatch(msb, lsb, pc);
@@ -130,7 +129,6 @@ public class INSParser {
                             numPatches++;
                         }
                     } else {
-                        System.out.println("Unmatched patch: " + name + "(" + msb + "," + lsb + "," + pc + ")");
                         unmatchedPatches++;
                     }
                 }

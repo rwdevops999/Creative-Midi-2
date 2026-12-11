@@ -50,7 +50,7 @@ public class SysexProcessor {
      * All these message are SYSEX messages
      */
     public boolean processMessage(SysexMessage message, MidiEventInfo midiEventInfo) {
-        boolean result = true;
+        boolean result;
 
         midiEventInfo.setRootEventKey(SYSEX);
 
@@ -63,12 +63,13 @@ public class SysexProcessor {
 
         String selector = ByteHelper.getAndStrip(sysex, 1);
 
-        result = switch (selector) {
-            case "F0" -> handleSysexMessage(sysex, midiEventInfo);
-            default -> handleUnknownSysexMessage(selector, midiEventInfo);
-        };
+        if (selector.equals("F0")) {
+            result = handleSysexMessage(sysex, midiEventInfo);
+        } else {
+            result = handleUnknownSysexMessage(selector, midiEventInfo);
+        }
 
-        return true;
+        return result;
     }
 
     /*
@@ -94,7 +95,7 @@ public class SysexProcessor {
      * FO 7F...
      */
     private boolean handleUniversalRealTimeMessage(StringBuilder sysex, MidiEventInfo midiEventInfo) {
-        boolean result = false;
+        boolean result;
 
         // skip the XN bytes
         ByteHelper.getAndStrip(sysex, 1);
@@ -108,7 +109,7 @@ public class SysexProcessor {
             case "04 05" -> handleReverbChorusParameter(sysex, midiEventInfo);
             case "09 01" -> handleChannelPressure(sysex, midiEventInfo);
             case "09 03" -> handleControlChange(sysex, midiEventInfo);
-            case "0A 01" -> handleKeybasedInstrumentControl(sysex, midiEventInfo);
+            case "0A 01" -> handleKeyBasedInstrumentControl(sysex, midiEventInfo);
             default -> handleUnknowUniversalRealTimeMessage(selector, midiEventInfo);
         };
 
@@ -175,15 +176,15 @@ public class SysexProcessor {
      * F0 7F XN 04 05...
      */
     private boolean handleReverbChorusParameter(StringBuilder sysex, MidiEventInfo midiEventInfo) {
-        boolean result = true;
+        boolean result;
 
         // Strip the 01 01 01 01
         ByteHelper.getAndStrip(sysex, 4);
 
         String selector = ByteHelper.getAndStrip(sysex, 1);
         result = switch (selector) {
-            case "01" -> handleReverbParameter(sysex, midiEventInfo);
-            case "02" -> handleChorusParameter(sysex, midiEventInfo);
+            case "01" -> handleReverbParameter(midiEventInfo);
+            case "02" -> handleChorusParameter(midiEventInfo);
             default -> handleUnknownEffectParameter(selector, midiEventInfo);
         };
 
@@ -193,7 +194,7 @@ public class SysexProcessor {
     /**
      * F0 7F XN 04 05 01 01 01 01 01 ...
      */
-    private boolean handleReverbParameter(StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleReverbParameter(MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setEventEventKey(SYSEX_REVERB_PARAMETER);
@@ -205,7 +206,7 @@ public class SysexProcessor {
     /**
      * F0 7F XN 04 05 01 01 01 01 02 ...
      */
-    private boolean handleChorusParameter(StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleChorusParameter(MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setEventEventKey(SYSEX_CHORUS_PARAMETER);
@@ -247,11 +248,11 @@ public class SysexProcessor {
     /**
      * F0 7F XN 0A 01...
      */
-    private boolean handleKeybasedInstrumentControl(StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleKeyBasedInstrumentControl(StringBuilder sysex, MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setEventEventKey(SYSEX_KEYBASED_INSTRUMENT_CONTROL);
-        midiEventInfo.setDescription("Keybased Instrument Control");
+        midiEventInfo.setDescription("KeyBased Instrument Control");
 
         int midiChannel = Integer.parseInt(ByteHelper.getAndStrip(sysex,1), 16) & 0x0F;
         midiEventInfo.setChannel(midiChannel+1);
@@ -266,7 +267,7 @@ public class SysexProcessor {
      * FO 7E...
      */
     private boolean handleUniversalNonRealTimeMessage(StringBuilder sysex, MidiEventInfo midiEventInfo) {
-        boolean result = false;
+        boolean result;
 
         // skip the XN bytes
         ByteHelper.getAndStrip(sysex, 1);
@@ -274,10 +275,10 @@ public class SysexProcessor {
         String selector = ByteHelper.getAndStrip(sysex, 2);
 
         result = switch (selector) {
-            case "09 01" -> handleGM1SystemOn(sysex, midiEventInfo);
-            case "09 03" -> handleGM2SystemOn(sysex, midiEventInfo);
-            case "09 02" -> handleGeneralMidiSystemOff(sysex, midiEventInfo);
-            case "08 08" -> handleScaleOctaveTuning(sysex, midiEventInfo);
+            case "09 01" -> handleGM1SystemOn(midiEventInfo);
+            case "09 03" -> handleGM2SystemOn(midiEventInfo);
+            case "09 02" -> handleGeneralMidiSystemOff(midiEventInfo);
+            case "08 08" -> handleScaleOctaveTuning(midiEventInfo);
             default -> handleUnknowUniversalNonRealTimeMessage(selector, midiEventInfo);
         };
 
@@ -287,7 +288,7 @@ public class SysexProcessor {
     /**
      * F0 7E XN 09 01...
      */
-    private boolean handleGM1SystemOn(StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleGM1SystemOn(MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setEventEventKey(SYSEX_GM1_SYSTEM_ON);
@@ -299,7 +300,7 @@ public class SysexProcessor {
     /**
      * F0 7E XN 09 03...
      */
-    private boolean handleGM2SystemOn(StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleGM2SystemOn(MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setEventEventKey(SYSEX_GM2_SYSTEM_ON);
@@ -311,7 +312,7 @@ public class SysexProcessor {
     /**
      * F0 7E XN 09 02...
      */
-    private boolean handleGeneralMidiSystemOff(StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleGeneralMidiSystemOff(MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setEventEventKey(SYSEX_GM_SYSTEM_OFF);
@@ -323,7 +324,7 @@ public class SysexProcessor {
     /**
      * F0 7E XN 08 08...
      */
-    private boolean handleScaleOctaveTuning(StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleScaleOctaveTuning(MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setEventEventKey(SYSEX_SCALE_OCTAVE_TUNING);
@@ -336,12 +337,12 @@ public class SysexProcessor {
      * FO 43(or 41)...
      */
     private boolean handleManufacturerMessage(String selector, StringBuilder sysex, MidiEventInfo midiEventInfo) {
-        boolean result = false;
+        boolean result;
 
         result = switch (selector) {
             case "43" -> handleYamahaMessage(sysex, midiEventInfo);
-            case "42" -> handleKorgMessage(sysex, midiEventInfo);
-            case "41" -> handleRolandMessage(sysex, midiEventInfo);
+            case "42" -> handleKorgMessage(midiEventInfo);
+            case "41" -> handleRolandMessage(midiEventInfo);
             default -> handleUnknowManufacturerMessage(selector, midiEventInfo);
         };
 
@@ -351,7 +352,7 @@ public class SysexProcessor {
     /*
      * FO 41...
      */
-    private boolean handleRolandMessage(StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleRolandMessage(MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setDescription("Roland Message");
@@ -363,7 +364,7 @@ public class SysexProcessor {
     /*
      * FO 42...
      */
-    private boolean handleKorgMessage(StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleKorgMessage(MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setDescription("Korg Message");
@@ -376,7 +377,7 @@ public class SysexProcessor {
      * FO 43...
      */
     private boolean handleYamahaMessage(StringBuilder sysex, MidiEventInfo midiEventInfo) {
-        boolean result = true;
+        boolean result;
 
         String selector = ByteHelper.getAndStrip(sysex, 1);
 
@@ -410,14 +411,14 @@ public class SysexProcessor {
      * FO 43 7E...
      */
     private boolean handleYamahaControls(StringBuilder sysex, MidiEventInfo midiEventInfo) {
-        boolean result = true;
+        boolean result;
 
         String selector = ByteHelper.getAndStrip(sysex, 2);
         result = switch (selector) {
             case "00" -> handleSectionControl(sysex, midiEventInfo);
             case "01" -> handleTempoControl(sysex, midiEventInfo);
-            case "02" -> handleChordControlType1(sysex, midiEventInfo);
-            case "03" -> handleChordControlType2(sysex, midiEventInfo);
+            case "02" -> handleChordControlType1(midiEventInfo);
+            case "03" -> handleChordControlType2(midiEventInfo);
             default -> handleUnknownYamahaControl(selector, midiEventInfo);
         };
 
@@ -500,7 +501,7 @@ public class SysexProcessor {
     /*
      * FO 43 7E 02...
      */
-    private boolean handleChordControlType1(StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleChordControlType1(MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setEventEventKey(SYSEX_CHORD_CONTROL_1);
@@ -512,7 +513,7 @@ public class SysexProcessor {
     /*
      * FO 43 7E 03...
      */
-    private boolean handleChordControlType2(StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleChordControlType2(MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setEventEventKey(SYSEX_CHORD_CONTROL_2);
@@ -524,7 +525,7 @@ public class SysexProcessor {
      * FO 43 73...
      */
     private boolean handleYamahaSystemMessages(StringBuilder sysex, MidiEventInfo midiEventInfo) {
-        boolean result = true;
+        boolean result;
 
         /*
          * Skip the 01 byte
@@ -535,8 +536,8 @@ public class SysexProcessor {
 
         result = switch (selector) {
             case "52" -> handleScaleMessages(sysex, midiEventInfo);
-            case "02" -> handleInternalClock(sysex, midiEventInfo);
-            case "03" -> handleExternalClock(sysex, midiEventInfo);
+            case "02" -> handleInternalClock(midiEventInfo);
+            case "03" -> handleExternalClock(midiEventInfo);
             case "51" -> handleStyleMessages(sysex, midiEventInfo);
             case "1F" -> handleGuideMessages(sysex, midiEventInfo);
             case "50" -> handleScoreMessages(sysex, midiEventInfo);
@@ -550,7 +551,7 @@ public class SysexProcessor {
      * FO 43 73 01 52...
      */
     private boolean handleScaleMessages(StringBuilder sysex, MidiEventInfo midiEventInfo) {
-        boolean result = true;
+        boolean result;
 
         /*
          * Skip the 2F 02 bytes
@@ -572,12 +573,12 @@ public class SysexProcessor {
      * FO 43 73 01 73 2F 02 (00/01)...
      */
     private boolean handleScaleTuningMessages(String type, StringBuilder sysex, MidiEventInfo midiEventInfo) {
-        boolean result = true;
+        boolean result;
 
         String selector = ByteHelper.getAndStrip(sysex, 1);
 
         result = switch (selector) {
-            case "40" -> handleScaleTuning(type, sysex, midiEventInfo);
+            case "40" -> handleScaleTuning(type, midiEventInfo);
             case "4D" -> handleScaleTuningBaseNote(type, sysex, midiEventInfo);
             case "4F" -> {
                 midiEventInfo.setEventEventKey(SYSEX_TUNING_PART);
@@ -618,7 +619,7 @@ public class SysexProcessor {
     /*
      * FO 43 73 01 73 2F 02 (00/01) 40...
      */
-    private boolean handleScaleTuning(String type, StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleScaleTuning(String type, MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setEventEventKey(SYSEX_SCALE_TUNING);
@@ -655,7 +656,7 @@ public class SysexProcessor {
     /*
      * FO 43 73 01 02...
      */
-    private boolean handleInternalClock(StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleInternalClock(MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setEventEventKey(SYSEX_INTERNAL_CLOCK);
@@ -667,7 +668,7 @@ public class SysexProcessor {
     /*
      * FO 43 73 01 03...
      */
-    private boolean handleExternalClock(StringBuilder sysex, MidiEventInfo midiEventInfo) {
+    private boolean handleExternalClock(MidiEventInfo midiEventInfo) {
         boolean result = true;
 
         midiEventInfo.setEventEventKey(SYSEX_EXTERNAL_CLOCK);
@@ -680,7 +681,7 @@ public class SysexProcessor {
      * FO 43 73 01 51...
      */
     private boolean handleStyleMessages(StringBuilder sysex, MidiEventInfo midiEventInfo) {
-        boolean result = true;
+        boolean result;
 
         String selector = ByteHelper.getAndStrip(sysex, 3);
         result = switch (selector) {
@@ -699,9 +700,7 @@ public class SysexProcessor {
                 midiEventInfo.setDescription("Style change");
                 yield true;
             }
-            default -> {
-                yield handleUnknownStyleMessage(selector, midiEventInfo);
-            }
+            default -> handleUnknownStyleMessage(selector, midiEventInfo);
         };
 
         return result;
@@ -746,21 +745,13 @@ public class SysexProcessor {
      * FO 43 73 01 50...
      */
     private boolean handleScoreMessages(StringBuilder sysex, MidiEventInfo midiEventInfo) {
-        boolean result = true;
+        boolean result;
 
         String selector = ByteHelper.getAndStrip(sysex, 3);
         result = switch (selector) {
             case "19 00 00" -> {
                 midiEventInfo.setEventEventKey(SYSEX_SONG_CONTROL);
                 midiEventInfo.setDescription("Audio Song Control");
-
-                String mode = ByteHelper.getAndStrip(sysex, 1);
-                String modeName = switch (mode) {
-                    case "00" -> "Start";
-                    case "01" -> "Stop";
-                    case "02" -> "Pause";
-                    default -> "-";
-                };
 
                 yield true;
             }
@@ -987,7 +978,7 @@ public class SysexProcessor {
      * FO 43 1n...
      */
     private boolean handleYamahaXGParameterChange(StringBuilder sysex, MidiEventInfo midiEventInfo) {
-        boolean result = true;
+        boolean result;
 
         // Skip byte 4C
         ByteHelper.getAndStrip(sysex, 1);

@@ -29,7 +29,7 @@ public class MBTCalculator {
 
     /**
      * convert tick to targetPPQ
-     * was orginal Math.round(tick * ppqScalingFactor)
+     * was original Math.round(tick * ppqScalingFactor)
      */
     public static long convertTick(long tick) {
         return tick;

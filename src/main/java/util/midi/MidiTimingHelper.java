@@ -94,13 +94,4 @@ public class MidiTimingHelper {
         }
         return 0L;
     }
-
-    /**
-     * Scales a sequenceTick (in sequence.getResolution()) to tableTick (in targetPpq).
-     */
-    public static long sequenceTickToTableTick(Sequence sequence, long sequenceTick, int targetPpq) {
-        int seqPpq = sequence.getResolution();
-        if (seqPpq == targetPpq) return sequenceTick;
-        return Math.round((double) sequenceTick * targetPpq / seqPpq);
-    }
 }

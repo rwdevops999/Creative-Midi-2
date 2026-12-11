@@ -23,7 +23,7 @@ import static util.app.colors.ColorScheme.getColor;
 public class MidiHelper {
     private static final Logger logger = LoggerFactory.getLogger(MidiHelper.class);
 
-    private DeviceInfo dev = null;
+    private final DeviceInfo dev;
 
     @Getter
     private static final MidiHelper instance = new MidiHelper();
@@ -49,8 +49,7 @@ public class MidiHelper {
         listen.put(CHANNEL_STYLE, new SimpleBooleanProperty(true));
     }
 
-    public boolean sendAsMidi(DeviceInfo dev, int channel, Patch patch) {
-        boolean result = true;
+    public void sendAsMidi(DeviceInfo dev, int channel, Patch patch) {
         List<Midi> midiList = new ArrayList<>();
 
         try {
@@ -66,10 +65,7 @@ public class MidiHelper {
             midiWriter.sendBulk(dev, midiList);
         } catch (InvalidMidiDataException | MidiUnavailableException e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
-            result = false;
         }
-
-         return result;
     }
 
     public void soundOff(int channel) {

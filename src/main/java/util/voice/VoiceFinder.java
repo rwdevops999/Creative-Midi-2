@@ -7,7 +7,7 @@ import util.app.AppInfo;
 import java.util.*;
 
 public class VoiceFinder {
-    private static AppInfo appInfo = AppInfo.INSTANCE;
+    private static final AppInfo appInfo = AppInfo.INSTANCE;
 
     public static List<Patch> findVoice(String voiceToFind) {
         List<Patch> result = new ArrayList<>();
@@ -130,20 +130,6 @@ public class VoiceFinder {
 
             if (! group.getGroups().isEmpty()) {
                 result.addAll(getVoicesOfGroups(group.getGroups()));
-            }
-        }
-
-        return result;
-    }
-
-    public static List<Patch> getVoices(List<Group> groups) {
-        List<Patch> result = new ArrayList<>();
-
-        for (Group group : groups) {
-            result.addAll(group.getPatches());
-
-            if (! group.getGroups().isEmpty()) {
-                result.addAll(getVoices(group.getGroups()));
             }
         }
 

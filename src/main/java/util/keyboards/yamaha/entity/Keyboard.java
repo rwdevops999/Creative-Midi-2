@@ -13,17 +13,9 @@ import java.util.List;
 
 public class Keyboard {
     @Getter
-    private List<KbDrive> drives;
-
-    @Setter
-    private boolean hasUsbDrive;
+    private final List<KbDrive> drives;
 
     public Keyboard() {
-        hasUsbDrive = false;
         drives = new ArrayList<>();
-    }
-
-    public boolean hasUsbDrive() {
-        return hasUsbDrive;
     }
 }

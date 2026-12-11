@@ -5,9 +5,6 @@ import util.keyboards.yamaha.entity.*;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,7 +39,7 @@ public class KbUtil {
             result = result.substring(1);
         }
 
-        if (FilenameUtils.getExtension(result).equals("")) {
+        if (FilenameUtils.getExtension(result).isEmpty()) {
             KbFolder folder = new KbFolder(result);
             entity.getFolders().add(folder);
         } else {
@@ -83,41 +80,6 @@ public class KbUtil {
     }
 
     /**
-     * Decodes Yamaha 7-in-8 SysEx payload bytes back into a readable String.
-     *
-     * Example: "00 31 3A 5C 56 4F 49 43 00 45 5C 2A 2E 2A" -> "1:\\VOICE\\*.*"
-     */
-    public static String bytesToChars(byte[] encodedBytes) {
-        if (encodedBytes == null || encodedBytes.length == 0) {
-            return "";
-        }
-
-        ByteArrayOutputStream decoded = new ByteArrayOutputStream();
-
-        for (int i = 0; i < encodedBytes.length; i += 8) {
-            int msbFlag = encodedBytes[i] & 0xFF;
-
-            for (int j = 0; j < 7 && (i + 1 + j) < encodedBytes.length; j++) {
-                int dataByte = encodedBytes[i + 1 + j] & 0x7F;
-
-                // Restore bit 7 (0x80) if the corresponding flag bit is set
-                if ((msbFlag & (1 << (6 - j))) != 0) {
-                    dataByte |= 0x80;
-                }
-
-                // Stop if a 0x00 null terminator is reached
-                if (dataByte == 0x00) {
-                    break;
-                }
-
-                decoded.write(dataByte);
-            }
-        }
-
-        return new String(decoded.toByteArray(), StandardCharsets.ISO_8859_1);
-    }
-
-    /**
      * Formats a byte array as an uppercase space-separated hex string.
      */
     public static String toHexString(byte[] bytes) {
@@ -132,8 +94,6 @@ public class KbUtil {
     /**
      *
      * @param path e.g. 1:\\VOICE\\*.*
-     *
-     * @return
      */
     public static byte[] buildDirRequestSysEx(byte[] sysexStart, String path) {
         byte[] encodedPath = charsToBytes(path);
@@ -148,8 +108,8 @@ public class KbUtil {
         ByteArrayOutputStream packet = new ByteArrayOutputStream();
 
 
-        for (int i = 0; i < sysexStart.length; i++) {
-            packet.write(sysexStart[i]);
+        for (byte b : sysexStart) {
+            packet.write(b);
         }
 
         // Dynamic 2-byte length
@@ -185,21 +145,4 @@ public class KbUtil {
         return files;
     }
 
-    public static String createUniqueName(Path styleFile, String extension) {
-        String filename = styleFile.getFileName().toString();
-
-        int dot = filename.lastIndexOf('.');
-        String baseName = dot > 0
-                ? filename.substring(0, dot)
-                : filename;
-
-        // Keep the filename compatible with our ASCII encoder.
-        baseName = baseName.replaceAll("[^A-Za-z0-9_-]", "_");
-
-        String timestamp = LocalDateTime.now().format(
-                DateTimeFormatter.ofPattern("yyMMdd_HHmmss")
-        );
-
-        return baseName + "_" + timestamp + extension;
-    }
 }

@@ -221,7 +221,7 @@ public class FileHandlerPane extends HBox {
                         .hideAfter(Duration.seconds(3)) // Automatically hides after 5 seconds
                         .position(Pos.TOP_LEFT)     // Set corner position on screen
                         .showInformation();
-                AppInfo.INSTANCE.setMidifileChanged(false);
+                AppInfo.INSTANCE.setMidiFileChanged(false);
             } catch (Exception e) {
                 logger.error("Exception. CAUSE {}", e.getMessage());
             }

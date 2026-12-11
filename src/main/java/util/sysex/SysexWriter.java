@@ -5,12 +5,8 @@ import entity.sysex.Sysex;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import util.app.AppInfo;
-import util.communication.CommunicationType;
-import util.registry.CommunicationMessage;
 
 import javax.sound.midi.InvalidMidiDataException;
-import javax.sound.midi.MidiDevice;
 import javax.sound.midi.MidiUnavailableException;
 import javax.sound.midi.SysexMessage;
 

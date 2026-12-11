@@ -3,6 +3,7 @@ package util.app;
 import entity.device.DeviceInfo;
 import entity.playlist.Song;
 import entity.sysex.Sysex;
+import entity.voice.KeyboardVoice;
 import javafx.concurrent.Service;
 import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
@@ -46,6 +47,9 @@ public enum AppInfo {
         @Getter
         @Setter
         private DeviceInfo selectedDevice;
+
+        @Setter
+        private KeyboardVoice keyboardVoice;
 
         // Add your properties and methods here
         @Getter

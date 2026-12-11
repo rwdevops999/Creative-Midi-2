@@ -210,7 +210,7 @@ public class FileEditorPane extends VBox {
             getEventListEditorPane().getEventListPane().updateSequence(currentSequence);
             executeFiltering();
 
-            AppInfo.INSTANCE.setMidifileChanged(true);
+            AppInfo.INSTANCE.setMidiFileChanged(true);
 
             midiFileHasChangedCallback();
         });
@@ -440,11 +440,11 @@ public class FileEditorPane extends VBox {
     }
 
     private final EventHandler handler = event -> {
-        if (AppInfo.INSTANCE.isMidifileChanged()) {
+        if (AppInfo.INSTANCE.isMidiFileChanged()) {
             if (DialogFactory.getInstance().renderConfirmationDialog("Midi File Changed", "Midi file has changed. Save?")) {
                 getEventListEditorPane().getEventListPane().saveMidiFile();
 
-                AppInfo.INSTANCE.setMidifileChanged(false);
+                AppInfo.INSTANCE.setMidiFileChanged(false);
             }
         }
     };
@@ -575,7 +575,7 @@ public class FileEditorPane extends VBox {
                 getEventListEditorPane().getEventListPane().updateSequence(currentSequence);
                 executeFiltering();
 
-                AppInfo.INSTANCE.setMidifileChanged(true);
+                AppInfo.INSTANCE.setMidiFileChanged(true);
 
                 midiFileHasChangedCallback();
             } catch (InvalidMidiDataException ex) {
@@ -587,7 +587,7 @@ public class FileEditorPane extends VBox {
     private void removeAllChordEvents() {
         if (removeChordEvents(currentSequence, currentEvents)) {
             executeFiltering();
-            AppInfo.INSTANCE.setMidifileChanged(true);
+            AppInfo.INSTANCE.setMidiFileChanged(true);
 
             midiFileHasChangedCallback();
 
@@ -598,7 +598,7 @@ public class FileEditorPane extends VBox {
     public void removeAllLyricEvents() {
         if (removeLyricEvents(currentSequence, currentEvents)) {
             executeFiltering();
-            AppInfo.INSTANCE.setMidifileChanged(true);
+            AppInfo.INSTANCE.setMidiFileChanged(true);
 
             midiFileHasChangedCallback();
 
@@ -609,7 +609,7 @@ public class FileEditorPane extends VBox {
     public void removeAllVolumeEvents() {
         if (removeVolumeEvents(currentSequence, currentEvents)) {
             executeFiltering();
-            AppInfo.INSTANCE.setMidifileChanged(true);
+            AppInfo.INSTANCE.setMidiFileChanged(true);
 
             midiFileHasChangedCallback();
 
@@ -705,7 +705,7 @@ public class FileEditorPane extends VBox {
                 getEventListEditorPane().getEventListPane().updateSequence(currentSequence);
                 executeFiltering();
 
-                AppInfo.INSTANCE.setMidifileChanged(true);
+                AppInfo.INSTANCE.setMidiFileChanged(true);
 
                 midiFileHasChangedCallback();
                 removeAllLyricsMenuItemDisable.set(!hasLyricEvents(currentSequence));
@@ -811,7 +811,7 @@ public class FileEditorPane extends VBox {
                 getEventListEditorPane().getEventListPane().updateSequence(currentSequence);
                 executeFiltering();
 
-                AppInfo.INSTANCE.setMidifileChanged(true);
+                AppInfo.INSTANCE.setMidiFileChanged(true);
 
                 midiFileHasChangedCallback();
                 removeAllVolumeMenuItemDisable.set(!hasVolumeEvents(currentSequence));

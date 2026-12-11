@@ -5,7 +5,6 @@ import org.slf4j.LoggerFactory;
 import util.keyboards.yamaha.entity.KbDrive;
 import util.keyboards.yamaha.entity.Keyboard;
 
-import javax.sound.midi.MidiUnavailableException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,9 +14,9 @@ import java.util.function.BiConsumer;
 public class StyleUploader implements AutoCloseable {
     private static final Logger logger = LoggerFactory.getLogger(StyleUploader.class);
 
-    private static KbCommunication kbComm = KbCommunication.getInstance();
+    private static final KbCommunication kbComm = KbCommunication.getInstance();
 
-    public void upload(Path fileOnDisk, String destinationName, BiConsumer<Integer, Integer> progressCallback) throws MidiUnavailableException {
+    public void upload(Path fileOnDisk, String destinationName, BiConsumer<Integer, Integer> progressCallback) {
         try {
             kbComm.checkCommunication();
             kbComm.identity();

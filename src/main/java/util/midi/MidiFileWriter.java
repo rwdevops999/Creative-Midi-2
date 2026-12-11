@@ -19,7 +19,7 @@ public class MidiFileWriter {
             write16BitInt(fos, sequence.getTracks().length);
             write16BitInt(fos, sequence.getResolution());
 
-            // 2. write the track chuks (MTrk)
+            // 2. write the track chunks (MTrk)
             for (Track track : sequence.getTracks()) {
                 java.io.ByteArrayOutputStream trackBuffer = new java.io.ByteArrayOutputStream();
                 long previousTick = 0;
@@ -91,7 +91,7 @@ public class MidiFileWriter {
         fos.write(bytes);
     }
 
-    private void writeVariableLengthInt(java.io.ByteArrayOutputStream stream, long value) throws IOException {
+    private void writeVariableLengthInt(java.io.ByteArrayOutputStream stream, long value) {
         long buffer = value & 0x7F;
         while ((value >>= 7) > 0) {
             buffer <<= 8;
