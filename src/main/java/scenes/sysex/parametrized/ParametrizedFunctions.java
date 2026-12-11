@@ -8,7 +8,7 @@ import java.util.List;
 
 public class ParametrizedFunctions {
     @Getter
-    private static List<NameEntity> paraFunctions = new ArrayList<>();
+    private static final List<NameEntity> paraFunctions = new ArrayList<>();
 
     static {
         paraFunctions.add(new TempoFunction("Tempo"));

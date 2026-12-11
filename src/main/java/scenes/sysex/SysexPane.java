@@ -2,8 +2,6 @@ package scenes.sysex;
 
 import entity.NameEntity;
 import entity.playlist.Song;
-import entity.sysex.Sysex;
-import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import org.slf4j.Logger;
@@ -18,7 +16,7 @@ import java.util.function.BiConsumer;
 public class SysexPane extends BorderPane {
     private static final Logger logger = LoggerFactory.getLogger(SysexPane.class);
 
-    private StateMachine stateMachine = StateMachine.getInstance();
+    private final StateMachine stateMachine = StateMachine.getInstance();
 
     public SysexPane() {
         super();

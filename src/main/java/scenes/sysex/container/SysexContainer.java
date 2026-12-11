@@ -1,16 +1,9 @@
 package scenes.sysex.container;
 
-import app.CreativeApp;
-import com.fasterxml.jackson.annotation.JsonFilter;
-import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
-import com.fasterxml.jackson.databind.ser.impl.SimpleBeanPropertyFilter;
-import com.fasterxml.jackson.databind.ser.impl.SimpleFilterProvider;
 import entity.NameEntity;
 import entity.sysex.Sysex;
 import lombok.Getter;
@@ -25,10 +18,8 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static util.properties.PropertyKeys.SYSEX_DIR;
 import static util.properties.PropertyKeys.SYSEX_FILENAME;
@@ -37,7 +28,7 @@ public class SysexContainer {
     private static final Logger logger = LoggerFactory.getLogger(SysexContainer.class);
 
     @Getter
-    private static SysexContainer instance = new SysexContainer();
+    private static final SysexContainer instance = new SysexContainer();
 
     @Getter
     private List<Sysex> sysexList;
@@ -49,7 +40,6 @@ public class SysexContainer {
                 .enable(SerializationFeature.INDENT_OUTPUT)
                 .build();
 
-        // INGEBOUWD & VEILIG: Verwijdert alle nulls en lege strings ("") globally!
         mapper.setSerializationInclusion(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY);
 
         sysexList = new ArrayList<>();
@@ -92,7 +82,7 @@ public class SysexContainer {
         try {
             File file = new File(sysexFile);
             mapperExport.writeValue(file, sysexList);
-            AppNotifications.showNotification("Sysex export", "sysexfile written to: " + sysexFile);
+            AppNotifications.showNotification("Sysex export", "sysex file written to: " + sysexFile);
         } catch (Exception e) {
             logger.error("Exception: CAUSE: {}", e.getMessage());
         }

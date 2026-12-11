@@ -4,11 +4,9 @@ import entity.NameEntity;
 import entity.sysex.Sysex;
 import fx.dialog.DialogFactory;
 import javafx.scene.layout.Pane;
-import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.app.AppInfo;
-import util.midi.MidiWriter;
 import util.registry.Registry;
 import util.sysex.SysexWriter;
 

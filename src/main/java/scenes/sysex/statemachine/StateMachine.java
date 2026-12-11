@@ -17,13 +17,6 @@ public class StateMachine {
         handleStateChange(state, false);
     }
 
-    private StateMachine(boolean executeOn) {
-        this();
-
-        state = States.IDLE;
-        handleStateChange(state, executeOn);
-    }
-
     public void setState(States state, boolean executeOn) {
         this.state = state;
         handleStateChange(state, executeOn);
@@ -37,7 +30,7 @@ public class StateMachine {
             }
 
             switch (state) {
-                case IDLE:
+                case IDLE, NEW:
                     actionsPane.showButton("New", true);
                     break;
                 case ADD:
@@ -49,9 +42,6 @@ public class StateMachine {
                     actionsPane.showButton("Delete", true);
                     actionsPane.showButton("Update", true);
                     actionsPane.showButtonNames("Execute", "Stop", "Play");
-                    break;
-                case NEW:
-                    actionsPane.showButton("New", true);
                     break;
                 case SELECT:
                     actionsPane.showButton("New", true);

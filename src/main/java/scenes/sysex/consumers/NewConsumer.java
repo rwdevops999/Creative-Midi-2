@@ -3,11 +3,9 @@ package scenes.sysex.consumers;
 import entity.NameEntity;
 import entity.sysex.Sysex;
 import javafx.scene.layout.Pane;
-import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.SceneActionsPane;
-import scenes.sysex.SysexListPane;
 import scenes.sysex.SysexPane;
 import scenes.sysex.statemachine.States;
 

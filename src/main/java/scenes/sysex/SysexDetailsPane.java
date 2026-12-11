@@ -15,7 +15,6 @@ import scenes.sysex.statemachine.States;
 import util.app.AppInfo;
 
 import static util.Util.*;
-import static util.app.colors.ColorScheme.getColor;
 
 public class SysexDetailsPane extends VBox {
     private static final Logger logger = LoggerFactory.getLogger(SysexDetailsPane.class);
@@ -43,10 +42,10 @@ public class SysexDetailsPane extends VBox {
         buildPane();
     }
 
-    private StringProperty dsName = new SimpleStringProperty();
-    private StringProperty dsSysex = new SimpleStringProperty();
-    private BooleanProperty dsParametrized = new SimpleBooleanProperty();
-    private ObjectProperty<NameEntity> dsFunction = new SimpleObjectProperty<>();
+    private final StringProperty dsName = new SimpleStringProperty();
+    private final StringProperty dsSysex = new SimpleStringProperty();
+    private final BooleanProperty dsParametrized = new SimpleBooleanProperty();
+    private final ObjectProperty<NameEntity> dsFunction = new SimpleObjectProperty<>();
 
     private void buildPane() {
         logger.debug("Building {}", getId());

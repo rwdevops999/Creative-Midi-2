@@ -2,14 +2,11 @@ package scenes.sysex.consumers;
 
 import entity.NameEntity;
 import entity.sysex.Sysex;
-import entity.sysex.SysexContent;
 import fx.dialog.DialogFactory;
 import javafx.scene.layout.Pane;
-import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.SceneActionsPane;
-import scenes.sysex.SysexDetailsPane;
 import scenes.sysex.SysexPane;
 import scenes.sysex.container.SysexContainer;
 
