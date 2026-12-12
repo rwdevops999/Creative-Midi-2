@@ -153,7 +153,10 @@ public class VoicePlayPane extends HBox {
                     DialogFactory.getInstance().renderErrorDialog("No device selected");
                     playBtn.setSelected(false);
                 } else {
-                    if (midiPlayer.getMidiEvents() != null && ! midiPlayer.getMidiEvents().isEmpty()) {
+                    if (midiPlayer.getMidiEvents() == null || midiPlayer.getMidiEvents().isEmpty()) {
+                        DialogFactory.getInstance().renderInformationDialog("No MIDI selected");
+                        playBtn.setSelected(false);
+                    } else {
                         if (dsValue.get() != null) {
                             MidiEventInfo event = (MidiEventInfo)dsValue.get();
                             if (dsLoop.get()) {
@@ -164,9 +167,6 @@ public class VoicePlayPane extends HBox {
                         } else {
                             midiPlayer.play();
                         }
-                    } else {
-                        DialogFactory.getInstance().renderInformationDialog("No MIDI selected");
-                        playBtn.setSelected(false);
                     }
                 }
             }
