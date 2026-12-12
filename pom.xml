@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://apache.org"
          xmlns:xsi="http://w3.org"
-         xsi:schemaLocation="http://apache.org http://apache.org
-http://apache.org ">
+         xsi:schemaLocation="http://apache.org http://apache.org">
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>org.rudiwelter</groupId>
@@ -37,11 +36,12 @@ http://apache.org ">
             <scope>compile</scope>
         </dependency>
 
-        <!-- loading midi devices under MAC -->
+        <!-- loading midi devices under MAC (compile-only for Windows) -->
         <dependency>
             <groupId>uk.co.xfactory-librarians</groupId>
             <artifactId>coremidi4j</artifactId>
             <version>1.6</version>
+            <scope>provided</scope>
         </dependency>
 
         <!-- for additional javafx functionality -->
@@ -59,7 +59,7 @@ http://apache.org ">
             <scope>compile</scope>
         </dependency>
 
-        <!-- Source: https://mvnrepository.com -->
+        <!-- ikonli icon packs -->
         <dependency>
             <groupId>org.kordamp.ikonli</groupId>
             <artifactId>ikonli-javafx</artifactId>
@@ -85,15 +85,13 @@ http://apache.org ">
             <scope>compile</scope>
         </dependency>
 
-        <!-- Source: https://mvnrepository.com -->
+        <!-- jackson json -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-core</artifactId>
             <version>2.22.4</version>
             <scope>compile</scope>
         </dependency>
-
-        <!-- Source: https://mvnrepository.com -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
@@ -154,10 +152,16 @@ http://apache.org ">
             </build>
         </profile>
 
-        <!-- Profiel 2: macOS Build (Activeren met 'mvnw clean package -Pmac') -->
+        <!-- Profiel 2: macOS Build (Activeren met 'mvnw package -Pmac') -->
         <profile>
             <id>mac</id>
             <dependencies>
+                <dependency>
+                    <groupId>uk.co.xfactory-librarians</groupId>
+                    <artifactId>coremidi4j</artifactId>
+                    <version>1.6</version>
+                    <scope>compile</scope>
+                </dependency>
                 <dependency>
                     <groupId>org.openjfx</groupId>
                     <artifactId>javafx-base</artifactId>

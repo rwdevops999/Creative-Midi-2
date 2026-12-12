@@ -54,8 +54,9 @@ public class Creative {
             if (HELP.equalsIgnoreCase(arg)) {
                 System.out.println(ANSI_BLUE+"Use application with arguments");
                 System.out.println("-h this screen");
-                System.out.println("-t run in test mode");
-                System.out.println("-l switch logging on"+ANSI_RESET);
+                System.out.println("-t activate in test mode");
+                System.out.println("-l switch logging on");
+                System.out.println("-f=logging-control-file switch dynamic logging on"+ANSI_RESET);
 
                 AnsiConsole.systemUninstall();
                 System.exit(0);
