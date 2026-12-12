@@ -31,25 +31,32 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-import static util.Constants.MONITOR_ACTION_CLEAR;
-import static util.Util.*;
+import static util.Util.setPaneBackground;
+import static util.Util.setPaneSizeAsPercentage;
 import static util.communication.CommunicationType.ACTION;
+import static util.communication.CommunicationType.SELECT_SONG;
+
 import static util.properties.PropertyKeys.MONITOR_DIR;
-import static util.registry.AppEvent.AppEventType.SONG;
 
 public class MonitorPane extends VBox {
     private static final Logger logger = LoggerFactory.getLogger(MonitorPane.class);
 
+    private static final Path MONITOR_LOG_PATH = Paths.get("logs", "monitor.log");
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
+
+    private RootPane parent;
+    private ListView<ColoredItem> messagesView;
+    private final ObservableList<ColoredItem> messages = FXCollections.observableArrayList();
+    private final ObjectProperty<AppEvent> messageProperty = new SimpleObjectProperty<>();
+    private final Registry registry = Registry.getInstance();
+
     public MonitorPane() {
         super();
-
         setId("MonitorPane");
     }
 
-    private RootPane parent;
     public MonitorPane(RootPane owner, int width, int height) {
         this();
-
         this.parent = owner;
 
         setPaneSizeAsPercentage(this, parent, width, height);
@@ -57,11 +64,6 @@ public class MonitorPane extends VBox {
 
         buildPane();
     }
-
-    private ListView<ColoredItem> messagesView;
-    private final ObservableList<ColoredItem> messages = FXCollections.observableArrayList();
-
-    private static final ObjectProperty<AppEvent> messageProperty = new SimpleObjectProperty<>();
 
     private void buildPane() {
         logger.info("building Pane {}", getId());
@@ -71,23 +73,15 @@ public class MonitorPane extends VBox {
         messagesView.setItems(messages);
         getChildren().add(messagesView);
 
-        Registry.getInstance().register(event -> {
+        registry.register(event -> {
             if (event != null && AppEvent.AppEventType.MONITOR.equals(event.type())) {
-                ColoredItem coloredItem = (ColoredItem) event.data();
+                if (event.data() instanceof ColoredItem coloredItem) {
+                    // 1. Altijd eerst naar bestand loggen (voordat eventuele clear-acties plaatsvinden)
+                    logToFile(coloredItem);
 
-                // 1. Log altijd direct naar bestand (ook vóór eventuele clear-acties)
-                logToFile(coloredItem);
-
-                // 2. Voer alle UI-wijzigingen veilig uit op de JavaFX Application Thread
-                Platform.runLater(() -> {
-                    if (coloredItem.getType().equals(ACTION)) {
-                        messageProperty.set(event);
-                    } else {
-                        messages.add(coloredItem);
-                        messagesView.scrollTo(messages.size() - 1);
-                        messageProperty.set(event);
-                    }
-                });
+                    // 2. UI-updates veilig uitvoeren op de JavaFX Application Thread
+                    Platform.runLater(() -> processIncomingItem(event, coloredItem));
+                }
             }
         });
 
@@ -102,63 +96,78 @@ public class MonitorPane extends VBox {
         logger.info("built Pane {}", getId());
     }
 
+    private void processIncomingItem(AppEvent event, ColoredItem coloredItem) {
+        // ACTION en SELECT_SONG worden afgehandeld via handleMonitorEvent (zodat clear eerst gebeurt)
+        if (!coloredItem.getType().equals(ACTION) && !coloredItem.getType().equals(SELECT_SONG)) {
+            messages.add(coloredItem);
+            messagesView.scrollTo(messages.size() - 1);
+        }
+        messageProperty.set(event);
+    }
+
     private void addContextMenu() {
         ContextMenu contextMenu = new ContextMenu();
+
         MenuItem clearMonitor = new MenuItem("Clear");
-        clearMonitor.setOnAction(e -> messagesView.getItems().clear());
+        clearMonitor.setOnAction(e -> messages.clear());
+
         MenuItem exportMonitor = new MenuItem("Export");
         exportMonitor.setOnAction(e -> {
             MonitorExportHandler handler = new MonitorExportHandler();
             handler.handle(List.copyOf(messages));
         });
+
         contextMenu.getItems().addAll(clearMonitor, exportMonitor);
         messagesView.setContextMenu(contextMenu);
     }
 
     private void handleMonitorEvent(AppEvent event) {
-        ColoredItem coloredItem = (ColoredItem) event.data();
+        if (!(event.data() instanceof ColoredItem coloredItem)) {
+            return;
+        }
 
-        switch(coloredItem.getType()) {
-            case ACTION:
-                executeAction(coloredItem.getReadableText());
-                break;
-            case SELECT_SONG:
+        switch (coloredItem.getType()) {
+            case ACTION -> executeAction(coloredItem.getReadableText());
+            case SELECT_SONG -> {
                 handleSelectSong(coloredItem.getReadableText());
-                Toast.show(AppInfo.INSTANCE.getPrimaryStage(), coloredItem.getReadableText(), Color.ALICEBLUE, Constants.APP_WIDTH * .8, Constants.APP_HEIGHT * .6);
-                messagesView.getItems().add(coloredItem);
-                break;
-            default:
-                break;
+                Toast.show(
+                        AppInfo.INSTANCE.getPrimaryStage(),
+                        coloredItem.getReadableText(),
+                        Color.ALICEBLUE,
+                        Constants.APP_WIDTH * 0.8,
+                        Constants.APP_HEIGHT * 0.6
+                );
+                messages.add(coloredItem);
+            }
+            default -> {
+                // Reguliere berichten zijn al aan 'messages' toegevoegd in processIncomingItem
+            }
         }
     }
 
     private void executeAction(String action) {
-        if (action.equals(MONITOR_ACTION_CLEAR)) {
+        if (util.Constants.MONITOR_ACTION_CLEAR.equals(action)) {
             messages.clear();
-            messagesView.getItems().clear();
         }
     }
 
-    private final Registry registry = Registry.getInstance();
-
     private void handleSelectSong(String songName) {
-        AppEvent appEvent = new AppEvent(SONG, songName);
         messages.clear();
-        messagesView.getItems().clear();
-        registry.post(appEvent);
+        registry.post(new AppEvent(AppEvent.AppEventType.SONG, songName));
     }
 
     private synchronized void logToFile(ColoredItem item) {
+        String dir = AppProperties.getInstance().getPropertyAsString(MONITOR_DIR, "./data/monitor");
+        String fileName = "received.txt";
+        Path filePath = Paths.get(dir, fileName);
+
         try {
-            String dir = AppProperties.getInstance().getPropertyAsString(MONITOR_DIR, "./data/monitor");
-            String fileName = "received.txt";
-
-            Path filePath = Paths.get(dir, fileName);
-
-            Files.createDirectories(filePath.getParent());
-            String timestamp = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS"));
+            if (MONITOR_LOG_PATH.getParent() != null) {
+                Files.createDirectories(MONITOR_LOG_PATH.getParent());
+            }
+            String timestamp = LocalTime.now().format(TIME_FORMATTER);
             String line = String.format("[%s] %-14s : %s%n", timestamp, item.getType(), item.getReadableText());
-            Files.writeString(filePath, line, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            Files.writeString(MONITOR_LOG_PATH, line, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) {
             logger.error("Exception. CAUSE: {}", e.getMessage());
         }
@@ -169,3 +178,4 @@ public class MonitorPane extends VBox {
         return parent;
     }
 }
+
