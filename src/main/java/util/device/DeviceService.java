@@ -96,6 +96,7 @@ public class DeviceService {
         }
 
         if (devInfo.getDeviceDirection() == DeviceDirection.INPUT || devInfo.getDeviceDirection() == DeviceDirection.OUTPUT) {
+            System.out.println("DEVICE = " +  ANSI_RED + dev.getDeviceInfo().getName() + ANSI_RESET );
             devInfo.setDeviceDirection(DeviceDirection.BIDIRECTIONAL);
         } else {
             devInfo.setDeviceDirection(direction);

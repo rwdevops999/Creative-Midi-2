@@ -1,3 +1,4 @@
 @echo off
-mvnw clean install
+call mvnw clean package
+call mvnw package -Pmac
 pause
