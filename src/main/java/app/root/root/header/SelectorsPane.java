@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import static util.AnsiColors.*;
@@ -66,19 +67,24 @@ public class SelectorsPane extends HBox {
         getChildren().add(deviceSelector);
 
         deviceSelector.getComboBox().getSelectionModel().selectedItemProperty().addListener((obs, oldDevice, newDevice) -> {
-            if (isUpdatingList) return; // ignore during background updates of the list
+            if (isUpdatingList) return;
+
+            // Notify if an active device is being replaced or deselected
+            if (oldDevice != null && !Objects.equals(oldDevice, newDevice)) {
+                AppNotifications.showNotification("Device Disconnected",
+                        "Device '" + oldDevice.getName() + "' is disconnected.");
+            }
 
             if (newDevice != null) {
                 Distribution.distributeDevice(newDevice);
-//                AppInfo.INSTANCE.setSelectedDevice(newDevice);
 
-                if (lastNotifiedDevice == null || !lastNotifiedDevice.getName().equals(newDevice.getName())) {
-                    AppNotifications.showNotification("Device Connected", "Device '" + newDevice.getName() + "' is connected.");
+                if (lastNotifiedDevice == null || !Objects.equals(lastNotifiedDevice, newDevice)) {
+                    AppNotifications.showNotification("Device Connected",
+                            "Device '" + newDevice.getName() + "' is connected.");
                     lastNotifiedDevice = newDevice;
                 }
             } else {
                 Distribution.distributeDevice(null);
-//                AppInfo.INSTANCE.setSelectedDevice(null);
                 lastNotifiedDevice = null;
             }
         });
@@ -125,7 +131,6 @@ public class SelectorsPane extends HBox {
                                     AppNotifications.showNotification("Device Disconnected (1)",
                                             "The device '" + currentlySelected.getName() + "' is disconnected.");
                                     Distribution.distributeDevice(null);
-//                                    AppInfo.INSTANCE.setSelectedDevice(null);
                                 }
                             }
 
@@ -133,8 +138,6 @@ public class SelectorsPane extends HBox {
                             if (deviceToSelect != null) {
                                 comboBox.getSelectionModel().select(deviceToSelect);
                                 Distribution.distributeDevice(deviceToSelect);
-
-//                                AppInfo.INSTANCE.setSelectedDevice(deviceToSelect);
 
                                 // Notify if there became a new device active
                                 if (lastNotifiedDevice == null || !lastNotifiedDevice.getName().equals(deviceToSelect.getName())) {
@@ -151,8 +154,6 @@ public class SelectorsPane extends HBox {
                                     if (inputDevice != null) {
                                         comboBox.getSelectionModel().select(inputDevice);
                                         Distribution.distributeDevice(inputDevice);
-
-//                                        AppInfo.INSTANCE.setSelectedDevice(inputDevice);
                                     }
                                 }
 

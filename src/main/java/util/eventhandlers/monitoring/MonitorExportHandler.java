@@ -14,7 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
-import static util.properties.PropertyKeys.EXPORT_DIR;
+import static util.properties.PropertyKeys.MONITOR_DIR;
 
 public class MonitorExportHandler implements IEventHandler {
     private static final Logger logger = LoggerFactory.getLogger(MonitorExportHandler.class);
@@ -23,8 +23,8 @@ public class MonitorExportHandler implements IEventHandler {
     public void handle(Object o) {
         List<ColoredItem> list = (List<ColoredItem>)o;
 
-        String dir = AppProperties.getInstance().getPropertyAsString(EXPORT_DIR, "./data/export");
-        String fileName = "monitor.txt";
+        String dir = AppProperties.getInstance().getPropertyAsString(MONITOR_DIR, "./data/monitor");
+        String fileName = "export.txt";
 
         try {
             Path filePath = Paths.get(dir, fileName);

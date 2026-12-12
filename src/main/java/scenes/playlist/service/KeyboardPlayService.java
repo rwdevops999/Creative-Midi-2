@@ -66,6 +66,7 @@ public class KeyboardPlayService extends Service<Void> {
 
             logger.debug("STOP STYLE: {}", songName);
             sendToKeyboard("F0 43 60 7D F7");
+            songIsPlaying = false;
 
             logger.debug("LOOKING UP SONG: {}", songName);
             Song song = playlistContainer.getSongByName(songName);
@@ -203,7 +204,6 @@ public class KeyboardPlayService extends Service<Void> {
 
             processSongInformation(songName);
         } else if (songIsPlaying) {
-            // we examine only sysex messages when song is playing
             ByteBuffer inbound = ByteBuffer.wrap(message.getMessage());
             ByteBuffer outbound = mappingsMap.get(inbound);
             if (outbound != null) {
@@ -211,22 +211,13 @@ public class KeyboardPlayService extends Service<Void> {
                     sysexWriter.sendBytes(outbound.array());
                     comm.showMessage(INBOUND, mappingsNameMap.get(inbound));
                     comm.showMessage(OUTBOUND, mappingsNameMap.get(outbound));
-                } catch  (InvalidMidiDataException | MidiUnavailableException e) {
+                } catch (InvalidMidiDataException | MidiUnavailableException e) {
                     logger.error("Exception. CAUSE {}", e.getMessage());
                 }
             } else {
-                // There is no mapping for this sysex, so send it raw to monitor
-
-                /*
-                 * This message is send raw to the monitor as is...
-                 */
-                if (! songIsPlaying) {
-                    comm.showMessage(CommunicationType.INBOUND, hexMessage);
-                }
+                // No mapping found: just send the raw sysex hex to the monitor
+                comm.showMessage(CommunicationType.INBOUND, hexMessage);
             }
-        } else if (hexMessage.startsWith("F0 43 7E 01") && ! preMappingsSent) {
-            logger.debug("SENDING PRE-MAPPINGS");
-            sendPreMappings();
         }
     }
 

@@ -97,39 +97,38 @@ public class DeviceInfo extends NameEntity {
 
     public void setDeviceDirection(DeviceDirection deviceDirection) {
         this.deviceDirection = deviceDirection;
-        if (deviceDirection.equals(DeviceDirection.INPUT)) {
+        if (deviceDirection == DeviceDirection.INPUT) {
             this.textIcon = "➡ ";
-        } else if (deviceDirection.equals(DeviceDirection.OUTPUT)) {
+        } else if (deviceDirection == DeviceDirection.OUTPUT) {
             this.textIcon = "⬅ ";
-        } else if (deviceDirection.equals(DeviceDirection.BIDIRECTIONAL)) {
+        } else if (deviceDirection == DeviceDirection.BIDIRECTIONAL) {
             this.textIcon = "⇄ ";
         }
     }
 
+    @Override
     public boolean equals(Object obj) {
         if (this == obj) {
             return true;
         }
-
         if (!(obj instanceof DeviceInfo other)) {
             return false;
         }
-
-        return Objects.equals(this.name, other.name);
+        // If NameEntity has its own equals(), consider: if (!super.equals(obj)) return false;
+        return Objects.equals(this.name, other.name)
+                && this.deviceDirection == other.deviceDirection;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name);
+        return Objects.hash(name, deviceDirection);
     }
 
-
     public void close() {
-        if (midiOutputDevice.isOpen()) {
+        if (midiOutputDevice != null && midiOutputDevice.isOpen()) {
             midiOutputDevice.close();
         }
-
-        if (midiInputDevice.isOpen()) {
+        if (midiInputDevice != null && midiInputDevice.isOpen()) {
             midiInputDevice.close();
         }
     }

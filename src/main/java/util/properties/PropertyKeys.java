@@ -20,7 +20,7 @@ public class PropertyKeys {
     public static String KEYBOARD_WAV = "kb.wav";
 
     public static String VOICES_DIR = "voices.dir";
-    public static String EXPORT_DIR = "export.dir";
+    public static String MONITOR_DIR = "monitor.dir";
     public static String WORK_DIR = "work.dir";
 
     public static String PLAYLIST_DIR = "playlist.dir";

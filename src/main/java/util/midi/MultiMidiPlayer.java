@@ -35,7 +35,9 @@ public class MultiMidiPlayer {
 
     public void setCommunicationDevice(DeviceInfo dev) {
         this.dev = dev;
-        setupDevice();
+        if (channelReceiver != null) {
+            channelReceiver.setKeyboardReceiver(dev != null ? dev.getReceiver() : null);
+        }
     }
 
     @Getter
@@ -85,6 +87,9 @@ public class MultiMidiPlayer {
     private boolean setupDevice() {
         boolean success = false;
         try {
+            if (sequencer != null && sequencer.isOpen()) {
+                sequencer.close();
+            }
             sequencer = MidiSystem.getSequencer(false);
             sequencer.open();
 
@@ -113,16 +118,13 @@ public class MultiMidiPlayer {
 
         if (setupDevice()) {
             try {
-                sequencer = MidiSystem.getSequencer(false);
-                sequencer.open();
-
                 sequencer.setSequence(sequenceToPlay);
                 sequencer.setTickPosition(0);
                 sequencer.start();
                 status = MidiPlayStatus.PLAYING;
 
                 startPlaybackTimer();
-            } catch (MidiUnavailableException | InvalidMidiDataException e) {
+            } catch (InvalidMidiDataException e) {
                 AppInfo.INSTANCE.setMidiPlaying(false);
                 logger.error("Exception. CAUSE {} ", e.getMessage());
             }

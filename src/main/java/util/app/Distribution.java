@@ -6,12 +6,26 @@ import util.midi.MidiWriter;
 import util.midi.MultiMidiPlayer;
 import util.sysex.SysexWriter;
 
+import java.util.Objects;
+
 public class Distribution {
+    private static DeviceInfo distributedDevice = null;
     public static void distributeDevice(DeviceInfo dev) {
+        // Exit early ONLY if the exact same device is already active
+        if (Objects.equals(dev, distributedDevice)) {
+            return;
+        }
+
+        // Disconnect and close the previous device before switching
+        if (distributedDevice != null) {
+            System.out.println("Disconnecting previous device: " + distributedDevice.getName());
+            distributedDevice.close();
+        }
+
+        distributedDevice = dev;
         AppInfo.INSTANCE.setSelectedDevice(dev);
 
-        // distribute the device to all utilities that need the device
-        // to prevent that they show a dialog box of 'no device selected'
+        // Distribute the new device (or null) to all utilities
         System.out.println("Distribute device: " + (dev == null ? "null" : dev.getName()));
 
         System.out.println("- KbCommunication");

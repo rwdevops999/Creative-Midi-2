@@ -59,43 +59,39 @@ public class MidiWriter {
 
             // Pitch Wheel
             midi = new Midi("pitch wheel", 0, 0xE0, 0x0, 0x40);
-            distributeOverAllChannels(midi);
+            midisList.addAll(distributeOverAllChannels(midi));
 
             // Modulation Wheel
             midi = new Midi("modulation wheel", 0, 0xB0, 0x01, 0x00);
-            distributeOverAllChannels(midi);
-
-            // Volume
-            midi = new Midi("volume", 0, 0xB0, 0x07, 0x00);
-            distributeOverAllChannels(midi);
+            midisList.addAll(distributeOverAllChannels(midi));
 
             // Panning
             midi = new Midi("panning", 0, 0xB0, 0x0A, 0x40);
-            distributeOverAllChannels(midi);
+            midisList.addAll(distributeOverAllChannels(midi));
 
             // Sustain Pedal
             midi = new Midi("sustain pedal", 0, 0xB0, 0x40, 0x00);
-            distributeOverAllChannels(midi);
+            midisList.addAll(distributeOverAllChannels(midi));
 
             // Sustenuto
             midi = new Midi("sustenuto", 0, 0xB0, 0x42, 0x00);
-            distributeOverAllChannels(midi);
+            midisList.addAll(distributeOverAllChannels(midi));
 
             // Soft Pedal
             midi = new Midi("soft pedal", 0, 0xB0, 0x43, 0x00);
-            distributeOverAllChannels(midi);
+            midisList.addAll(distributeOverAllChannels(midi));
 
             // All Controllers Off
             midi = new Midi("all controllers off", 0, 0xB0, 0x79, 0x00);
-            distributeOverAllChannels(midi);
+            midisList.addAll(distributeOverAllChannels(midi));
 
             // All Notes Off
             midi = new Midi("all notes off", 0, 0xB0, 0x7B, 0x00);
-            distributeOverAllChannels(midi);
+            midisList.addAll(distributeOverAllChannels(midi));
 
             // All Sound Off
             midi = new Midi("all sound off", 0, 0xB0, 0x78, 0x00);
-            distributeOverAllChannels(midi);
+            midisList.addAll(distributeOverAllChannels(midi));
 
             sendBulk(midisList);
         } catch (InvalidMidiDataException | MidiUnavailableException e) {
@@ -103,7 +99,9 @@ public class MidiWriter {
         }
     }
 
-    private void distributeOverAllChannels(Midi midi) throws InvalidMidiDataException {
+    private List<Midi> distributeOverAllChannels(Midi midi) throws InvalidMidiDataException {
+        List<Midi> midiList = new ArrayList<>();
+
         // Retrieve the status (e.g. 0xB0 of 0xE0) by stripping of the old channel
         int baseStatus = midi.getStatusByte() & 0xF0;
 
@@ -120,15 +118,20 @@ public class MidiWriter {
                     midi.getRawData()[2]  // byte 2 (e.g. the value like 0x00)
             );
 
-            midisList.add(channelMidi);
+            midiList.add(channelMidi);
         }
+
+        return midiList;
     }
 
     public void testTone() {
         midisList = new ArrayList<>();
 
         try {
-            Midi midi = new Midi("Bank Select MSB", 0, 0xB0, 0X00, 0x00);
+            Midi midi = new Midi("volume", 0, 0xB0, 0x07, 0x7F);
+            midisList.addAll(distributeOverAllChannels(midi));
+
+            midi = new Midi("Bank Select MSB", 0, 0xB0, 0X00, 0x00);
             midisList.add(midi);
 
             midi = new Midi("Bank Select LSB", 0, 0xB0, 0X20, 0x00);
