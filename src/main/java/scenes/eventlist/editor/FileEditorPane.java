@@ -460,14 +460,10 @@ public class FileEditorPane extends VBox {
     }
 
     public void playMidi() {
-        if (AppInfo.INSTANCE.getSelectedDevice() == null) {
-            DialogFactory.getInstance().renderWarningDialog("No device selected");
-        } else {
-            table.getSelectionModel().clearSelection();
+        table.getSelectionModel().clearSelection();
 
-            midiPlayer.setHighlightHandlers(() -> lastHighlightedIndex, highlightConsumer);
-            midiPlayer.play();
-        }
+        midiPlayer.setHighlightHandlers(() -> lastHighlightedIndex, highlightConsumer);
+        midiPlayer.play();
     }
 
     private int lastHighlightedIndex = -1;

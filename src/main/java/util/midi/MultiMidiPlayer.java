@@ -10,6 +10,7 @@ import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.app.AppInfo;
+import util.midi.MidiPlayStatus;
 import util.voice.receiver.MultiChannelMidiReceiver;
 
 import javax.sound.midi.*;
@@ -28,6 +29,13 @@ public class MultiMidiPlayer {
     private static final MultiMidiPlayer instance = new MultiMidiPlayer();
 
     private MultiMidiPlayer() {
+    }
+
+    private DeviceInfo dev;
+
+    public void setCommunicationDevice(DeviceInfo dev) {
+        this.dev = dev;
+        setupDevice();
     }
 
     @Getter
@@ -74,17 +82,8 @@ public class MultiMidiPlayer {
         this.highlightConsumer = consumer;
     }
 
-    public void play() {
-        if (status == MidiPlayStatus.PAUSED && sequencer != null && sequencer.isOpen()) {
-            resume();
-            return;
-        }
-
-        stop();
-        AppInfo.INSTANCE.setMidiPlaying(true);
-
-        DeviceInfo dev = AppInfo.INSTANCE.getSelectedDevice();
-
+    private boolean setupDevice() {
+        boolean success = false;
         try {
             sequencer = MidiSystem.getSequencer(false);
             sequencer.open();
@@ -94,17 +93,39 @@ public class MultiMidiPlayer {
             }
             channelReceiver.setKeyboardReceiver(dev != null ? dev.getReceiver() : null);
             sequencer.getTransmitter().setReceiver(channelReceiver);
-
-            sequencer.setSequence(sequenceToPlay);
-            sequencer.setTickPosition(0);
-            sequencer.start();
-            status = MidiPlayStatus.PLAYING;
-
-            startPlaybackTimer();
-
-        } catch (MidiUnavailableException | InvalidMidiDataException e) {
+            success = true;
+        } catch (MidiUnavailableException e) {
+            logger.error("Exception. CAUSE {}", e.getMessage());
             AppInfo.INSTANCE.setMidiPlaying(false);
-            logger.error("Exception. CAUSE {} ", e.getMessage());
+        }
+
+        return success;
+    }
+
+    public void play() {
+        if (status == MidiPlayStatus.PAUSED && sequencer != null && sequencer.isOpen()) {
+            resume();
+            return;
+        }
+
+        stop();
+        AppInfo.INSTANCE.setMidiPlaying(true);
+
+        if (setupDevice()) {
+            try {
+                sequencer = MidiSystem.getSequencer(false);
+                sequencer.open();
+
+                sequencer.setSequence(sequenceToPlay);
+                sequencer.setTickPosition(0);
+                sequencer.start();
+                status = MidiPlayStatus.PLAYING;
+
+                startPlaybackTimer();
+            } catch (MidiUnavailableException | InvalidMidiDataException e) {
+                AppInfo.INSTANCE.setMidiPlaying(false);
+                logger.error("Exception. CAUSE {} ", e.getMessage());
+            }
         }
     }
 
@@ -116,31 +137,32 @@ public class MultiMidiPlayer {
         playbackTimer = new AnimationTimer() {
             @Override
             public void handle(long now) {
-                if (sequencer == null) {
-                    stop();
-                    return;
-                }
+            if (sequencer == null) {
+                stop();
+                return;
+            }
 
-                // 1. If paused, do nothing and wait for resume()
-                if (status == MidiPlayStatus.PAUSED) {
-                    return;
-                }
+            // 1. If paused, do nothing and wait for resume()
+            if (status == MidiPlayStatus.PAUSED) {
+                return;
+            }
 
-                // 2. Check if sequencer naturally reached the end of the entire sequence
-                if (!sequencer.isRunning() || sequencer.getTickPosition() >= sequencer.getTickLength()) {
-                    MultiMidiPlayer.this.stop();
-                    return;
-                }
+            // 2. Check if sequencer naturally reached the end of the entire sequence
+            if (!sequencer.isRunning() || sequencer.getTickPosition() >= sequencer.getTickLength()) {
+                MultiMidiPlayer.this.stop();
+                return;
+            }
 
-                // 3. Update TableView scrolling / UI highlight
-                if (highlightConsumer != null && highlightSupplier != null) {
-                    long currentTick = sequencer.getTickPosition();
-                    int currentHighlight = Math.max(0, highlightSupplier.get()); // Guard against -1
-                    int activeIndex = findIndexForTick(midiEvents, currentTick, currentHighlight);
-                    highlightConsumer.accept(activeIndex);
-                }
+            // 3. Update TableView scrolling / UI highlight
+            if (highlightConsumer != null && highlightSupplier != null) {
+                long currentTick = sequencer.getTickPosition();
+                int currentHighlight = Math.max(0, highlightSupplier.get()); // Guard against -1
+                int activeIndex = findIndexForTick(midiEvents, currentTick, currentHighlight);
+                highlightConsumer.accept(activeIndex);
+            }
             }
         };
+
         playbackTimer.start();
     }
 
@@ -153,6 +175,7 @@ public class MultiMidiPlayer {
             if (playbackTimer != null) {
                 playbackTimer.stop();
             }
+
             if (channelReceiver != null) {
                 channelReceiver.resetIndicators();
             }
@@ -184,36 +207,26 @@ public class MultiMidiPlayer {
         stop(); // Make sure that there is a clean start and put status on STOPPED
         AppInfo.INSTANCE.setMidiPlaying(true);
 
-        DeviceInfo dev = AppInfo.INSTANCE.getSelectedDevice();
+        if (setupDevice()) {
+            try {
+                // Load the sequence and set the position
+                sequencer.setSequence(sequenceToPlay);
+                sequencer.setTickPosition(tick);
 
-        try {
-            sequencer = MidiSystem.getSequencer(false);
-            sequencer.open();
+                // Send all Program Changes, Bank Selects and Volumes which are situated before 'tick'
+                if (tick > 0) {
+                    sendInitialChannelSettingsBeforeTick(tick);
+                }
 
-            // 1. Koppel de receiver (net als in play())
-            if (channelReceiver == null) {
-                channelReceiver = new MultiChannelMidiReceiver();
+                status = MidiPlayStatus.PLAYING;
+                sequencer.start();
+
+                startPlaybackTimer();
+
+            } catch (InvalidMidiDataException e) {
+                AppInfo.INSTANCE.setMidiPlaying(false);
+                logger.error("Exception. CAUSE {} ", e.getMessage());
             }
-            channelReceiver.setKeyboardReceiver(dev != null ? dev.getReceiver() : null);
-            sequencer.getTransmitter().setReceiver(channelReceiver);
-
-            // 2. Load the sequence and set the position
-            sequencer.setSequence(sequenceToPlay);
-            sequencer.setTickPosition(tick);
-
-            // 3. Send all Program Changes, Bank Selects and Volumes which are situated before 'tick'
-            if (tick > 0) {
-                sendInitialChannelSettingsBeforeTick(tick);
-            }
-
-            status = MidiPlayStatus.PLAYING;
-            sequencer.start();
-
-            startPlaybackTimer();
-
-        } catch (MidiUnavailableException | InvalidMidiDataException e) {
-            AppInfo.INSTANCE.setMidiPlaying(false);
-            logger.error("Exception. CAUSE {} ", e.getMessage());
         }
     }
 
@@ -279,38 +292,29 @@ public class MultiMidiPlayer {
         stop();
         AppInfo.INSTANCE.setMidiPlaying(true);
 
-        DeviceInfo dev = AppInfo.INSTANCE.getSelectedDevice();
+        if (setupDevice()) {
+            try {
+                sequencer.setSequence(sequenceToPlay);
+                sequencer.setTickPosition(startTick);
 
-        try {
-            sequencer = MidiSystem.getSequencer(false);
-            sequencer.open();
+                // Send all instruments/volumes situated before startTick
+                if (startTick > 0) {
+                    sendInitialChannelSettingsBeforeTick(startTick);
+                }
 
-            if (channelReceiver == null) {
-                channelReceiver = new MultiChannelMidiReceiver();
+                // Set up the infinite loop for startTick till the next marker (or the end)
+                sequencer.setLoopStartPoint(startTick);
+                sequencer.setLoopEndPoint(loopEndTick);
+                sequencer.setLoopCount(Sequencer.LOOP_CONTINUOUSLY);
+
+                status = MidiPlayStatus.PLAYING;
+                sequencer.start();
+
+                startPlaybackTimer();
+            } catch (InvalidMidiDataException e) {
+                AppInfo.INSTANCE.setMidiPlaying(false);
+                logger.error("Exception. CAUSE {} ", e.getMessage());
             }
-            channelReceiver.setKeyboardReceiver(dev != null ? dev.getReceiver() : null);
-            sequencer.getTransmitter().setReceiver(channelReceiver);
-
-            sequencer.setSequence(sequenceToPlay);
-            sequencer.setTickPosition(startTick);
-
-            // Send all instruments/volumes situated before startTick
-            if (startTick > 0) {
-                sendInitialChannelSettingsBeforeTick(startTick);
-            }
-
-            // Set up the infinite loop for startTick till the next marker (or the end)
-            sequencer.setLoopStartPoint(startTick);
-            sequencer.setLoopEndPoint(loopEndTick);
-            sequencer.setLoopCount(Sequencer.LOOP_CONTINUOUSLY);
-
-            status = MidiPlayStatus.PLAYING;
-            sequencer.start();
-
-            startPlaybackTimer();
-        } catch (MidiUnavailableException | InvalidMidiDataException e) {
-            AppInfo.INSTANCE.setMidiPlaying(false);
-            logger.error("Exception. CAUSE {} ", e.getMessage());
         }
     }
 }

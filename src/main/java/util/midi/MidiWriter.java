@@ -20,15 +20,17 @@ public class MidiWriter {
     @Getter
     private static final MidiWriter instance = new MidiWriter();
 
+    private DeviceInfo dev;
+
     private MidiWriter() {
     }
 
-    public void send(DeviceInfo dev, Midi midi) throws MidiUnavailableException {
-//        DeviceInfo dev = AppInfo.INSTANCE.getSelectedDevice();
+    public void setCommunicationDevice(DeviceInfo dev) {
+        this.dev = dev;
+    }
 
+    private void send(Midi midi) throws MidiUnavailableException {
         if (dev != null) {
-//            MidiDevice midiInputDevice = dev.getMidiInputDevice();
-//            if (midiInputDevice != null) {
             if (dev.getReceiver() != null) {
                 dev.getReceiver().send(midi.getMessage(), -1);
                 CommunicationMessage.getInstance().showMessage(CommunicationType.OUTBOUND, midi.toString());
@@ -36,12 +38,8 @@ public class MidiWriter {
         }
     }
 
-    public void send(DeviceInfo dev, ShortMessage message) throws MidiUnavailableException {
-//        DeviceInfo dev = AppInfo.INSTANCE.getSelectedDevice();
-
+    public void send(ShortMessage message) throws MidiUnavailableException {
         if (dev != null) {
-//            MidiDevice midiInputDevice = dev.getMidiInputDevice();
-//            if (midiInputDevice != null) {
             if (dev.getReceiver() != null) {
                 dev.getReceiver().send(message, -1);
                 CommunicationMessage.getInstance().showMessage(CommunicationType.OUTBOUND, asHex(message.getMessage()));
@@ -51,7 +49,7 @@ public class MidiWriter {
 
     List<Midi> midisList = new ArrayList<>();
 
-    public void reset(DeviceInfo dev) {
+    public void reset() {
         midisList = new ArrayList<>();
 
         sendAllNotesOff(dev.getReceiver());
@@ -99,7 +97,7 @@ public class MidiWriter {
             midi = new Midi("all sound off", 0, 0xB0, 0x78, 0x00);
             distributeOverAllChannels(midi);
 
-            sendBulk(dev, midisList);
+            sendBulk(midisList);
         } catch (InvalidMidiDataException | MidiUnavailableException e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
         }
@@ -126,7 +124,7 @@ public class MidiWriter {
         }
     }
 
-    public void testTone(DeviceInfo dev) {
+    public void testTone() {
         midisList = new ArrayList<>();
 
         try {
@@ -142,17 +140,17 @@ public class MidiWriter {
             midi = new Midi("Note On", 0, 0x90, 0X3C, 0x64);
             midisList.add(midi);
 
-            sendBulk(dev, midisList);
+            sendBulk(midisList);
             Thread.sleep(1000);
-            reset(dev);
+            reset();
         } catch (InvalidMidiDataException | MidiUnavailableException| InterruptedException e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
         }
     }
 
-    public void sendBulk(DeviceInfo dev, List<Midi> midisList) throws MidiUnavailableException {
+    public void sendBulk(List<Midi> midisList) throws MidiUnavailableException {
         for (Midi midi : midisList) {
-            send(dev, midi);
+            send(midi);
             try {
                 Thread.sleep(1);
             } catch (InterruptedException e) {
@@ -174,4 +172,5 @@ public class MidiWriter {
         } catch (Exception e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
         }
-    }}
+    }
+}

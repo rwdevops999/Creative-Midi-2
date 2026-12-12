@@ -16,17 +16,25 @@ public class SysexWriter {
     @Getter
     private static final SysexWriter instance = new SysexWriter();
 
+    private DeviceInfo dev;
+
     private SysexWriter() {
     }
 
-    public void send(DeviceInfo dev, Sysex sysex) throws InvalidMidiDataException, MidiUnavailableException {
-        sendBytes(dev, sysex.getContent().getBytes());
+    public void setCommunicationDevice(DeviceInfo dev) {
+        this.dev = dev;
     }
 
-    public void sendBytes(DeviceInfo dev, byte[] bytes) throws InvalidMidiDataException, MidiUnavailableException {
-        SysexMessage message = new SysexMessage();
-        message.setMessage(bytes, bytes.length);
+    public void send(Sysex sysex) throws InvalidMidiDataException, MidiUnavailableException {
+        sendBytes(sysex.getContent().getBytes());
+    }
 
-        dev.getReceiver().send(message, -1);
+    public void sendBytes(byte[] bytes) throws InvalidMidiDataException, MidiUnavailableException {
+        if (dev != null) {
+            SysexMessage message = new SysexMessage();
+            message.setMessage(bytes, bytes.length);
+
+            dev.getReceiver().send(message, -1);
+        }
     }
 }

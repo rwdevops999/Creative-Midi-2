@@ -1,6 +1,7 @@
 package scenes.eventlist.editor;
 
 import entity.midi.MidiEventInfo;
+import fx.dialog.DialogFactory;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -123,7 +124,15 @@ public class FileHandlerPane extends HBox {
                 if (midiPlayer.isPaused()) {
                     midiPlayer.resume();
                 } else {
-                    getEventListEditorPane().getFileEditorPane().playMidi();
+                    if (AppInfo.INSTANCE.getSelectedDevice() == null) {
+                        DialogFactory.getInstance().renderWarningDialog("No device selected");
+                        dsPlayContinueText.set("▶");
+                        AppInfo.INSTANCE.setMidiPlaying(false);
+                        stopButtonDisabled.set(true);
+                        return;
+                    } else {
+                        getEventListEditorPane().getFileEditorPane().playMidi();
+                    }
                 }
 
                 stopButtonDisabled.set(false);

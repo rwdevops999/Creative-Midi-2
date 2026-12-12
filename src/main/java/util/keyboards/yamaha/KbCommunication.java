@@ -118,7 +118,7 @@ public class KbCommunication {
 
         logMidi("SENT", bytes);
 
-        sysexWriter.sendBytes(dev, bytes);
+        sysexWriter.sendBytes(bytes);
     }
 
     public byte[] waitForResponse(

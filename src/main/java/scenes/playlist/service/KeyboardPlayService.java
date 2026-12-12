@@ -49,8 +49,6 @@ public class KeyboardPlayService extends Service<Void> {
 
     private SongControl songControl = null;
 
-//    private List<Sysex> preMappings = new ArrayList<>();
-//    private List<Sysex> postMappings = new ArrayList<>();
     private final Map<ByteBuffer, ByteBuffer> mappingsMap = new HashMap<>();
     private final Map<ByteBuffer, String> mappingsNameMap = new HashMap<>();
 
@@ -174,7 +172,7 @@ public class KeyboardPlayService extends Service<Void> {
         // Execute pre-mappings
         try {
             for (Sysex sysex : songControl.getPreMappings()) {
-                sysexWriter.send(dev, sysex);
+                sysexWriter.send(sysex);
                 Thread.sleep(100);
             }
             preMappingsSent = true;
@@ -187,7 +185,7 @@ public class KeyboardPlayService extends Service<Void> {
         // Execute post-mappings
         try {
             for (Sysex sysex : songControl.getPostMappings()) {
-                sysexWriter.send(dev, sysex);
+                sysexWriter.send(sysex);
             }
         } catch (InvalidMidiDataException | MidiUnavailableException e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
@@ -210,7 +208,7 @@ public class KeyboardPlayService extends Service<Void> {
             ByteBuffer outbound = mappingsMap.get(inbound);
             if (outbound != null) {
                 try {
-                    sysexWriter.sendBytes(dev, outbound.array());
+                    sysexWriter.sendBytes(outbound.array());
                     comm.showMessage(INBOUND, mappingsNameMap.get(inbound));
                     comm.showMessage(OUTBOUND, mappingsNameMap.get(outbound));
                 } catch  (InvalidMidiDataException | MidiUnavailableException e) {
@@ -333,7 +331,7 @@ public class KeyboardPlayService extends Service<Void> {
 
     private void sendToKeyboard(String sysex) {
         try {
-            sysexWriter.sendBytes(dev, hex(sysex));
+            sysexWriter.sendBytes(hex(sysex));
         } catch (Exception e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
         }

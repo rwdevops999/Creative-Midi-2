@@ -74,22 +74,23 @@ public class AppButtons extends GridPane {
         });
         add(exitButton, 1, 0);
         IconButton midiResetButton = new IconButton("midiReset", "Shut-up midi", "icons/midi.png", e -> {
-            if (AppInfo.INSTANCE.getSelectedDevice() != null) {
-                Registry.getInstance().showStatus("Resetting midi");
-                MidiWriter.getInstance().reset(AppInfo.INSTANCE.getSelectedDevice());
-            } else {
+            if (AppInfo.INSTANCE.getSelectedDevice() == null) {
                 DialogFactory.getInstance().renderErrorDialog("No device selected for MIDI");
+            } else {
+                Registry.getInstance().showStatus("Resetting midi");
+                MidiWriter.getInstance().reset();
             }
         });
         add(midiResetButton, 1, 1);
         IconButton midiSoundButton = new IconButton("midiSound", "Play midi sound", "icons/tuning-fork.png", e -> {
-            if (AppInfo.INSTANCE.getSelectedDevice() != null) {
-                Registry.getInstance().showStatus("Testing midi");
-                MidiWriter.getInstance().testTone(AppInfo.INSTANCE.getSelectedDevice());
+            if (AppInfo.INSTANCE.getSelectedDevice() == null) {
+                DialogFactory.getInstance().renderErrorDialog("No device selected");
             } else {
-                DialogFactory.getInstance().renderErrorDialog("No device selected for MIDI");
+                Registry.getInstance().showStatus("Testing midi");
+                MidiWriter.getInstance().testTone();
             }
         });
+
         add(midiSoundButton, 0, 1);
 
         Theme themeInstance = Theme.getInstance();

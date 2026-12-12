@@ -62,7 +62,7 @@ public class MidiHelper {
             midi = new Midi("Program Change", channel, ShortMessage.PROGRAM_CHANGE, patch.getPc());
             midiList.add(midi);
 
-            midiWriter.sendBulk(dev, midiList);
+            midiWriter.sendBulk(midiList);
         } catch (InvalidMidiDataException | MidiUnavailableException e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
         }
@@ -82,7 +82,7 @@ public class MidiHelper {
             bulkMidis.add(new Midi("all notes off", channel, 0xB0, 0x7B, 0x00));
             bulkMidis.add(new Midi("all sound off", channel, 0xB0, 0x78, 0x00));
 
-            midiWriter.sendBulk(dev, bulkMidis);
+            midiWriter.sendBulk(bulkMidis);
         } catch (Exception e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
         }
