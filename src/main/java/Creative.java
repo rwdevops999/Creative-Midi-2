@@ -16,13 +16,14 @@ public class Creative {
     private static final String HELP = "-h";
     private static final String DEBUG = "-d";
     private static final String LOGGING = "-l";
+    private static final String LOGGING_FILE = "-f=";
 
     static {
         try {
             URL configUrl = Thread.currentThread().getContextClassLoader().getResource("log4j2.xml");
             if (configUrl != null) {
                 // Force the initialization direct bij the first JVM contact
-                Configurator.initialize("MyAppCtx", configUrl.toURI().toString());
+                Configurator.initialize(null, configUrl.toURI().toString());
             } else {
                 Configurator.setRootLevel(org.apache.logging.log4j.Level.OFF);
             }
@@ -30,6 +31,7 @@ public class Creative {
             Configurator.setRootLevel(org.apache.logging.log4j.Level.OFF);
         }
     }
+
 
     /**
      * Main startup application:
@@ -47,7 +49,7 @@ public class Creative {
         System.out.println(ANSI_RED + "Running Creative Midi with '-h' displays help" + ANSI_RESET);
 
         boolean enableLogging = false;
-
+        boolean dynamicLogging = false;
         for (String arg : args) {
             if (HELP.equalsIgnoreCase(arg)) {
                 System.out.println(ANSI_BLUE+"Use application with arguments");
@@ -66,9 +68,21 @@ public class Creative {
             if (LOGGING.equalsIgnoreCase(arg)) {
                 enableLogging = true;
             }
+
+            if (arg.startsWith(LOGGING_FILE)) {
+                String filterFile = System.getProperty("logfilter", "debug-classes.txt");
+
+                filterFile = arg.substring(LOGGING_FILE.length());
+                Logging.configureFromFile(filterFile);
+                dynamicLogging = true;
+
+                appInfo.INSTANCE.setDynamicLogging(true);
+            }
         }
 
-        Logging.setup(enableLogging);
+        if (! dynamicLogging) {
+            Logging.setup(enableLogging);
+        }
 
         StartupApplication(args);
         System.out.println(ANSI_GREEN + "Finished Creative Midi neatly" + ANSI_RESET);

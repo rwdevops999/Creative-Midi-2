@@ -1,0 +1,4 @@
+# app.root.root.header.SelectorsPane
+
+app.root.root.MonitorPane
+scenes.sysex.SysexDetailsPane

@@ -27,6 +27,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -43,6 +44,7 @@ public class MonitorPane extends VBox {
 
     private static final Path MONITOR_LOG_PATH = Paths.get("logs", "monitor.log");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
+    private static final DateTimeFormatter SESSION_FORMATTER = DateTimeFormatter.ofPattern("yyyy/MM/dd:HH.mm.ss.SSS");
 
     private RootPane parent;
     private ListView<ColoredItem> messagesView;
@@ -156,18 +158,29 @@ public class MonitorPane extends VBox {
         registry.post(new AppEvent(AppEvent.AppEventType.SONG, songName));
     }
 
-    private synchronized void logToFile(ColoredItem item) {
+    private Path getMonitorLogPath() {
         String dir = AppProperties.getInstance().getPropertyAsString(MONITOR_DIR, "./data/monitor");
-        String fileName = "received.txt";
-        Path filePath = Paths.get(dir, fileName);
+        return Paths.get(dir, "received.txt");
+    }
 
+    private synchronized void logSessionStart() {
+        String sessionTimestamp = LocalDateTime.now().format(SESSION_FORMATTER);
+        String header = String.format("%n=== NIEUWE SESSIE (%s) ===%n", sessionTimestamp);
+        writeRawLineToFile(getMonitorLogPath(), header);
+    }
+
+    private synchronized void logToFile(ColoredItem item) {
+        String timestamp = LocalTime.now().format(TIME_FORMATTER);
+        String line = String.format("[%s] %-14s : %s%n", timestamp, item.getType(), item.getReadableText());
+        writeRawLineToFile(getMonitorLogPath(), line);
+    }
+
+    private void writeRawLineToFile(Path filepath, String content) {
         try {
-            if (MONITOR_LOG_PATH.getParent() != null) {
-                Files.createDirectories(MONITOR_LOG_PATH.getParent());
+            if (filepath.getParent() != null) {
+                Files.createDirectories(filepath.getParent());
             }
-            String timestamp = LocalTime.now().format(TIME_FORMATTER);
-            String line = String.format("[%s] %-14s : %s%n", timestamp, item.getType(), item.getReadableText());
-            Files.writeString(MONITOR_LOG_PATH, line, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            Files.writeString(filepath, content, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) {
             logger.error("Exception. CAUSE: {}", e.getMessage());
         }
@@ -178,4 +191,3 @@ public class MonitorPane extends VBox {
         return parent;
     }
 }
-

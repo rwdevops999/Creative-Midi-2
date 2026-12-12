@@ -19,6 +19,10 @@ public enum AppInfo {
 
         @Getter
         @Setter
+        private boolean dynamicLogging;
+
+        @Getter
+        @Setter
         private boolean debugMode;
 
         @Getter

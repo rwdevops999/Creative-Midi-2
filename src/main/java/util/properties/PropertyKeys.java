@@ -6,7 +6,7 @@ public class PropertyKeys {
     public static String APP_RENDER_ABOUT = "app.render.about";
     public static String APP_RENDER_ABOUT_TIMING = "app.render.about.timing";
     public static String APP_THEME = "theme";
-
+    public static String APP_LOG_LEVEL = "log.root.level";
     public static String APP_DEVICE_SCANNER_TIME = "app.device.scanner.time";
 
     public static String DEVICE = "device.name";

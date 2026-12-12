@@ -1,5 +1,7 @@
 package util.app;
 
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.core.config.Configurator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.Theme;
@@ -24,6 +26,12 @@ public class Initialize {
 
         // 1. Read Properties
         AppProperties.getInstance().loadAllProperties();
+
+        if (AppInfo.INSTANCE.isDynamicLogging()) {
+            String levelStr = AppProperties.getInstance().getPropertyAsString(APP_LOG_LEVEL, Logging.LOG_LEVEL.name());
+            Level rootLevel = Level.toLevel(levelStr, Logging.LOG_LEVEL);
+            Logging.reapplyWithRootLevel(rootLevel);
+        }
 
         // 2. Set device everywhere to null
         Distribution.distributeDevice(null);
