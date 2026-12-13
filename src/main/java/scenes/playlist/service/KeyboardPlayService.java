@@ -11,9 +11,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.playlist.container.PlaylistContainer;
 import scenes.playlist.service.helper.LoadedSongResolver;
-import scenes.sysex.parametrized.Parameter;
-import scenes.sysex.parametrized.ParametrizedFunctionFactory;
-import scenes.sysex.parametrized.TempoFunction;
+import scenes.sysex.parameterized.Parameter;
+import scenes.sysex.parameterized.ParameterizedFunctionFactory;
+import scenes.sysex.parameterized.TempoFunction;
 import util.convertors.SysexToHexStringConvertor;
 import util.communication.CommunicationType;
 import util.registry.CommunicationMessage;
@@ -73,8 +73,6 @@ public class KeyboardPlayService extends Service<Void> {
             if (song == null) {
                 song = playlistContainer.getSongByName(songName+part);
             }
-//            song.getPreMappings().stream().filter(s -> s.getContent().getParametrized() != false).findFirst().ifPresent(System.out::println);
-
             if (song != null) {
                 logger.debug("SONG INFORMATION IS AVAILABLE: {}", songName);
                 logger.debug("SONG TEMPO: {}", song.getSongInfo().getTempo());
@@ -88,11 +86,11 @@ public class KeyboardPlayService extends Service<Void> {
                         Sysex newSysex = new Sysex(sysex);
                         songControl.getPreMappings().add(newSysex);
 
-                        if (newSysex.getContent().getParametrized()) {
-                            Function<Integer, Parameter> function = ParametrizedFunctionFactory.getInstance().getParametrizedFunction(newSysex.getContent().getParametrizedFunction());
+                        if (newSysex.getContent().getParameterized()) {
+                            Function<Integer, Parameter> function = ParameterizedFunctionFactory.getInstance().getParameterizedFunction(newSysex.getContent().getParameterizedFunction());
                             if (function instanceof TempoFunction tempoFunction) {
                                 Parameter result = tempoFunction.apply(song.getSongInfo().getTempo());
-                                newSysex.getContent().setParametrized(false);
+                                newSysex.getContent().setParameterized(false);
                                 String tempoSysex = sysex.getContent().getSysex().replace(result.getParameterString(), result.getReplacementString());
 
                                 newSysex.getContent().setSysex(tempoSysex);

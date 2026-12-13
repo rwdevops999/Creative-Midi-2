@@ -26,11 +26,11 @@ public class SysexContent implements Serializable {
     @Getter
     @Setter
     @JsonInclude(JsonInclude.Include.NON_DEFAULT)
-    private Boolean parametrized;
+    private Boolean parameterized;
 
     @Getter
     @Setter
-    private String parametrizedFunction;
+    private String parameterizedFunction;
 
     private byte[] bytes;
 
@@ -38,8 +38,8 @@ public class SysexContent implements Serializable {
         this.sysex = "";
         this.bytes = new byte[0];
 
-        this.parametrized = false;
-        this.parametrizedFunction = null;
+        this.parameterized = false;
+        this.parameterizedFunction = null;
     }
 
     public SysexContent(String sysex) {
@@ -51,7 +51,7 @@ public class SysexContent implements Serializable {
 
     public void setSysex(String sysex) {
         this.sysex = sysex;
-        if (this.getParametrized() != null && !this.getParametrized()) {
+        if (this.getParameterized() != null && !this.getParameterized()) {
             this.bytes = setBytes(sysex);
         }
     }
@@ -62,8 +62,8 @@ public class SysexContent implements Serializable {
         if (content.getBytes() != null) {
             this.bytes = content.getBytes().clone();
         }
-        this.parametrized = content.getParametrized();
-        this.parametrizedFunction = content.getParametrizedFunction();
+        this.parameterized = content.getParameterized();
+        this.parameterizedFunction = content.getParameterizedFunction();
     }
 
     private byte[] setBytes(String sysex) {
@@ -103,8 +103,8 @@ public class SysexContent implements Serializable {
 
         // Compare the String with Objects.equals and the byte array with Arrays.equals
         return Objects.equals(this.sysex, other.sysex) &&
-                Objects.equals(this.parametrized, other.parametrized) &&
-                Objects.equals(this.parametrizedFunction, other.parametrizedFunction) &&
+                Objects.equals(this.parameterized, other.parameterized) &&
+                Objects.equals(this.parameterizedFunction, other.parameterizedFunction) &&
                 Arrays.equals(this.bytes, other.bytes);
     }
 
@@ -114,8 +114,8 @@ public class SysexContent implements Serializable {
         int result = Objects.hashCode(sysex);
 
         result = 31 * result + Arrays.hashCode(bytes);
-        result = 31 * result + Objects.hashCode(parametrized);
-        result = 31 * result + Objects.hashCode(parametrizedFunction);
+        result = 31 * result + Objects.hashCode(parameterized);
+        result = 31 * result + Objects.hashCode(parameterizedFunction);
 
         return result;
     }}

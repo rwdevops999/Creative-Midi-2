@@ -144,6 +144,7 @@ public class MidiWriter {
             midisList.add(midi);
 
             sendBulk(midisList);
+            // TODO set this as property
             Thread.sleep(1000);
             reset();
         } catch (InvalidMidiDataException | MidiUnavailableException| InterruptedException e) {

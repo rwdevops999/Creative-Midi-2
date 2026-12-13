@@ -1,4 +1,4 @@
-package scenes.sysex.parametrized;
+package scenes.sysex.parameterized;
 
 import entity.NameEntity;
 

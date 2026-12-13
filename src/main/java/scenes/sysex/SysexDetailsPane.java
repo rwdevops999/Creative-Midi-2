@@ -10,7 +10,7 @@ import javafx.geometry.Insets;
 import javafx.scene.layout.VBox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import scenes.sysex.parametrized.ParametrizedFunctions;
+import scenes.sysex.parameterized.ParameterizedFunctions;
 import scenes.sysex.statemachine.States;
 import util.app.AppInfo;
 
@@ -44,7 +44,7 @@ public class SysexDetailsPane extends VBox {
 
     private final StringProperty dsName = new SimpleStringProperty();
     private final StringProperty dsSysex = new SimpleStringProperty();
-    private final BooleanProperty dsParametrized = new SimpleBooleanProperty();
+    private final BooleanProperty dsParameterized = new SimpleBooleanProperty();
     private final ObjectProperty<NameEntity> dsFunction = new SimpleObjectProperty<>();
 
     private void buildPane() {
@@ -73,25 +73,25 @@ public class SysexDetailsPane extends VBox {
                 }
             });
 
-            CheckedValuePane parametrizedCheckedValuePane = new CheckedValuePane(this, "Parametrized", dsParametrized, 90, 6, 4);
-            getChildren().add(parametrizedCheckedValuePane);
-            dsParametrized.addListener((observable, oldValue, newValue) -> {
+            CheckedValuePane parameterizedCheckedValuePane = new CheckedValuePane(this, "Parameterized", dsParameterized, 90, 6, 4);
+            getChildren().add(parameterizedCheckedValuePane);
+            dsParameterized.addListener((observable, oldValue, newValue) -> {
                 if (newValue != null && currentSysex != null) {
-                    currentSysex.getContent().setParametrized(newValue);
+                    currentSysex.getContent().setParameterized(newValue);
                     if (! newValue) {
-                        currentSysex.getContent().setParametrizedFunction(null);
+                        currentSysex.getContent().setParameterizedFunction(null);
                     } else {
-                        currentSysex.getContent().setParametrizedFunction(dsFunction.get().getName());
+                        currentSysex.getContent().setParameterizedFunction(dsFunction.get().getName());
                     }
                     checkChanges();
                 }
             });
 
-            ComboValuePane parametrizedSelectValuePane = new ComboValuePane(this, "Function", dsFunction, dsParametrized, ParametrizedFunctions.getParaFunctions(), ParametrizedFunctions.getParaFunctions().get(0), 90, 6, 3);
-            getChildren().add(parametrizedSelectValuePane);
+            ComboValuePane parameterizedSelectValuePane = new ComboValuePane(this, "Function", dsFunction, dsParameterized, ParameterizedFunctions.getParaFunctions(), ParameterizedFunctions.getParaFunctions().get(0), 90, 6, 3);
+            getChildren().add(parameterizedSelectValuePane);
             dsFunction.addListener((observable, oldValue, newValue) -> {
                 if (newValue != null && currentSysex != null) {
-                    currentSysex.getContent().setParametrizedFunction(newValue.getName());
+                    currentSysex.getContent().setParameterizedFunction(newValue.getName());
                     checkChanges();
                 }
             });
@@ -108,14 +108,14 @@ public class SysexDetailsPane extends VBox {
             AppInfo.INSTANCE.setSysex(new Sysex(sysex));
             dsName.setValue(sysex.getName());
             dsSysex.setValue(sysex.getContent().getSysex());
-            dsParametrized.setValue(sysex.getContent().getParametrized());
-            dsFunction.setValue(ParametrizedFunctions.getParaFunctions().stream().filter(pf -> pf.getName().equals(sysex.getContent().getParametrizedFunction())).findFirst().orElse(null));
+            dsParameterized.setValue(sysex.getContent().getParameterized());
+            dsFunction.setValue(ParameterizedFunctions.getParaFunctions().stream().filter(pf -> pf.getName().equals(sysex.getContent().getParameterizedFunction())).findFirst().orElse(null));
             this.currentSysex = new Sysex(sysex);
         } else {
             AppInfo.INSTANCE.setSysex(null);
             dsName.setValue("");
             dsSysex.setValue("");
-            dsParametrized.setValue(false);
+            dsParameterized.setValue(false);
             dsFunction.setValue(null);
             this.currentSysex = null;
         }

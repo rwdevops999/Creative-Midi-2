@@ -54,7 +54,7 @@ public class Sysex extends NameEntity implements Serializable {
     public boolean isEmpty() {
         return (name == null || name.isEmpty()) &&
                 (content.getSysex() == null || content.getSysex().isEmpty()) &&
-                (content.getParametrized() == null || !content.getParametrized()) &&
-                (content.getParametrizedFunction() == null || content.getParametrizedFunction().isEmpty());
+                (content.getParameterized() == null || !content.getParameterized()) &&
+                (content.getParameterizedFunction() == null || content.getParameterizedFunction().isEmpty());
     }
 }

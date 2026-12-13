@@ -5,10 +5,14 @@ import entity.sysex.Sysex;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import util.communication.CommunicationType;
+import util.registry.CommunicationMessage;
 
 import javax.sound.midi.InvalidMidiDataException;
 import javax.sound.midi.MidiUnavailableException;
 import javax.sound.midi.SysexMessage;
+
+import static util.keyboards.yamaha.General.asHex;
 
 public class SysexWriter {
     private static final Logger logger = LoggerFactory.getLogger(SysexWriter.class);
@@ -35,6 +39,8 @@ public class SysexWriter {
             message.setMessage(bytes, bytes.length);
 
             dev.getReceiver().send(message, -1);
+
+            CommunicationMessage.getInstance().showMessage(CommunicationType.OUTBOUND, asHex(message.getMessage()));
         }
     }
 }
