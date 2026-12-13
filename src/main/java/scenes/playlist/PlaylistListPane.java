@@ -35,7 +35,7 @@ public class PlaylistListPane extends VBox {
         this.parent = owner;
 
         setPaneSizeAsPercentage(this, owner, width, height);
-        showSmallPaneBorder(this, getColor("border", "red"));
+//        showSmallPaneBorder(this, getColor("border", "red"));
 
         setPaneBackground(this);
 

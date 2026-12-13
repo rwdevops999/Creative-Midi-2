@@ -39,7 +39,7 @@ public class SongMappingsPane extends HBox {
         parent = owner;
 
         setPaneHeightAsPercentage(this, owner, height);
-        showSmallPaneBorder(this, getColor("border", "turquoise"));
+//        showSmallPaneBorder(this, getColor("border", "turquoise"));
 
         buildPane(new Song());
     }

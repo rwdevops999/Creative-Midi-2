@@ -101,6 +101,9 @@ public class MonitorPane extends VBox {
     private void processIncomingItem(AppEvent event, ColoredItem coloredItem) {
         // ACTION en SELECT_SONG worden afgehandeld via handleMonitorEvent (zodat clear eerst gebeurt)
         if (!coloredItem.getType().equals(ACTION) && !coloredItem.getType().equals(SELECT_SONG)) {
+            if (coloredItem.getName().startsWith("F0")) {
+                System.out.println("BREAKIE");
+            }
             messages.add(coloredItem);
             messagesView.scrollTo(messages.size() - 1);
         }
@@ -122,6 +125,8 @@ public class MonitorPane extends VBox {
         contextMenu.getItems().addAll(clearMonitor, exportMonitor);
         messagesView.setContextMenu(contextMenu);
     }
+
+    private boolean sessionLogged = false;
 
     private void handleMonitorEvent(AppEvent event) {
         if (!(event.data() instanceof ColoredItem coloredItem)) {
@@ -165,11 +170,16 @@ public class MonitorPane extends VBox {
 
     private synchronized void logSessionStart() {
         String sessionTimestamp = LocalDateTime.now().format(SESSION_FORMATTER);
-        String header = String.format("%n=== NIEUWE SESSIE (%s) ===%n", sessionTimestamp);
+        String header = String.format("%n=== NEW SESSION (%s) ===%n", sessionTimestamp);
         writeRawLineToFile(getMonitorLogPath(), header);
+        sessionLogged = true;
     }
 
     private synchronized void logToFile(ColoredItem item) {
+        if (! sessionLogged) {
+            logSessionStart();
+        }
+
         String timestamp = LocalTime.now().format(TIME_FORMATTER);
         String line = String.format("[%s] %-14s : %s%n", timestamp, item.getType(), item.getReadableText());
         writeRawLineToFile(getMonitorLogPath(), line);

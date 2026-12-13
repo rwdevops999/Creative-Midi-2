@@ -19,7 +19,7 @@ public class PlaylistDetailsPane extends BorderPane {
         this.parent = owner;
 
         setPaneSizeAsPercentage(this, owner, width, height);
-        showSmallPaneBorder(this, getColor("border", "green"));
+//        showSmallPaneBorder(this, getColor("border", "green"));
 
         setPaneBackground(this);
 

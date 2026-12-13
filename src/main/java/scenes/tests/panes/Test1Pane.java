@@ -2,9 +2,11 @@ package scenes.tests.panes;
 
 import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
+import util.communication.CommunicationType;
 import util.keyboards.yamaha.KeyboardUtil;
 import util.keyboards.yamaha.entity.KbDrive;
 import util.keyboards.yamaha.entity.Keyboard;
+import util.registry.CommunicationMessage;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,29 +37,16 @@ public class Test1Pane extends HBox {
         getChildren().add(testButton);
     }
 
-    private static final Map<String, String> driveInfo = new HashMap<>();
-
-    static {
-        driveInfo.put("USB1", "AUDIO");
-        driveInfo.put("USER", "SONG");
-    }
-
-    private final Consumer<KbDrive> driveConsumer = kbDrive -> {
-        String folder = driveInfo.get(kbDrive.getName());
-        kbDrive.getFolders().stream().filter(f -> f.getName().equalsIgnoreCase(folder)).findFirst().ifPresentOrElse(fldr -> System.out.println("Folder found: " + fldr.getName()), () -> System.out.println("Folder not found"));
-    };
+    private final CommunicationMessage comm = CommunicationMessage.getInstance();
 
     private void handleTest() {
-        KeyboardUtil keyboardUtil = new KeyboardUtil();
-
-        try {
-            Keyboard kb = keyboardUtil.getDrives();
-            for (String drive: driveInfo.keySet()) {
-                kb.getDrives().stream().filter(d -> d.getName().equalsIgnoreCase(drive)).findFirst().ifPresent(driveConsumer);
-            }
-        } catch (Exception e) {
-            System.out.println("Exception: " + e.getMessage());
-        }
+        comm.showMessage(CommunicationType.SELECT_SONG, "This is a select song");
+        comm.showMessage(CommunicationType.INBOUND, "This is an inbound message");
+        comm.showMessage(CommunicationType.OUTBOUND, "This is an outbound message");
+        comm.showMessage(CommunicationType.ERROR, "This is an error");
+        comm.showMessage(CommunicationType.WARNING, "This is a warning");
+        comm.showMessage(CommunicationType.INFO, "This is information");
+        comm.showMessage(CommunicationType.UNKNOWN, "This is an unknown message");
     }
 
     private void runTest() {

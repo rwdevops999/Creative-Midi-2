@@ -33,6 +33,13 @@ public class SysexWriter {
         sendBytes(sysex.getContent().getBytes());
     }
 
+    public void send(String sysexName, Sysex sysex) throws InvalidMidiDataException, MidiUnavailableException {
+        if ("Select Registration Button 2".equalsIgnoreCase(sysexName)) {
+            System.out.println("BR1");
+        }
+        sendBytes(sysexName, sysex.getContent().getBytes());
+    }
+
     public void sendBytes(byte[] bytes) throws InvalidMidiDataException, MidiUnavailableException {
         if (dev != null) {
             SysexMessage message = new SysexMessage();
@@ -41,6 +48,21 @@ public class SysexWriter {
             dev.getReceiver().send(message, -1);
 
             CommunicationMessage.getInstance().showMessage(CommunicationType.OUTBOUND, asHex(message.getMessage()));
+        }
+    }
+
+    public void sendBytes(String sysexName, byte[] bytes) throws InvalidMidiDataException, MidiUnavailableException {
+        if (dev != null) {
+            if ("Select Registration Button 2".equalsIgnoreCase(sysexName)) {
+                System.out.println("BR2");
+            }
+
+            SysexMessage message = new SysexMessage();
+            message.setMessage(bytes, bytes.length);
+
+            dev.getReceiver().send(message, -1);
+
+            CommunicationMessage.getInstance().showMessage(CommunicationType.OUTBOUND, sysexName);
         }
     }
 }

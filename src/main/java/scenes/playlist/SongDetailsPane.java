@@ -50,7 +50,7 @@ public class SongDetailsPane extends GridPane {
         this();
 
         setPaneHeightAsPercentage(this, owner, height);
-        showSmallPaneBorder(this, getColor("border", "orange"));
+        //showSmallPaneBorder(this, getColor("border", "orange"));
 
         parent = owner;
 

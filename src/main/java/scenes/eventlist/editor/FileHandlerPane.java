@@ -21,6 +21,7 @@ import org.apache.commons.io.FilenameUtils;
 import org.controlsfx.control.Notifications;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import util.AppNotifications;
 import util.app.AppInfo;
 import util.midi.MidiFileWriter;
 import util.midi.MultiMidiPlayer;
@@ -224,12 +225,7 @@ public class FileHandlerPane extends HBox {
             try {
                 MidiFileWriter writer = new MidiFileWriter();
                 writer.writeMidi(currentSequence, file);
-                Notifications.create()
-                        .title("File Saved")
-                        .text("Saved the midi file to '" +  newMidiFilename + "'")
-                        .hideAfter(Duration.seconds(3)) // Automatically hides after 5 seconds
-                        .position(Pos.TOP_LEFT)     // Set corner position on screen
-                        .showInformation();
+                AppNotifications.showNotification("File Saved", "Saved the midi file to '" +  newMidiFilename + "'");
                 AppInfo.INSTANCE.setMidiFileChanged(false);
             } catch (Exception e) {
                 logger.error("Exception. CAUSE {}", e.getMessage());

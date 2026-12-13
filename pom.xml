@@ -8,6 +8,12 @@
     <artifactId>CreativeMidi</artifactId>
     <version>1.0-SNAPSHOT</version>
 
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
     <dependencies>
         <!-- for logging -->
         <dependency>
@@ -41,7 +47,6 @@
             <groupId>uk.co.xfactory-librarians</groupId>
             <artifactId>coremidi4j</artifactId>
             <version>1.6</version>
-            <scope>provided</scope>
         </dependency>
 
         <!-- for additional javafx functionality -->
@@ -108,12 +113,6 @@
         </dependency>
     </dependencies>
 
-    <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
-
     <profiles>
         <!-- Profiel 1: Windows Build (Standaard actief bij 'mvnw clean package') -->
         <profile>
@@ -156,12 +155,6 @@
         <profile>
             <id>mac</id>
             <dependencies>
-                <dependency>
-                    <groupId>uk.co.xfactory-librarians</groupId>
-                    <artifactId>coremidi4j</artifactId>
-                    <version>1.6</version>
-                    <scope>compile</scope>
-                </dependency>
                 <dependency>
                     <groupId>org.openjfx</groupId>
                     <artifactId>javafx-base</artifactId>

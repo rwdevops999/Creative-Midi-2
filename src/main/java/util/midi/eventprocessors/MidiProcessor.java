@@ -86,6 +86,10 @@ public class MidiProcessor {
 
         int statusByte = message.getStatus() & 0xF0;
 
+        if (SysexToHexStringConvertor.convertToHexString(message.getMessage()).equals("BF 1E 78")) {
+            System.out.println("BREAKIE");
+        }
+
         return switch (statusByte) {
             case
                 0x80,
@@ -226,6 +230,7 @@ public class MidiProcessor {
                 0x0A,
                 0x0B,
                 0x10,
+                0x1E,
                 0x20,
                 0x26,
                 0x40,
@@ -245,6 +250,7 @@ public class MidiProcessor {
                 0x52,
                 0x54,
                 0x5B,
+                0x5C,
                 0x5D,
                 0x5E,
                 0x60,
@@ -352,6 +358,7 @@ public class MidiProcessor {
             case 0x0A -> handlePanPot(message, midiEventInfo);
             case 0x0B -> handleExpression(message, midiEventInfo);
             case 0x10 -> handleGeneralPurposeController(message, midiEventInfo);
+            case 0x1E -> handleLiveControl(message, midiEventInfo);
             case 0x20 -> handleBankSelectLSB(message, midiEventInfo);
             case 0x26 -> handleDataEntryLSB(message, midiEventInfo);
             case 0x40 -> handleSustainDamper(message, midiEventInfo);
@@ -371,6 +378,7 @@ public class MidiProcessor {
             case 0x52 -> handleArticulation3(message, midiEventInfo);
             case 0x54 -> handlePortamentoControl(message, midiEventInfo);
             case 0x5B -> handleReverbSendLevel(message, midiEventInfo);
+            case 0x5C -> handleTremoloDepthLevel(message, midiEventInfo);
             case 0x5D -> handleChorusSendLevel(message, midiEventInfo);
             case 0x5E -> handleVariationSendLevel(message, midiEventInfo);
             case 0x60 -> handleRPNIncrement(message, midiEventInfo);
@@ -545,6 +553,22 @@ public class MidiProcessor {
 
         midiEventInfo.setChannel(message.getChannel()+1);
         midiEventInfo.setDescription("GP controller");
+
+        byte[] rawBytes = message.getMessage();
+
+        int data = rawBytes[2] & 0xFF;
+        midiEventInfo.setValue(data);
+
+        return result;
+    }
+
+    private boolean handleLiveControl(ShortMessage message, MidiEventInfo midiEventInfo) {
+        boolean result = true;
+
+        midiEventInfo.setEventEventKey(MIDI_LIVE_CONTROL);
+
+        midiEventInfo.setChannel(message.getChannel()+1);
+        midiEventInfo.setDescription("Controller #30 (Live control)");
 
         byte[] rawBytes = message.getMessage();
 
@@ -860,6 +884,22 @@ public class MidiProcessor {
 
         midiEventInfo.setChannel(message.getChannel()+1);
         midiEventInfo.setDescription("Reverb send level");
+
+        byte[] rawBytes = message.getMessage();
+
+        int data = rawBytes[2] & 0xFF;
+        midiEventInfo.setValue(data);
+
+        return result;
+    }
+
+    private boolean handleTremoloDepthLevel(ShortMessage message, MidiEventInfo midiEventInfo) {
+        boolean result = true;
+
+        midiEventInfo.setEventEventKey(MIDI_TREMOLO_DEPTH_LEVEL);
+
+        midiEventInfo.setChannel(message.getChannel()+1);
+        midiEventInfo.setDescription("Tremolo depth level");
 
         byte[] rawBytes = message.getMessage();
 

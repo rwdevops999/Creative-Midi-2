@@ -23,8 +23,6 @@ public class ColoredItem extends NameEntity {
         this.name = text;
         this.type = type;
 
-        this.messageColor = getColor("communication", "unknown");
-
         this.messageColor = switch(type) {
             case INBOUND -> getColor("communication", "inbound");
             case OUTBOUND -> getColor("communication", "outbound");
@@ -32,7 +30,7 @@ public class ColoredItem extends NameEntity {
             case WARNING -> getColor("communication", "warning");
             case INFO -> getColor("communication", "info");
             case SELECT_SONG -> getColor("communication", "song");
-            default -> getColor("communication");
+            default -> getColor("communication", "unknown");
         };
    }
 

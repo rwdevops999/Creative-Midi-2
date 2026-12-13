@@ -17,7 +17,7 @@ import javafx.util.Duration;
 public class Toast {
 
     public static void show(Stage owner, String message, Color bgColor, double width, double height) {
-        Label label = new Label(message);
+/*        Label label = new Label(message);
         label.setTextFill(Color.BLACK);
         label.setFont(Font.font("System", FontWeight.BOLD, 16)); // Bold text, 16px size
         label.setWrapText(true);                                  // Wraps long text onto new lines
@@ -32,6 +32,6 @@ public class Toast {
 
         PauseTransition delay = new PauseTransition(Duration.seconds(3));
         delay.setOnFinished(e -> popup.hide());
-        delay.play();
+        delay.play(); */
     }
 }

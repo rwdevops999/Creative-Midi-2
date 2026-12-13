@@ -38,9 +38,18 @@ public class EventDetailPane extends GridPane {
     }
 
     private void buildPane(MidiEventInfo eventInfo) {
-        String firstElement = eventInfo.getRootEventKey().name();
-        String kind = makeReadable(firstElement, null);
-        String type = makeReadable(eventInfo.getEventEventKey().name(), firstElement);
+        String firstElement = "";
+        String kind = "";
+        String type = "";
+        if (eventInfo.getRootEventKey() != null) {
+            firstElement = eventInfo.getRootEventKey().name();
+            kind = makeReadable(firstElement, null);
+        }
+
+        if (eventInfo.getEventEventKey() != null) {
+            type = makeReadable(eventInfo.getEventEventKey().name(), firstElement);
+        }
+
         String comment = eventInfo.getComment();
         String message = eventInfo.getMessage();
 

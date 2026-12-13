@@ -7,5 +7,6 @@ public enum CommunicationType {
     WARNING,
     INFO,
     ACTION,
-    SELECT_SONG
+    SELECT_SONG,
+    UNKNOWN
 }

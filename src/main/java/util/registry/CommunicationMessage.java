@@ -16,4 +16,5 @@ public class CommunicationMessage {
         AppEvent event = new AppEvent(AppEvent.AppEventType.MONITOR, item);
         Registry.getInstance().post(event);
     }
+
 }

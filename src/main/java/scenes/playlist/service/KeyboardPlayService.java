@@ -65,7 +65,7 @@ public class KeyboardPlayService extends Service<Void> {
             songControl = new SongControl(songName);
 
             logger.debug("STOP STYLE: {}", songName);
-            sendToKeyboard("F0 43 60 7D F7");
+            sendToKeyboard("Stop Style", "F0 43 60 7D F7");
             songIsPlaying = false;
 
             logger.debug("LOOKING UP SONG: {}", songName);
@@ -121,12 +121,12 @@ public class KeyboardPlayService extends Service<Void> {
                     songControl.getPostMappings().addAll(song.getPostMappings());
                 }
 
-                logger.debug("SELECT REG 1: {}", songName);
-                sendToKeyboard("F0 43 73 01 52 25 11 00 02 00 00 F7");
-
+/*                logger.debug("SELECT REG 1: {}", songName);
+                sendToKeyboard("Select Registration 1", "F0 43 73 01 52 25 11 00 02 00 00 F7");
+¨
                 logger.debug("SENDING PRE-MAPPINGS: {}", songName);
                 sendPreMappings();
-
+*/
                 songIsValid = true;
                 logger.debug("SET SONG AS CURRENT SELECTED: {}", songName);
                 selectedSong = songName;
@@ -171,7 +171,7 @@ public class KeyboardPlayService extends Service<Void> {
         // Execute pre-mappings
         try {
             for (Sysex sysex : songControl.getPreMappings()) {
-                sysexWriter.send(sysex);
+                sysexWriter.send(sysex.getName(), sysex);
                 Thread.sleep(100);
             }
             preMappingsSent = true;
@@ -184,7 +184,7 @@ public class KeyboardPlayService extends Service<Void> {
         // Execute post-mappings
         try {
             for (Sysex sysex : songControl.getPostMappings()) {
-                sysexWriter.send(sysex);
+                sysexWriter.send(sysex.getName(), sysex);
             }
         } catch (InvalidMidiDataException | MidiUnavailableException e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
@@ -193,28 +193,35 @@ public class KeyboardPlayService extends Service<Void> {
 
     private void handleSysexMessage(SysexMessage message) {
         String hexMessage = SysexToHexStringConvertor.convertToHexString(message.getMessage());
-
+        logger.debug("RECEIVED SYSEX MESSAGE: {}", hexMessage);
         if (hexMessage.startsWith("F0 43 73 01 52 26")) {
             // It is a song name => use songResolver
+            logger.debug("IS A SONG");
             String songName = songResolver.resolveSongName(hexMessage);
 
             comm.showMessage(SELECT_SONG, songName);
 
             processSongInformation(songName);
         } else if (songIsPlaying) {
+            logger.debug("SONG IS PLAYING => CHECKING MAPPING");
             ByteBuffer inbound = ByteBuffer.wrap(message.getMessage());
             ByteBuffer outbound = mappingsMap.get(inbound);
             if (outbound != null) {
                 try {
-                    sysexWriter.sendBytes(outbound.array());
+                    logger.debug("MAPPING FOUND => EXECUTE REPLY");
+                    if ("Select Registration Button 2".equalsIgnoreCase(mappingsNameMap.get(outbound))) {
+                        System.out.println("BREAKIE");
+                    }
                     comm.showMessage(INBOUND, mappingsNameMap.get(inbound));
-                    comm.showMessage(OUTBOUND, mappingsNameMap.get(outbound));
+                    sysexWriter.sendBytes(mappingsNameMap.get(outbound), outbound.array());
+//                    comm.showMessage(OUTBOUND, mappingsNameMap.get(outbound), traceId);
                 } catch (InvalidMidiDataException | MidiUnavailableException e) {
                     logger.error("Exception. CAUSE {}", e.getMessage());
                 }
             } else {
                 // No mapping found: just send the raw sysex hex to the monitor
-                comm.showMessage(CommunicationType.INBOUND, hexMessage);
+                logger.debug("MAPPING NOT FOUND => JUST FORWARD");
+                comm.showMessage(UNKNOWN, hexMessage);
             }
         }
     }
@@ -318,9 +325,9 @@ public class KeyboardPlayService extends Service<Void> {
         };
     }
 
-    private void sendToKeyboard(String sysex) {
+    private void sendToKeyboard(String sysexName, String sysex) {
         try {
-            sysexWriter.sendBytes(hex(sysex));
+            sysexWriter.sendBytes(sysexName, hex(sysex));
         } catch (Exception e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
         }

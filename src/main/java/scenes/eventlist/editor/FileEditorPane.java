@@ -50,7 +50,7 @@ public class FileEditorPane extends VBox {
     public FileEditorPane(EventListEditorPane owner) {
         this();
 
-        showSmallPaneBorder(this, getColor("border", "green"));
+      //showSmallPaneBorder(this, getColor("border", "green"));
 
         this.parent = owner;
 

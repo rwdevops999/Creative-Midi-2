@@ -30,7 +30,7 @@ public class SongTitlePane extends VBox {
         this();
 
         setPaneHeightAsPercentage(this, owner, height);
-        showSmallPaneBorder(this, getColor("border", "blue"));
+//        showSmallPaneBorder(this, getColor("border", "blue"));
 
         parent = owner;
 
