@@ -69,9 +69,6 @@ public class KeyboardUtil {
 
         if (!kbComm.isInitialised()) {
             DialogFactory.getInstance().renderErrorDialog("No communication possible");
-        }
-
-        if (!kbComm.isInitialised()) {
             return null;
         }
 

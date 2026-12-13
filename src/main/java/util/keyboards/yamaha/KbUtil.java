@@ -12,7 +12,7 @@ public class KbUtil {
     public static String byteToHex(byte data) {
         return String.format("%02X",data);
     }
-
+/*
     public static void extractName(byte[] packet, DriveEntity entity) {
         if (packet == null || packet.length < 30) {
             return;
@@ -40,6 +40,58 @@ public class KbUtil {
         }
 
         if (FilenameUtils.getExtension(result).isEmpty()) {
+            KbFolder folder = new KbFolder(result);
+            entity.getFolders().add(folder);
+        } else {
+            KbFile file = new KbFile(result);
+            entity.getFiles().add(file);
+        }
+    }
+*/
+
+    public static void extractName(byte[] packet, DriveEntity entity) {
+        if (packet == null || packet.length < 30) {
+            return;
+        }
+
+        // Zoek vanaf index 22 het Yamaha patroon: [0x00] [naamLengte] [0x00]
+        int start = -1;
+        for (int i = 22; i < packet.length - 4; i++) {
+            int b0 = packet[i] & 0xFF;
+            int nameLen = packet[i + 1] & 0xFF;
+            int b2 = packet[i + 2] & 0xFF;
+
+            if (b0 == 0 && nameLen > 0 && b2 == 0) {
+                start = i + 3; // Direct na [0x00, nameLen, 0x00] begint de naam
+                break;
+            }
+        }
+
+        if (start == -1) {
+            return;
+        }
+
+        StringBuilder filename = new StringBuilder();
+
+        for (int i = start; i < packet.length - 1; i++) {
+            int value = packet[i] & 0xFF;
+
+            if (value == 0) {
+                continue;
+            }
+
+            if (value >= 32 && value <= 126) {
+                filename.append((char) value);
+            }
+        }
+
+        String result = filename.toString().trim();
+        if (result.isEmpty()) {
+            return;
+        }
+
+        int typeFlag = packet[7] & 0xFF;
+        if (typeFlag == 0x10 || typeFlag == 0x11 || FilenameUtils.getExtension(result).isEmpty()) {
             KbFolder folder = new KbFolder(result);
             entity.getFolders().add(folder);
         } else {

@@ -6,7 +6,10 @@ import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.app.AppInfo;
+import util.communication.CommunicationType;
+import util.convertors.SysexToHexStringConvertor;
 import util.keyboards.yamaha.entity.*;
+import util.registry.CommunicationMessage;
 import util.sysex.SysexWriter;
 
 import javax.sound.midi.*;
@@ -95,12 +98,14 @@ public class KbCommunication {
      */
     public final BlockingQueue<byte[]> handshakeQueue = new LinkedBlockingQueue<>();
 
+    private final CommunicationMessage comm = CommunicationMessage.getInstance();
+
     /**
      * Sysex received from keyboard and put in Q
      */
     public void onSysexReceived(byte[] rawResponse) {
 
-        logMidi("RECEIVED", rawResponse);
+        comm.showMessage(CommunicationType.INBOUND, SysexToHexStringConvertor.convertToHexString(rawResponse));
 
         // Existing transfer to the waiting thread
         boolean accepted = handshakeQueue.offer(rawResponse);
