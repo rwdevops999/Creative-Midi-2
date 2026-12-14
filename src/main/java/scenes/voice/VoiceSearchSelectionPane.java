@@ -193,6 +193,8 @@ public class VoiceSearchSelectionPane extends VBox {
     }
 
     private void buildBankSearchPane(VBox pane) {
+        valuePanes.clear();
+        
         if (! pane.getChildren().isEmpty()) {
             pane.getChildren().clear();
         }
