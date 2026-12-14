@@ -1,12 +1,14 @@
 package util.device;
 
 import entity.device.DeviceInfo;
+import javafx.scene.paint.Color;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import uk.co.xfactorylibrarians.coremidi4j.CoreMidiDeviceProvider;
 import uk.co.xfactorylibrarians.coremidi4j.CoreMidiException;
 import util.OS;
+import util.Toast;
 import util.app.AppInfo;
 
 import javax.sound.midi.MidiDevice;
@@ -14,11 +16,14 @@ import javax.sound.midi.MidiSystem;
 import javax.sound.midi.MidiUnavailableException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static util.AnsiColors.*;
 
 public class DeviceService {
     private static final Logger logger = LoggerFactory.getLogger(DeviceService.class);
+
+    private String devName = null;
 
     @Getter
     private final static DeviceService instance = new DeviceService();
@@ -96,7 +101,10 @@ public class DeviceService {
         }
 
         if (devInfo.getDeviceDirection() == DeviceDirection.INPUT || devInfo.getDeviceDirection() == DeviceDirection.OUTPUT) {
-            System.out.println("DEVICE = " +  ANSI_RED + dev.getDeviceInfo().getName() + ANSI_RESET );
+            if (! Objects.equals(deviceName, devName)) {
+                devName = deviceName;
+                System.out.println("DEVICE = " +  ANSI_RED + deviceName + ANSI_RESET );
+            }
             devInfo.setDeviceDirection(DeviceDirection.BIDIRECTIONAL);
         } else {
             devInfo.setDeviceDirection(direction);

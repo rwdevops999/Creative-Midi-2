@@ -86,10 +86,6 @@ public class MidiProcessor {
 
         int statusByte = message.getStatus() & 0xF0;
 
-        if (SysexToHexStringConvertor.convertToHexString(message.getMessage()).equals("BF 1E 78")) {
-            System.out.println("BREAKIE");
-        }
-
         return switch (statusByte) {
             case
                 0x80,

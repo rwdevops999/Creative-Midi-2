@@ -101,9 +101,6 @@ public class MonitorPane extends VBox {
     private void processIncomingItem(AppEvent event, ColoredItem coloredItem) {
         // ACTION en SELECT_SONG worden afgehandeld via handleMonitorEvent (zodat clear eerst gebeurt)
         if (!coloredItem.getType().equals(ACTION) && !coloredItem.getType().equals(SELECT_SONG)) {
-            if (coloredItem.getName().startsWith("F0")) {
-                System.out.println("BREAKIE");
-            }
             messages.add(coloredItem);
             messagesView.scrollTo(messages.size() - 1);
         }

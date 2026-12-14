@@ -2,6 +2,7 @@ package app.root.root.header.panes;
 
 import fx.component.IconButton;
 import fx.dialog.DialogFactory;
+import javafx.concurrent.Service;
 import javafx.geometry.HPos;
 import javafx.geometry.VPos;
 import javafx.scene.control.ButtonBase;
@@ -15,6 +16,8 @@ import javafx.scene.layout.RowConstraints;
 import org.fusesource.jansi.AnsiConsole;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import scenes.playlist.service.KeyboardPlayService;
+import scenes.playlist.service.PlayHandler;
 import util.Theme;
 import util.Util;
 import util.app.AppInfo;
@@ -54,6 +57,15 @@ public class AppButtons extends GridPane {
         buildPane();
     }
 
+    private PlayHandler interruptHandler = new PlayHandler() {
+
+        @Override
+        public void execute() {
+            AnsiConsole.systemUninstall();
+            System.exit(0);
+        }
+    };
+
     private void buildPane() {
         IconButton exitButton = new IconButton("exit", "Exit creative midi", "icons/exit.png", e -> {
             // 1. Save User data
@@ -68,10 +80,17 @@ public class AppButtons extends GridPane {
                 MultiMidiPlayer.getInstance().stop();
             }
 
-            // 3. Exit
-            AnsiConsole.systemUninstall();
-            System.exit(0);
+            KeyboardPlayService playService = (KeyboardPlayService)AppInfo.INSTANCE.getKeyboardService();
+            if (playService != null && playService.isRunning()) {
+                playService.setOnInterruptHandler(interruptHandler);
+                playService.cancel();
+            } else {
+                // 3. Exit
+                AnsiConsole.systemUninstall();
+                System.exit(0);
+            }
         });
+
         add(exitButton, 1, 0);
         IconButton midiResetButton = new IconButton("midiReset", "Shut-up midi", "icons/midi.png", e -> {
             if (AppInfo.INSTANCE.getSelectedDevice() == null) {

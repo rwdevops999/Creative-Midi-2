@@ -1,6 +1,9 @@
 package util.app;
 
 import entity.device.DeviceInfo;
+import javafx.scene.paint.Color;
+import util.Constants;
+import util.Toast;
 import util.keyboards.yamaha.KbCommunication;
 import util.midi.MidiWriter;
 import util.midi.MultiMidiPlayer;
@@ -16,6 +19,14 @@ public class Distribution {
             return;
         }
 
+/*        Toast.show(
+                AppInfo.INSTANCE.getPrimaryStage(),
+                dev.getName(),
+                Color.CADETBLUE,
+                200.0,
+                50.0
+        );
+*/
         // Disconnect and close the previous device before switching
         if (distributedDevice != null) {
             System.out.println("Disconnecting previous device: " + distributedDevice.getName());

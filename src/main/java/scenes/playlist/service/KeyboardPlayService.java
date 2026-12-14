@@ -209,12 +209,8 @@ public class KeyboardPlayService extends Service<Void> {
             if (outbound != null) {
                 try {
                     logger.debug("MAPPING FOUND => EXECUTE REPLY");
-                    if ("Select Registration Button 2".equalsIgnoreCase(mappingsNameMap.get(outbound))) {
-                        System.out.println("BREAKIE");
-                    }
                     comm.showMessage(INBOUND, mappingsNameMap.get(inbound));
                     sysexWriter.sendBytes(mappingsNameMap.get(outbound), outbound.array());
-//                    comm.showMessage(OUTBOUND, mappingsNameMap.get(outbound), traceId);
                 } catch (InvalidMidiDataException | MidiUnavailableException e) {
                     logger.error("Exception. CAUSE {}", e.getMessage());
                 }
@@ -258,6 +254,12 @@ public class KeyboardPlayService extends Service<Void> {
 
     public KeyboardPlayService(DeviceInfo dev) {
         this.dev = dev;
+    }
+
+    private PlayHandler interruptedHandler = null;
+
+    public void setOnInterruptHandler(PlayHandler handler) {
+        this.interruptedHandler = handler;
     }
 
     /**
@@ -311,6 +313,12 @@ public class KeyboardPlayService extends Service<Void> {
                         Thread.sleep(FOREVER); // is about 26 million years
                     } catch (InterruptedException e) {
                         if (isCancelled()) {
+                            sendToKeyboard("Stop Style", "F0 43 60 7D F7");
+
+                            if (interruptedHandler != null) {
+                                interruptedHandler.execute();
+                            }
+
                             break;
                         }
                     }
