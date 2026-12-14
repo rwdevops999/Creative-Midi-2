@@ -19,6 +19,8 @@ public class AboutDialog extends Dialog<Void> {
 
         content.getChildren().add(new Label("Creative Midi Version : " + version));
 
+        getDialogPane().setStyle("-fx-border-color: black; -fx-border-width: 1px;");
+
         getDialogPane().setContent(content);
     }
 }

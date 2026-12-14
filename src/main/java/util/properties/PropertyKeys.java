@@ -9,6 +9,7 @@ public class PropertyKeys {
     public static String APP_LOG_LEVEL = "log.root.level";
     public static String APP_DEVICE_SCANNER_TIME = "app.device.scanner.time";
     public static String APP_LOG_DETAILS = "app.log.details";
+    public static String APP_TEST_TONE = "test.tone";
 
     public static String DEVICE = "device.name";
 

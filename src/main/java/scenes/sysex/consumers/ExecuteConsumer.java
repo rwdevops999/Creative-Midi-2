@@ -30,7 +30,7 @@ public class ExecuteConsumer<T extends NameEntity, P extends Pane> extends NameE
             if (AppInfo.INSTANCE.getSelectedDevice() != null) {
                 Registry.getInstance().showStatus("Sending sysex");
                 try {
-                    SysexWriter.getInstance().send(sysex);
+                    SysexWriter.getInstance().send(sysex.getName(), sysex);
                 } catch (InvalidMidiDataException | MidiUnavailableException e) {
                     logger.debug("Exception. CAUSE {}", e.getMessage());
                 }

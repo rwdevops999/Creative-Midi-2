@@ -6,6 +6,8 @@ import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.communication.CommunicationType;
+import util.properties.AppProperties;
+import util.properties.PropertyKeys;
 import util.registry.CommunicationMessage;
 
 import javax.sound.midi.*;
@@ -145,7 +147,7 @@ public class MidiWriter {
 
             sendBulk(midisList);
             // TODO set this as property
-            Thread.sleep(1000);
+            Thread.sleep(AppProperties.getInstance().getPropertyAsInteger(PropertyKeys.APP_TEST_TONE, 1) * 1000);
             reset();
         } catch (InvalidMidiDataException | MidiUnavailableException| InterruptedException e) {
             logger.error("Exception. CAUSE {}", e.getMessage());

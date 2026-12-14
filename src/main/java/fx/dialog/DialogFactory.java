@@ -2,6 +2,7 @@ package fx.dialog;
 
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.DialogPane;
 import javafx.stage.StageStyle;
 import lombok.Getter;
 import org.slf4j.Logger;
@@ -22,6 +23,11 @@ public class DialogFactory {
     private void renderDialog (String message, Alert.AlertType alertType, String headerText) {
         logger.debug("[CM_DIALOG_FACTORY] Render a uniform dialog. Type = {}", alertType.name());
         Alert alert = new Alert(alertType);
+        alert.initStyle(StageStyle.UNDECORATED);
+
+        DialogPane dialogPane = alert.getDialogPane();
+        dialogPane.setStyle("-fx-border-color: black; -fx-border-width: 1px;");
+
         alert.setHeaderText(headerText);
         alert.setContentText(message);
 

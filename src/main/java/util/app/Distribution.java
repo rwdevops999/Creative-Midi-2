@@ -36,19 +36,29 @@ public class Distribution {
         distributedDevice = dev;
         AppInfo.INSTANCE.setSelectedDevice(dev);
 
-        // Distribute the new device (or null) to all utilities
-        System.out.println("Distribute device: " + (dev == null ? "null" : dev.getName()));
+        if (AppInfo.INSTANCE.isDebugMode()) {
+            // Distribute the new device (or null) to all utilities
+            System.out.println("Distribute device: " + (dev == null ? "null" : dev.getName()));
+        }
 
-        System.out.println("- KbCommunication");
+        if (AppInfo.INSTANCE.isDebugMode()) {
+            System.out.println("- KbCommunication");
+        }
         KbCommunication.getInstance().setCommunicationDevice(dev);
 
-        System.out.println("- MidiWriter");
+        if (AppInfo.INSTANCE.isDebugMode()) {
+            System.out.println("- MidiWriter");
+        }
         MidiWriter.getInstance().setCommunicationDevice(dev);
 
-        System.out.println("- SysexWriter");
+        if (AppInfo.INSTANCE.isDebugMode()) {
+            System.out.println("- SysexWriter");
+        }
         SysexWriter.getInstance().setCommunicationDevice(dev);
 
-        System.out.println("- MultiMidiPlayer");
+        if (AppInfo.INSTANCE.isDebugMode()) {
+            System.out.println("- MultiMidiPlayer");
+        }
         MultiMidiPlayer.getInstance().setCommunicationDevice(dev);
     }
 }
