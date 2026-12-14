@@ -60,6 +60,7 @@ public class VoicePlayPane extends HBox {
         if (AppInfo.INSTANCE.getMidiToPlay() != null) {
             dsFilename.set(FilenameUtils.removeExtension(AppInfo.INSTANCE.getMidiToPlay().getName()));
         }
+
         buildPane();
     }
 
@@ -144,6 +145,8 @@ public class VoicePlayPane extends HBox {
         }
 
         midiPlayer.setChannelIndicators(midiHelper.getLedMap());
+
+        midiPlayer.setOnSuccessHandler((Boolean) -> playBtn.setSelected(false));
 
         playBtn.setOnAction(e -> {
             if (midiPlayer.isPlaying()) {

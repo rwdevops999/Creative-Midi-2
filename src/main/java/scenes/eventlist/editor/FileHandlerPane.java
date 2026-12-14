@@ -117,6 +117,8 @@ public class FileHandlerPane extends HBox {
         playcontinueButton.textProperty().bind(dsPlayContinueText);
         playcontinueButton.disableProperty().bind(play_continueButtonDisabled);
 
+        midiPlayer.setOnSuccessHandler(null);
+        
         playcontinueButton.setOnAction(e -> {
             boolean isMidiPlaying = AppInfo.INSTANCE.isMidiPlaying();
             if (! isMidiPlaying) {

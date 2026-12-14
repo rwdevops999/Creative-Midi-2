@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import util.AppNotifications;
 import util.app.AppInfo;
 import util.midi.MidiPlayStatus;
 import util.voice.receiver.MultiChannelMidiReceiver;
@@ -32,6 +33,12 @@ public class MultiMidiPlayer {
     }
 
     private DeviceInfo dev;
+
+    private Consumer<Boolean> onSuccessHandler = null;
+
+    public void setOnSuccessHandler(Consumer<Boolean> handler) {
+        this.onSuccessHandler = handler;
+    }
 
     public void setCommunicationDevice(DeviceInfo dev) {
         this.dev = dev;
@@ -151,6 +158,10 @@ public class MultiMidiPlayer {
 
             // 2. Check if sequencer naturally reached the end of the entire sequence
             if (!sequencer.isRunning() || sequencer.getTickPosition() >= sequencer.getTickLength()) {
+                if  (onSuccessHandler != null) {
+                    onSuccessHandler.accept(true);
+                }
+
                 MultiMidiPlayer.this.stop();
                 return;
             }

@@ -144,18 +144,21 @@ public class VoiceListPane extends AnchorPane {
         MenuItem right1 = new MenuItem("Right1");
         right1.setOnAction(e -> {
             Patch patch = table.getSelectionModel().getSelectedItem();
+            getVoiceResultPane().getVoiceFilterPane().setRight1(patch);
             channelPatches.put(CHANNEL_RIGHT1,patch);
             midiHelper.sendAsMidi(dev, CHANNEL_RIGHT1, patch);
         });
         MenuItem left = new MenuItem("Left");
         left.setOnAction(e -> {
             Patch patch = table.getSelectionModel().getSelectedItem();
+            getVoiceResultPane().getVoiceFilterPane().setLeft(patch);
             channelPatches.put(CHANNEL_LEFT,patch);
             midiHelper.sendAsMidi(dev, CHANNEL_LEFT, patch);
         });
         MenuItem right2 = new MenuItem("Right2");
         right2.setOnAction(e -> {
             Patch patch = table.getSelectionModel().getSelectedItem();
+            getVoiceResultPane().getVoiceFilterPane().setRight2(patch);
             channelPatches.put(CHANNEL_RIGHT2,patch);
             midiHelper.sendAsMidi(dev, CHANNEL_RIGHT2, patch);
         });
