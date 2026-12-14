@@ -9,6 +9,8 @@ import util.app.AppInfo;
 import util.communication.CommunicationType;
 import util.convertors.SysexToHexStringConvertor;
 import util.keyboards.yamaha.entity.*;
+import util.properties.AppProperties;
+import util.properties.PropertyKeys;
 import util.registry.CommunicationMessage;
 import util.sysex.SysexWriter;
 
@@ -105,7 +107,9 @@ public class KbCommunication {
      */
     public void onSysexReceived(byte[] rawResponse) {
 
-        comm.showMessage(CommunicationType.INBOUND, SysexToHexStringConvertor.convertToHexString(rawResponse));
+        if (AppProperties.getInstance().getPropertyAsBoolean(PropertyKeys.APP_LOG_DETAILS, true)) {
+            comm.showMessage(CommunicationType.INBOUND, SysexToHexStringConvertor.convertToHexString(rawResponse));
+        }
 
         // Existing transfer to the waiting thread
         boolean accepted = handshakeQueue.offer(rawResponse);
@@ -123,7 +127,7 @@ public class KbCommunication {
 
         logMidi("SENT", bytes);
 
-        sysexWriter.sendBytes(bytes);
+        sysexWriter.sendBytes(bytes, AppProperties.getInstance().getPropertyAsBoolean(PropertyKeys.APP_LOG_DETAILS, true));
     }
 
     public byte[] waitForResponse(

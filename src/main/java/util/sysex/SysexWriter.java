@@ -30,28 +30,30 @@ public class SysexWriter {
     }
 
     public void send(Sysex sysex) throws InvalidMidiDataException, MidiUnavailableException {
-        sendBytes(sysex.getContent().getBytes());
+        sendBytes(sysex.getContent().getBytes(), true);
     }
 
     public void send(String sysexName, Sysex sysex) throws InvalidMidiDataException, MidiUnavailableException {
         if ("Select Registration Button 2".equalsIgnoreCase(sysexName)) {
             System.out.println("BR1");
         }
-        sendBytes(sysexName, sysex.getContent().getBytes());
+        sendBytes(sysexName, sysex.getContent().getBytes(), true);
     }
 
-    public void sendBytes(byte[] bytes) throws InvalidMidiDataException, MidiUnavailableException {
+    public void sendBytes(byte[] bytes, boolean render) throws InvalidMidiDataException, MidiUnavailableException {
         if (dev != null) {
             SysexMessage message = new SysexMessage();
             message.setMessage(bytes, bytes.length);
 
             dev.getReceiver().send(message, -1);
 
-            CommunicationMessage.getInstance().showMessage(CommunicationType.OUTBOUND, asHex(message.getMessage()));
+            if (render) {
+                CommunicationMessage.getInstance().showMessage(CommunicationType.OUTBOUND, asHex(message.getMessage()));
+            }
         }
     }
 
-    public void sendBytes(String sysexName, byte[] bytes) throws InvalidMidiDataException, MidiUnavailableException {
+    public void sendBytes(String sysexName, byte[] bytes, boolean render) throws InvalidMidiDataException, MidiUnavailableException {
         if (dev != null) {
             if ("Select Registration Button 2".equalsIgnoreCase(sysexName)) {
                 System.out.println("BR2");
@@ -62,7 +64,9 @@ public class SysexWriter {
 
             dev.getReceiver().send(message, -1);
 
-            CommunicationMessage.getInstance().showMessage(CommunicationType.OUTBOUND, sysexName);
+            if (render) {
+                CommunicationMessage.getInstance().showMessage(CommunicationType.OUTBOUND, sysexName);
+            }
         }
     }
 }

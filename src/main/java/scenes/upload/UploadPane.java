@@ -206,7 +206,7 @@ public class UploadPane extends GridPane {
             NameDialog nameDialog = new NameDialog("style", selectedKeyboardStyleFile);
             Optional<String> styleName = nameDialog.showAndWait();
             if (styleName.isPresent()) {
-                if (styleFiles.contains(styleName.get())) {
+                if (styleFiles.contains(styleName.get()) && ! styleName.get().equals(selectedKeyboardStyleFile)) {
                     if (DialogFactory.getInstance().renderConfirmationDialog("File exists ...", "Overwrite ?")) {
                         uploadStyleFile(selectedKeyboardStyleFile, styleFileProperty.get());
                     }
@@ -252,7 +252,7 @@ public class UploadPane extends GridPane {
             NameDialog nameDialog = new NameDialog(arAudioType.get(), selectedKeyboardAudioFile);
             Optional<String> songName = nameDialog.showAndWait();
             if (songName.isPresent()) {
-                if (audioFiles.contains(songName.get())) {
+                if (audioFiles.contains(songName.get()) && ! songName.get().equals(selectedKeyboardAudioFile)) {
                     if (DialogFactory.getInstance().renderConfirmationDialog("File exists ...", "Overwrite ?")) {
                         uploadAudioFile(selectedDrive, selectedFolder, selectedKeyboardAudioFile, audioFileProperty.get(), audioListView);
                     }

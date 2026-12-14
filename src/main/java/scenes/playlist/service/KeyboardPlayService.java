@@ -210,7 +210,7 @@ public class KeyboardPlayService extends Service<Void> {
                 try {
                     logger.debug("MAPPING FOUND => EXECUTE REPLY");
                     comm.showMessage(INBOUND, mappingsNameMap.get(inbound));
-                    sysexWriter.sendBytes(mappingsNameMap.get(outbound), outbound.array());
+                    sysexWriter.sendBytes(mappingsNameMap.get(outbound), outbound.array(), true);
                 } catch (InvalidMidiDataException | MidiUnavailableException e) {
                     logger.error("Exception. CAUSE {}", e.getMessage());
                 }
@@ -335,7 +335,7 @@ public class KeyboardPlayService extends Service<Void> {
 
     private void sendToKeyboard(String sysexName, String sysex) {
         try {
-            sysexWriter.sendBytes(sysexName, hex(sysex));
+            sysexWriter.sendBytes(sysexName, hex(sysex), true);
         } catch (Exception e) {
             logger.error("Exception. CAUSE {}", e.getMessage());
         }

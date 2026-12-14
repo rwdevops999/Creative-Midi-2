@@ -4,6 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.keyboards.yamaha.entity.KbDrive;
 import util.keyboards.yamaha.entity.Keyboard;
+import util.properties.AppProperties;
+import util.properties.PropertyKeys;
 
 import javax.sound.midi.MidiUnavailableException;
 import java.io.IOException;
