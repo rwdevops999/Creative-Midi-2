@@ -11549,3 +11549,6 @@
 [17:49:25.904] UNKNOWN        : F0 43 7E 00 08 7F F7
 [17:49:25.906] INBOUND        : [⬅] Stop
 [17:49:25.908] OUTBOUND       : [➡] All Parameter Reset
+
+=== NEW SESSION (2026/12/15:09.23.21.632) ===
+[09:23:21.633] OUTBOUND       : [➡] Select registration button 2

@@ -47,6 +47,8 @@ public class SysexDetailsPane extends VBox {
     private final BooleanProperty dsParameterized = new SimpleBooleanProperty();
     private final ObjectProperty<NameEntity> dsFunction = new SimpleObjectProperty<>();
 
+    private boolean paneBuild = false;
+
     private void buildPane() {
         logger.debug("Building {}", getId());
 
@@ -81,13 +83,15 @@ public class SysexDetailsPane extends VBox {
                     if (! newValue) {
                         currentSysex.getContent().setParameterizedFunction(null);
                     } else {
-                        currentSysex.getContent().setParameterizedFunction(dsFunction.get().getName());
+                        if (dsFunction != null && dsFunction.get() != null) {
+                            currentSysex.getContent().setParameterizedFunction(dsFunction.get().getName());
+                        }
                     }
                     checkChanges();
                 }
             });
 
-            ComboValuePane parameterizedSelectValuePane = new ComboValuePane(this, "Function", dsFunction, dsParameterized, ParameterizedFunctions.getParaFunctions(), null, 90, 6, 3);
+            ComboValuePane parameterizedSelectValuePane = new ComboValuePane(this, "Function", dsFunction, dsParameterized, ParameterizedFunctions.getParaFunctions(), dsFunction.get(), 90, 6, 3);
             getChildren().add(parameterizedSelectValuePane);
             dsFunction.addListener((observable, oldValue, newValue) -> {
                 if (newValue != null && currentSysex != null) {
@@ -99,6 +103,8 @@ public class SysexDetailsPane extends VBox {
         } else {
             getChildren().clear();
         }
+
+        paneBuild = true;
 
         logger.debug("Built {}", getId());
     }

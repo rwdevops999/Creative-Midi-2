@@ -2,6 +2,9 @@ package scenes.tests.panes;
 
 import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
+import scenes.sysex.parameterized.Parameter;
+import scenes.sysex.parameterized.ParameterizedFunctionFactory;
+import scenes.sysex.parameterized.TempoFunction;
 import util.communication.CommunicationType;
 import util.keyboards.yamaha.KeyboardUtil;
 import util.keyboards.yamaha.entity.KbDrive;
@@ -40,13 +43,10 @@ public class Test1Pane extends HBox {
     private final CommunicationMessage comm = CommunicationMessage.getInstance();
 
     private void handleTest() {
-        comm.showMessage(CommunicationType.SELECT_SONG, "This is a select song");
-        comm.showMessage(CommunicationType.INBOUND, "This is an inbound message");
-        comm.showMessage(CommunicationType.OUTBOUND, "This is an outbound message");
-        comm.showMessage(CommunicationType.ERROR, "This is an error");
-        comm.showMessage(CommunicationType.WARNING, "This is a warning");
-        comm.showMessage(CommunicationType.INFO, "This is information");
-        comm.showMessage(CommunicationType.UNKNOWN, "This is an unknown message");
+        TempoFunction tf = (TempoFunction)ParameterizedFunctionFactory.getInstance().getParameterizedFunction("Tempo");
+        Parameter sysex = tf.apply(117);
+
+        System.out.println("BREAKIE");
     }
 
     private void runTest() {
