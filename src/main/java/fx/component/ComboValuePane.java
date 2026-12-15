@@ -69,12 +69,12 @@ public class ComboValuePane extends GridPane {
         comboBox.disableProperty().bind(dsEnabled.not());
         comboBox.setCellFactory(listView -> new EntityListCell<>() );
         comboBox.getItems().addAll(comboValues);
-            comboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
-                if (newVal != null) {
-                    // create the cell and JavaFX links the 'newVal' to it.
-                    comboBox.setButtonCell(new EntityListCell<>());
-                }
-            });
+        comboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null) {
+                // create the cell and JavaFX links the 'newVal' to it.
+                comboBox.setButtonCell(new EntityListCell<>());
+            }
+        });
         comboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
                 if (newValue != null) {
                     dsValue.setValue(newValue);
@@ -91,7 +91,6 @@ public class ComboValuePane extends GridPane {
 
     public void updateComboValues(List<NameEntity> comboValues) {
         if (comboBox != null) {
-            comboBox.getItems().clear();
             comboBox.getItems().addAll(comboValues);
         }
     }

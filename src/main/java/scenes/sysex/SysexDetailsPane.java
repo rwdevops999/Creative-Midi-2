@@ -87,7 +87,7 @@ public class SysexDetailsPane extends VBox {
                 }
             });
 
-            ComboValuePane parameterizedSelectValuePane = new ComboValuePane(this, "Function", dsFunction, dsParameterized, ParameterizedFunctions.getParaFunctions(), ParameterizedFunctions.getParaFunctions().get(0), 90, 6, 3);
+            ComboValuePane parameterizedSelectValuePane = new ComboValuePane(this, "Function", dsFunction, dsParameterized, ParameterizedFunctions.getParaFunctions(), null, 90, 6, 3);
             getChildren().add(parameterizedSelectValuePane);
             dsFunction.addListener((observable, oldValue, newValue) -> {
                 if (newValue != null && currentSysex != null) {
