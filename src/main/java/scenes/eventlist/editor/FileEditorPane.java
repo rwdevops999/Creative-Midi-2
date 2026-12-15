@@ -268,13 +268,13 @@ public class FileEditorPane extends VBox {
             editCueMenuItemDisable.set(! META_CUE.equals(selectedEvent.getEventEventKey()));
         });
 
-        MenuItem addCueEvent = new MenuItem("Add cue");
+        MenuItem addCueEvent = new MenuItem("Add");
         addCueEvent.setOnAction(e -> {
             MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
             openCueDialog(selectedEvent, false);
         });
 
-        MenuItem editCueEvent = new MenuItem("Edit cue");
+        MenuItem editCueEvent = new MenuItem("Edit");
         editCueEvent.disableProperty().bindBidirectional(editCueMenuItemDisable);
         editCueEvent.setOnAction(e -> {
             MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
@@ -283,7 +283,7 @@ public class FileEditorPane extends VBox {
             }
         });
 
-        MenuItem clearLyricsEvent = new MenuItem("Clear lyrics");
+        MenuItem clearLyricsEvent = new MenuItem("Clear all");
         clearLyricsEvent.disableProperty().bindBidirectional(removeAllLyricsMenuItemDisable);
         clearLyricsEvent.setOnAction(e -> removeAllLyricEvents());
 
@@ -313,7 +313,7 @@ public class FileEditorPane extends VBox {
             }
         });
 
-        MenuItem clearVolumeEvents = new MenuItem("Clear");
+        MenuItem clearVolumeEvents = new MenuItem("Clear all");
         clearVolumeEvents.disableProperty().bindBidirectional(removeAllVolumeMenuItemDisable);
         clearVolumeEvents.setOnAction(e -> removeAllVolumeEvents());
 
