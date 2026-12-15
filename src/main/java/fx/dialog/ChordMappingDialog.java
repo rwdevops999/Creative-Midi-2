@@ -2,6 +2,7 @@ package fx.dialog;
 
 import entity.events.EventMbtPosition;
 import entity.events.EventResult;
+import fx.component.MbtSpinner;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -21,9 +22,7 @@ public class ChordMappingDialog extends Dialog<EventResult> {
     private static final int NO_CHORD_TYPE = 0x22;         // "N.C."
     private static final byte UNSPECIFIED = 0x7F;
 
-    private final Spinner<Integer> measureSpinner;
-    private final Spinner<Integer> beatSpinner;
-    private final Spinner<Integer> tickSpinner;
+    private MbtSpinner mbtSpinner;
 
     private final ComboBox<Integer> rootNoteBox = new ComboBox<>();
     private final ComboBox<Integer> rootAccBox = new ComboBox<>();
@@ -54,14 +53,14 @@ public class ChordMappingDialog extends Dialog<EventResult> {
         setTitle("Yamaha XF Chord Event");
         setHeaderText("Configure XF Chord Position & Name");
 
+        mbtSpinner = new MbtSpinner(beatsPerBar, ticksPerBeat, this::updatePreviews);
+
         ButtonType okButton = new ButtonType("OK", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(okButton, ButtonType.CANCEL);
 
         EventMbtPosition pos = (initialPos != null) ? initialPos : new EventMbtPosition(1, 1, 0);
 
-        measureSpinner = createMbtSpinner(1, 9999, pos.measure(), 90);
-        beatSpinner = createMbtSpinner(1, Math.max(1, beatsPerBar), pos.beat(), 80);
-        tickSpinner = createMbtSpinner(0, Math.max(0, ticksPerBeat - 1), pos.tick(), 95);
+        mbtSpinner.setMbtValue(pos.toString());
 
         setupNoteComboBox(rootNoteBox);
         setupAccidentalComboBox(rootAccBox);
@@ -82,10 +81,6 @@ public class ChordMappingDialog extends Dialog<EventResult> {
         }
 
         // Event listeners
-        measureSpinner.valueProperty().addListener((obs, o, n) -> updatePreviews());
-        beatSpinner.valueProperty().addListener((obs, o, n) -> updatePreviews());
-        tickSpinner.valueProperty().addListener((obs, o, n) -> updatePreviews());
-
         rootNoteBox.setOnAction(e -> updatePreviews());
         rootAccBox.setOnAction(e -> updatePreviews());
         chordTypeBox.setOnAction(e -> {
@@ -118,14 +113,8 @@ public class ChordMappingDialog extends Dialog<EventResult> {
         // 3. Prevent sysex from truncating
         hexPreviewLabel.setMinWidth(Region.USE_PREF_SIZE);
 
-        HBox mbtBox = new HBox(5,
-                measureSpinner, new Label(":"),
-                beatSpinner, new Label(":"),
-                tickSpinner
-        );
-
         grid.add(new Label("Position (M:B:T):"), 0, 0);
-        grid.add(mbtBox, 1, 0, 2, 1);
+        grid.add(mbtSpinner, 1, 0, 2, 1);
 
         grid.add(new Separator(), 0, 1, 3, 1);
 
@@ -159,11 +148,12 @@ public class ChordMappingDialog extends Dialog<EventResult> {
 
         setResultConverter(button -> {
             if (button == okButton) {
-                EventMbtPosition resultPos = new EventMbtPosition(
+                EventMbtPosition resultPos = mbtSpinner.getEventMbtPosition();
+/*                EventMbtPosition resultPos = new EventMbtPosition(
                         measureSpinner.getValue(),
                         beatSpinner.getValue(),
                         tickSpinner.getValue()
-                );
+                ); */
                 byte[] bytes = buildMetaEventBytes();
                 String chordName = decodeXfChord(bytes[6] & 0xFF, bytes[7] & 0xFF, bytes[8] & 0xFF, bytes[9] & 0xFF);
                 String hexString = SysexToHexStringConvertor.convertToHexString(bytes);
@@ -286,6 +276,7 @@ public class ChordMappingDialog extends Dialog<EventResult> {
                 cr, (byte) ct, bn, bt
         };
     }
+
     private void updatePreviews() {
         byte[] bytes = buildMetaEventBytes();
         StringBuilder hex = new StringBuilder();
@@ -293,11 +284,14 @@ public class ChordMappingDialog extends Dialog<EventResult> {
             hex.append(String.format("%02X ", b));
         }
         hexPreviewLabel.setText(hex.toString().trim());
-        EventMbtPosition currentPos = new EventMbtPosition(
+
+        EventMbtPosition currentPos = mbtSpinner.getEventMbtPosition();
+
+/*        EventMbtPosition currentPos = new EventMbtPosition(
                 measureSpinner.getValue(),
                 beatSpinner.getValue(),
                 tickSpinner.getValue()
-        );
+        ); */
         int ct = chordTypeBox.getValue();
         if (ct == NO_CHORD_TYPE) {
             chordPreviewLabel.setText(currentPos + "  →  N.C.");
@@ -308,6 +302,6 @@ public class ChordMappingDialog extends Dialog<EventResult> {
         String bassStr = slashBassCheck.isSelected()
                 ? "/" + XF_NOTES[bassNoteBox.getValue()] + XF_ACCIDENTALS[bassAccBox.getValue()]
                 : "";
-        chordPreviewLabel.setText(currentPos + "  →  " + rootStr + typeStr + bassStr);
+        chordPreviewLabel.setText(mbtSpinner.getMbtValue() + "  →  " + rootStr + typeStr + bassStr);
     }
 }

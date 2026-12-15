@@ -396,6 +396,7 @@ public class FileEditorPane extends VBox {
 
             Comparator<MidiEventInfo> comparator = Comparator
                     .comparingLong(MidiEventInfo::getTick)
+                    .thenComparing(MidiEventInfo::getMbtPosition, Comparator.nullsLast(String::compareTo))
                     .thenComparingInt(MidiEventInfo::getTrackId)
                     .thenComparingInt(info -> {
                         if (info.getRootEventKey() == null) return 99;
@@ -597,7 +598,8 @@ public class FileEditorPane extends VBox {
                     newInfo.setMessage(result.hexString());
                     newInfo.setColor(getColor("meta"));
 
-                    currentEvents.add(newInfo); // Add to your master list
+                    currentEvents.add(newInfo);
+//                    currentEvents.sort(Comparator.comparing(MidiEventInfo::getMbtPosition));                executeFiltering();
                 }
 
                 // 3. Re-filter, re-sort, and refresh the TableView

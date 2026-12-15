@@ -2,6 +2,7 @@ package fx.dialog;
 
 import entity.events.EventMbtPosition;
 import entity.events.EventResult;
+import fx.component.MbtSpinner;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -12,10 +13,7 @@ import java.nio.charset.StandardCharsets;
 import static util.ui.UIUtil.createMbtSpinner;
 
 public class CueDialog extends Dialog<EventResult> {
-    private final Spinner<Integer> measureSpinner;
-    private final Spinner<Integer> beatSpinner;
-    private final Spinner<Integer> tickSpinner;
-    private final CheckBox oneMeasureEarlyCheck = new CheckBox("Place 1 measure earlier (for Next-Measure switch)");
+    private MbtSpinner mbtSpinner;
 
     private final ComboBox<String> presetBox = new ComboBox<>();
     private final TextField customTextField = new TextField();
@@ -42,16 +40,15 @@ public class CueDialog extends Dialog<EventResult> {
         setTitle("Registration Lyric Cue");
         setHeaderText("Configure Registration Pedal Cue (Lyric FF 05)");
 
+        mbtSpinner = new MbtSpinner(beatsPerBar, targetPpq, this::updatePreviews);
+
         ButtonType okButton = new ButtonType("OK", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(okButton, ButtonType.CANCEL);
 
         EventMbtPosition pos = (initialPos != null) ? initialPos : new EventMbtPosition(1, 1, 0);
 
-        measureSpinner = createMbtSpinner(1, 9999, pos.measure(), 90);
-        beatSpinner    = createMbtSpinner(1, Math.max(1, beatsPerBar), pos.beat(), 80);
-        tickSpinner    = createMbtSpinner(0, Math.max(0, targetPpq - 1), pos.tick(), 95);
 
-        oneMeasureEarlyCheck.setSelected(defaultEarly);
+        mbtSpinner.setMbtValue(pos.toString());
 
         // Registration presets [R1] ... [R8] + Custom
         presetBox.getItems().addAll(
@@ -75,12 +72,6 @@ public class CueDialog extends Dialog<EventResult> {
                 customTextField.setDisable(false);
             }
         }
-
-        // Listeners
-        measureSpinner.valueProperty().addListener((obs, o, n) -> updatePreviews());
-        beatSpinner.valueProperty().addListener((obs, o, n) -> updatePreviews());
-        tickSpinner.valueProperty().addListener((obs, o, n) -> updatePreviews());
-        oneMeasureEarlyCheck.selectedProperty().addListener((obs, o, n) -> updatePreviews());
 
         presetBox.setOnAction(e -> {
             boolean isCustom = "Custom...".equals(presetBox.getValue());
@@ -106,18 +97,8 @@ public class CueDialog extends Dialog<EventResult> {
         col2.setFillWidth(true);
         grid.getColumnConstraints().addAll(col0, col1, col2);
 
-        HBox mbtBox = new HBox(5,
-                measureSpinner, new Label(":"),
-                beatSpinner, new Label(":"),
-                tickSpinner
-        );
-        mbtBox.setAlignment(Pos.CENTER_LEFT);
-        mbtBox.setMinWidth(Region.USE_PREF_SIZE);
-
-        grid.add(new Label("Score Position:"), 0, 0);
-        grid.add(mbtBox, 1, 0, 2, 1);
-
-        grid.add(oneMeasureEarlyCheck, 1, 1, 2, 1);
+        grid.add(new Label("Position (M:B:T):"), 0, 0);
+        grid.add(mbtSpinner, 1, 0, 2, 1);
 
         grid.add(new Separator(), 0, 2, 3, 1);
 
@@ -152,11 +133,7 @@ public class CueDialog extends Dialog<EventResult> {
     }
 
     private EventMbtPosition getEffectivePosition() {
-        int measure = measureSpinner.getValue();
-        if (oneMeasureEarlyCheck.isSelected() && measure > 1) {
-            measure -= 1;
-        }
-        return new EventMbtPosition(measure, beatSpinner.getValue(), tickSpinner.getValue());
+        return mbtSpinner.getEventMbtPosition();
     }
 
     private String getFormattedLyricText() {

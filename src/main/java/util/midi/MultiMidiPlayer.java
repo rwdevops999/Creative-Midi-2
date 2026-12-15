@@ -510,7 +510,6 @@ public class MultiMidiPlayer {
         }
         try {
             for (int ch = FIRST_VOICE_CH; ch <= LAST_VOICE_CH; ch++) {
-//                this.channelReceiver.send(new ShortMessage(ShortMessage.CONTROL_CHANGE, ch, 64, 0), -1);
                 this.channelReceiver.send(new ShortMessage(ShortMessage.CONTROL_CHANGE, ch, 123, 0), -1);
             }
         } catch (InvalidMidiDataException e) {

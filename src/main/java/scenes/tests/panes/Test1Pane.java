@@ -1,6 +1,7 @@
 package scenes.tests.panes;
 
 import entity.sysex.Sysex;
+import fx.component.MbtSpinner;
 import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
 import scenes.sysex.container.SysexContainer;
@@ -38,6 +39,8 @@ public class Test1Pane extends HBox {
     }
 
     private void buildPane() {
+//        MbtSpinner mbtSpinner = new MbtSpinner(4, 1920);
+//        getChildren().add(mbtSpinner);
 /*        Button testButton = new Button("Test");
         testButton.setOnAction(event -> handleTest());
         getChildren().add(testButton); */
