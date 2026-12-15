@@ -98,6 +98,10 @@ public class AppButtons extends GridPane {
             } else {
                 Registry.getInstance().showStatus("Resetting midi");
                 MidiWriter.getInstance().reset();
+
+                if (MultiMidiPlayer.getInstance().isPlaying()) {
+                    MultiMidiPlayer.getInstance().stop();
+                }
             }
         });
         add(midiResetButton, 1, 1);

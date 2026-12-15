@@ -10,6 +10,7 @@ import javafx.beans.property.StringProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -67,6 +68,7 @@ public class FileHandlerPane extends HBox {
     private final BooleanProperty saveButtonDisabled = new SimpleBooleanProperty(true);
     private final BooleanProperty play_continueButtonDisabled = new SimpleBooleanProperty(true);
     private final BooleanProperty stopButtonDisabled = new SimpleBooleanProperty(true);
+    private final BooleanProperty dsAllChannelsSelected = new SimpleBooleanProperty(false);
 
     private File selectedFile = null;
     private final StringProperty fileName = new SimpleStringProperty("<no file>");
@@ -97,6 +99,9 @@ public class FileHandlerPane extends HBox {
             selectedFile = fileChooser.showOpenDialog(AppInfo.INSTANCE.getPrimaryStage());
 
             if (selectedFile != null) {
+                dsAllChannelsSelected.set(false);
+                midiPlayer.setMuteChannels(true);
+
                 fileName.set(FilenameUtils.removeExtension(selectedFile.getName()));
                 AppInfo.INSTANCE.setMidiToPlay(selectedFile);
 
@@ -118,7 +123,12 @@ public class FileHandlerPane extends HBox {
         playcontinueButton.disableProperty().bind(play_continueButtonDisabled);
 
         midiPlayer.setOnSuccessHandler(null);
-        
+        midiPlayer.setOnInterruptHandler((Boolean) -> {
+            dsPlayContinueText.set("▶");
+            AppInfo.INSTANCE.setMidiPlaying(false);
+            stopButtonDisabled.set(true);
+        });
+
         playcontinueButton.setOnAction(e -> {
             boolean isMidiPlaying = AppInfo.INSTANCE.isMidiPlaying();
             if (! isMidiPlaying) {
@@ -153,10 +163,20 @@ public class FileHandlerPane extends HBox {
         stopButton.setOnAction(e -> {
             dsPlayContinueText.set("▶");
             stopButtonDisabled.set(true);
-            midiPlayer.stop();
+            midiPlayer.stop(false);
         });
 
         getChildren().addAll(playcontinueButton, stopButton);
+
+        CheckBox allChannels = new CheckBox("All channels");
+        allChannels.selectedProperty().bindBidirectional(dsAllChannelsSelected);
+        allChannels.setOnAction(e -> {
+            midiPlayer.setMuteChannels(! allChannels.isSelected());
+            dsAllChannelsSelected.set(allChannels.isSelected());
+        });
+
+        allChannels.disableProperty().bind(play_continueButtonDisabled);
+        getChildren().add(allChannels);
 
         checkForExistingEvents();
 
@@ -197,7 +217,7 @@ public class FileHandlerPane extends HBox {
             play_continueButtonDisabled.set(false);
             stopButtonDisabled.set(true);
 
-            midiPlayer.stop();
+            midiPlayer.stop(false);
             dsPlayContinueText.set("▶".replaceAll("[\\uFE00-\\uFE0F]", ""));
             AppInfo.INSTANCE.setMidiPlaying(false);
         }

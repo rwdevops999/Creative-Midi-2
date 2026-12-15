@@ -467,19 +467,52 @@ public class FileEditorPane extends VBox {
     }
 
     private int lastHighlightedIndex = -1;
-
+/*
     public Consumer<Integer> highlightConsumer = new Consumer<>() {
         @Override
         public void accept(Integer activeIndex) {
             if (activeIndex != -1) {
                 if (activeIndex != lastHighlightedIndex) {
                     lastHighlightedIndex = activeIndex;
-                    table.getSelectionModel().select(activeIndex);
+                    table.getSelectionModel().clearAndSelect(activeIndex);
                     table.scrollTo(activeIndex);
                 }
             } else {
                 // Keep the last played row visually selected & visible in the TableView
                 if (lastHighlightedIndex >= 0) {
+                    table.getSelectionModel().clearAndSelect(lastHighlightedIndex);
+                    table.scrollTo(lastHighlightedIndex);
+                }
+                // Reset internal tracker to -1 so the next play() starts searching from 0
+                lastHighlightedIndex = -1;
+            }
+        }
+    };
+*/
+
+    public Consumer<Integer> highlightConsumer = new Consumer<>() {
+        @Override
+        public void accept(Integer activeIndex) {
+            if (activeIndex != null && activeIndex >= 0 && activeIndex < currentEvents.size()) {
+                MidiEventInfo info = currentEvents.get(activeIndex);
+                if (info == null || info.getOriginalEvent() == null) {
+                    return;
+                }
+                if (!(info.getOriginalEvent().getMessage() instanceof ShortMessage sm)
+                        || sm.getCommand() != ShortMessage.NOTE_ON
+                        || sm.getData2() <= 0) {
+                    return;
+                }
+
+                int visibleIndex = table.getItems().indexOf(info);
+                if (visibleIndex >= 0 && visibleIndex != lastHighlightedIndex) {
+                    lastHighlightedIndex = visibleIndex;
+                    table.getSelectionModel().clearAndSelect(visibleIndex);
+                    table.scrollTo(visibleIndex);
+                }
+            } else {
+                // Keep the last played row visually selected & visible in the TableView
+                if (lastHighlightedIndex >= 0 && lastHighlightedIndex < table.getItems().size()) {
                     table.getSelectionModel().clearAndSelect(lastHighlightedIndex);
                     table.scrollTo(lastHighlightedIndex);
                 }

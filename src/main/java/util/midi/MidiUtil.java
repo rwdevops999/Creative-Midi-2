@@ -96,17 +96,24 @@ public class MidiUtil {
         return 120.0;
     }
 
-    public static int findIndexForTick(List<MidiEventInfo> eventInfos, long currentTick, int lastHighlightedIndex) {
-        int start = Math.max(0, lastHighlightedIndex);
-        int foundIndex = -1;
+    public static int findIndexForTick(List<MidiEventInfo> eventInfos, long currentTick, double scale) {
+        if (eventInfos == null || eventInfos.isEmpty()) {
+            return -1;
+        }
 
-        for (int i = start; i < eventInfos.size(); i++) {
-            long eventTick = eventInfos.get(i).getOriginalEvent().getTick();
+        int low = 0;
+        int high = eventInfos.size() - 1;
+        int foundIndex = 0;
+
+        while (low <= high) {
+            int mid = (low + high) >>> 1;
+            long eventTick = Math.round(eventInfos.get(mid).getOriginalEvent().getTick() * scale);
+
             if (eventTick <= currentTick) {
-                foundIndex = i;
+                foundIndex = mid;
+                low = mid + 1;
             } else {
-                // Since the list is sorted, we can stop as soon as we pass currentTick
-                break;
+                high = mid - 1;
             }
         }
         return foundIndex;
@@ -468,6 +475,50 @@ public class MidiUtil {
         }
 
         return modified;
+    }
+
+    public static int findRowForNote(
+            List<MidiEventInfo> eventInfos,
+            long currentTick1920,
+            double scale,
+            long lookaheadTicks,
+            int channel,
+            int noteNumber,
+            int lastHighlightedIndex) {
+        if (eventInfos == null || eventInfos.isEmpty()) {
+            return -1;
+        }
+
+        int start = Math.max(0, lastHighlightedIndex + 1);
+
+        int match = searchNoteFrom(eventInfos, start, currentTick1920, scale, lookaheadTicks, channel, noteNumber);
+        if (match >= 0) {
+            return match;
+        }
+
+        return searchNoteFrom(eventInfos, 0, currentTick1920, scale, lookaheadTicks, channel, noteNumber);
+    }
+
+    private static int searchNoteFrom(
+            List<MidiEventInfo> eventInfos,
+            int startIndex,
+            long currentTick1920,
+            double scale,
+            long lookaheadTicks,
+            int channel,
+            int noteNumber) {
+        for (int i = startIndex; i < eventInfos.size(); i++) {
+            MidiEvent event = eventInfos.get(i).getOriginalEvent();
+
+            if (event.getMessage() instanceof ShortMessage sm
+                    && sm.getCommand() == ShortMessage.NOTE_ON
+                    && sm.getData2() > 0
+                    && sm.getChannel() == channel
+                    && sm.getData1() == noteNumber) {
+                return i;
+            }
+        }
+        return -1;
     }
 }
 

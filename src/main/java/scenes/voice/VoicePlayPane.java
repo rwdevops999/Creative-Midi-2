@@ -95,7 +95,7 @@ public class VoicePlayPane extends HBox {
             }
 
             if (midiPlayer.isPlaying()) {
-                midiPlayer.stop();
+                midiPlayer.stop(false);
                 midiPlayer.playFrom(event.getTick());
             }
         });
@@ -150,7 +150,7 @@ public class VoicePlayPane extends HBox {
 
         playBtn.setOnAction(e -> {
             if (midiPlayer.isPlaying()) {
-                midiPlayer.stop();
+                midiPlayer.stop(false);
             } else {
                 if (AppInfo.INSTANCE.getSelectedDevice() == null) {
                     DialogFactory.getInstance().renderErrorDialog("No device selected");

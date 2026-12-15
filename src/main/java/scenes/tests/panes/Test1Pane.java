@@ -1,7 +1,9 @@
 package scenes.tests.panes;
 
+import entity.sysex.Sysex;
 import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
+import scenes.sysex.container.SysexContainer;
 import scenes.sysex.parameterized.Parameter;
 import scenes.sysex.parameterized.ParameterizedFunctionFactory;
 import scenes.sysex.parameterized.TempoFunction;
@@ -10,6 +12,7 @@ import util.keyboards.yamaha.KeyboardUtil;
 import util.keyboards.yamaha.entity.KbDrive;
 import util.keyboards.yamaha.entity.Keyboard;
 import util.registry.CommunicationMessage;
+import util.sysex.SysexWriter;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,18 +38,28 @@ public class Test1Pane extends HBox {
     }
 
     private void buildPane() {
-        Button testButton = new Button("Test");
+/*        Button testButton = new Button("Test");
         testButton.setOnAction(event -> handleTest());
-        getChildren().add(testButton);
+        getChildren().add(testButton); */
     }
 
     private final CommunicationMessage comm = CommunicationMessage.getInstance();
 
     private void handleTest() {
-        TempoFunction tf = (TempoFunction)ParameterizedFunctionFactory.getInstance().getParameterizedFunction("Tempo");
-        Parameter sysex = tf.apply(117);
+        Sysex sysex = SysexContainer.getInstance().getSysexByName("Tempo");
+        if (sysex != null) {
+            TempoFunction tf = (TempoFunction)ParameterizedFunctionFactory.getInstance().getParameterizedFunction("Tempo");
+            Parameter param = tf.apply(117);
 
-        System.out.println("BREAKIE");
+            String tempoSysex = sysex.getContent().getSysex().replace(param.getParameterString(), param.getReplacementString());
+            sysex.getContent().setParameterized(false);
+            sysex.getContent().setSysex(tempoSysex);
+            try {
+                SysexWriter.getInstance().sendBytes(sysex.getContent().getBytes(), true);
+            } catch (Exception e) {
+                System.out.println("EXCEPTION: " + e.getMessage());
+            }
+        }
     }
 
     private void runTest() {

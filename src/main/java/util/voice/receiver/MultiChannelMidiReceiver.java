@@ -3,7 +3,10 @@ package util.voice.receiver;
 import fx.component.ChannelIndicator;
 import javafx.application.Platform;
 import lombok.Setter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import util.midi.MidiHelper;
+import util.midi.MidiWriter;
 
 import javax.sound.midi.InvalidMidiDataException;
 import javax.sound.midi.MidiMessage;
@@ -14,7 +17,12 @@ import java.util.Map;
 import static util.Constants.CHANNEL_STYLE;
 
 public class MultiChannelMidiReceiver implements Receiver {
-    private final MidiHelper midiHelper = MidiHelper.getInstance();
+    private static final Logger logger = LoggerFactory.getLogger(MultiChannelMidiReceiver.class);
+
+    private final boolean[] warnedDroppedChannel = new boolean[16];    private final MidiHelper midiHelper = MidiHelper.getInstance();
+
+    @Setter
+    private boolean muteChannels = true;
 
     private Map<Integer, ChannelIndicator> indicators;
 
@@ -43,7 +51,12 @@ public class MultiChannelMidiReceiver implements Receiver {
         int channel = sm.getChannel();
         int command = sm.getCommand();
 
-        if (channel > 2 && channel < 9) {
+        if (muteChannels && channel > 2 && channel < 8) {
+            if (!warnedDroppedChannel[channel]) {
+                warnedDroppedChannel[channel] = true;
+                logger.warn("Ignoring MIDI channel {} (0-based: {}); expected channels 1-3 or 9-16",
+                        channel + 1, channel);
+            }
             return;
         }
 
@@ -54,7 +67,7 @@ public class MultiChannelMidiReceiver implements Receiver {
             activeNotes[channel][sm.getData1()] = 0;
         }
 
-        int targetIndicatorChannel = (channel >= 9 && channel <= 15) ? CHANNEL_STYLE : channel;
+        int targetIndicatorChannel = (channel >= 8 && channel <= 15) ? CHANNEL_STYLE : channel;
 
         boolean listen = true;
         if (channel >= 0 && channel < 3) {
@@ -62,7 +75,7 @@ public class MultiChannelMidiReceiver implements Receiver {
             if (listenProp != null && !listenProp.get()) {
                 listen = false;
             }
-        } else if (channel >= 9 && channel <= 15) {
+        } else if (channel >= 8 && channel <= 15) {
             var listenProp = midiHelper.getListen().get(CHANNEL_STYLE);
             if (listenProp != null && !listenProp.get()) {
                 listen = false;
