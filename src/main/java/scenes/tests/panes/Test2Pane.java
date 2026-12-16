@@ -50,7 +50,7 @@ public class Test2Pane extends HBox {
         Song song = new Song();
 
         song.setName("Du");
-        song.getSongInfo().setPerformer("ikzelf");
+        song.getSongInfo().setPerformer("Peter Maffay");
         song.getSongInfo().setTempo(123);
         song.getSongInfo().setScale(new ScaleInfo());
         song.getSongInfo().setSignature(new SignatureInfo());

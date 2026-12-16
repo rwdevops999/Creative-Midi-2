@@ -1,12 +1,10 @@
 package fx.dialog;
 
-import entity.playlist.ScaleInfo;
 import entity.playlist.Song;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -22,18 +20,19 @@ import util.properties.PropertyKeys;
 import java.io.InputStream;
 
 public class SongInfoDialog extends Dialog<Void>  {
-    private Font font;
+    private Font titlefont;
+    private Font datafont;
 
     public SongInfoDialog() {
         super();
 
-/*        try (InputStream in = SongInfoDialog.class.getClassLoader()
+        try (InputStream in = SongInfoDialog.class.getClassLoader()
                 .getResourceAsStream("fonts/GreatVibes-Regular.ttf")) {
-            font = Font.loadFont(in, 42);
+            titlefont = Font.loadFont(in, 42);
         } catch (Exception e) {
-            font = Font.getDefault();
-        } */
-        font = Font.font("System", FontWeight.BOLD, FontPosture.REGULAR, 42);
+            titlefont = Font.getDefault();
+        }
+        datafont = Font.font("System", FontWeight.BOLD, FontPosture.REGULAR, 42);
     }
 
     public SongInfoDialog(Song song) {
@@ -69,7 +68,7 @@ public class SongInfoDialog extends Dialog<Void>  {
         delay.play();
     }
 
-    private Label addSongInfo (VBox content, String data, int priority) {
+    private Label addSongInfo (VBox content, String data, int priority, Font font) {
         Label lbl = new Label(data);
         double fontSize = 14.0 * priority;
         lbl.setFont(Font.font(font.getFamily(), fontSize));
@@ -80,7 +79,7 @@ public class SongInfoDialog extends Dialog<Void>  {
 
     private void buildContent(VBox content, Song song) {
         String songName = song.getName();
-        Label songNameLabel = addSongInfo(content, songName, 3);
+        Label songNameLabel = addSongInfo(content, songName, 3, titlefont);
         songNameLabel.setTextOverrun(OverrunStyle.CLIP);
         songNameLabel.setWrapText(false);
         songNameLabel.textProperty().addListener((obs, oldText, newText) ->
@@ -96,11 +95,11 @@ public class SongInfoDialog extends Dialog<Void>  {
 
         if (song.getSongInfo() != null) {
             String performer = song.getSongInfo().getPerformer();
-            addSongInfo(content, performer, 2);
+            addSongInfo(content, performer, 2, titlefont);
             String scale = song.getSongInfo().getScale().toString();
             String signature = song.getSongInfo().getSignature().toString();
             String tempo = song.getSongInfo().getTempo() + " bpm";
-            addSongInfo(content, String.format("(%s\t%s\t%s)", scale, signature, tempo), 1);
+            addSongInfo(content, String.format("(%s\t%s\t%s)", scale, signature, tempo), 1, datafont);
         }
     }
 }
