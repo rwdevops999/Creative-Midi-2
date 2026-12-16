@@ -3,21 +3,18 @@ package fx.dialog;
 import entity.playlist.ScaleInfo;
 import entity.playlist.Song;
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.DialogPane;
-import javafx.scene.control.Label;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundFill;
-import javafx.scene.layout.CornerRadii;
-import javafx.scene.layout.VBox;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontPosture;
 import javafx.scene.text.FontWeight;
 import javafx.stage.StageStyle;
+import javafx.stage.Window;
 import javafx.util.Duration;
 import util.properties.AppProperties;
 import util.properties.PropertyKeys;
@@ -46,22 +43,20 @@ public class SongInfoDialog extends Dialog<Void>  {
 
         VBox content = new VBox(10);
         content.setAlignment(Pos.CENTER);
+        content.setPadding(new Insets(16));
+        content.setMinSize(420, 260);
 
         buildContent(content, song);
 
-        Background bg = new Background(
-                new BackgroundFill(Color.LIGHTYELLOW, CornerRadii.EMPTY, Insets.EMPTY)
-        );
-
-        getDialogPane().setBackground(bg);
-        getDialogPane().setContent(content);
-        getDialogPane().setStyle("-fx-border-color: black; -fx-border-width: 1px;");
-
         DialogPane pane = getDialogPane();
-        pane.setPrefSize(420, 260);
-
-//        pane.setMinSize(420, 260);
-//        pane.setMaxSize(420, 260);
+        pane.setPadding(Insets.EMPTY);
+        pane.setBackground(new Background(
+                new BackgroundFill(Color.LIGHTYELLOW, CornerRadii.EMPTY, Insets.EMPTY)
+        ));
+        pane.setBorder(new Border(new BorderStroke(
+                Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, new BorderWidths(1)
+        )));
+        pane.setContent(content);
 
         this.show();
 
@@ -74,16 +69,30 @@ public class SongInfoDialog extends Dialog<Void>  {
         delay.play();
     }
 
-    private void addSongInfo (VBox content, String data, int priority) {
+    private Label addSongInfo (VBox content, String data, int priority) {
         Label lbl = new Label(data);
         double fontSize = 14.0 * priority;
         lbl.setFont(Font.font(font.getFamily(), fontSize));
         content.getChildren().add(lbl);
+
+        return lbl;
     }
 
     private void buildContent(VBox content, Song song) {
         String songName = song.getName();
-        addSongInfo(content, songName, 3);
+        Label songNameLabel = addSongInfo(content, songName, 3);
+        songNameLabel.setTextOverrun(OverrunStyle.CLIP);
+        songNameLabel.setWrapText(false);
+        songNameLabel.textProperty().addListener((obs, oldText, newText) ->
+                Platform.runLater(() -> {
+                    getDialogPane().autosize();
+                    getDialogPane().requestLayout();
+                    Window window = getDialogPane().getScene() != null ? getDialogPane().getScene().getWindow() : null;
+                    if (window != null) {
+                        window.sizeToScene();
+                    }
+                })
+        );
 
         if (song.getSongInfo() != null) {
             String performer = song.getSongInfo().getPerformer();
