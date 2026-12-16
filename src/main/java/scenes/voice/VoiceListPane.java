@@ -9,11 +9,13 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import lombok.Getter;
 import org.slf4j.Logger;
@@ -67,7 +69,7 @@ public class VoiceListPane extends AnchorPane {
         setLeftAnchor(table, 0.0);
         setRightAnchor(table, 0.0);
 
-        buildPane();
+        buildPane(owner);
 
         defineVoices();
     }
@@ -114,12 +116,15 @@ public class VoiceListPane extends AnchorPane {
 
     }
 
-    private void buildPane() {
+    private void buildPane(Pane owner) {
         logger.debug("building {}", getId());
 
         table.setId("VoicesTable");
-        table.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
-        createColumns(table);
+        table.setColumnResizePolicy(
+                TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN
+        );
+        createColumns(table, owner);
+
 
         setupTableForClicks();
         createContextMenu(table);
@@ -235,11 +240,18 @@ public class VoiceListPane extends AnchorPane {
         table.setContextMenu(contextMenu);
     }
 
-    private void createColumns(TableView<Patch> table) {
+    private void setColumnSizes(TableColumn column, double size) {
+        column.setMinWidth(size);
+        column.setPrefWidth(size);
+        column.setMaxWidth(size);
+    }
+
+    private void createColumns(TableView<Patch> table, Pane owner) {
         nameColumn = new TableColumn<>();
         setColumnLabel(nameColumn, "Name");
         nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
         table.getColumns().add(nameColumn);
+        setColumnSizes(nameColumn, 300);
 
         /*
          * The Name column also display a star when it is a favorite

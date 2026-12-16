@@ -78,7 +78,7 @@ public class VoicePlayPane extends HBox {
 
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Select a MIDI file");
-        fileChooser.getExtensionFilters().addAll(
+        fileChooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter("MIDI", "*.mid")
         );
 
@@ -89,14 +89,18 @@ public class VoicePlayPane extends HBox {
         dsValue.addListener((observable, oldValue, newValue) -> {
             MidiEventInfo event = (MidiEventInfo) newValue;
 
-            if (event.getName().equalsIgnoreCase("All")) {
-                dsLoop.set(false);
-                dsValue.set(null);
-            }
+            if (event != null) {
+                if (event.getName().equalsIgnoreCase(" ")) {
+                    dsLoop.set(false);
+                    dsValue.set(null);
+                } else {
+                    dsLoop.set(true);
+                }
 
-            if (midiPlayer.isPlaying()) {
-                midiPlayer.stop(false);
-                midiPlayer.playFrom(event.getTick());
+                if (midiPlayer.isPlaying()) {
+                    midiPlayer.stop(false);
+                    midiPlayer.playFrom(event.getTick());
+                }
             }
         });
 

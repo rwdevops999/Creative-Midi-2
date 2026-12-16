@@ -305,7 +305,6 @@ public class MidiUtil {
         boolean foundPc = false;
 
         for (MidiEventInfo info : midiEvents) {
-            System.out.println("Examine MEI: " + info.toString());
             if (!Objects.equals(info.getChannel(), targetChannel) || info.getEventEventKey() == null) {
                 continue;
             }
@@ -364,7 +363,7 @@ public class MidiUtil {
                     .peek(marker -> marker.setName(marker.getComment()))
                     .toList());
 
-            MidiEventInfo event = new MidiEventInfo("All");
+            MidiEventInfo event = new MidiEventInfo(" ");
             event.setEventEventKey(META_MARKER);
             event.setMbtPosition("001:1:0000");
             event.setTick(0);

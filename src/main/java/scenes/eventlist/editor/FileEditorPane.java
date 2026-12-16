@@ -366,6 +366,12 @@ public class FileEditorPane extends VBox {
                     }
                 }
 
+                boolean filterNull = (filterBlock.getFilterChannels() & 0x10000) != 0;
+                if (filterNull) {
+                    filteredEvents = filteredEvents.stream().filter(e -> e.getChannel() != null).toList();
+                }
+
+
                 if (filterBlock.isFilterMidiOut()) {
                     filteredEvents = filteredEvents.stream().filter(e -> ! e.getRootEventKey().equals(EventKeyType.MIDI)).toList();
                 } else {

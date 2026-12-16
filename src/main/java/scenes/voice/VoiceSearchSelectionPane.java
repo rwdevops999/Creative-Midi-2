@@ -203,7 +203,7 @@ public class VoiceSearchSelectionPane extends VBox {
 
         pane.setPadding(new Insets(5, 0, 0, 0));
 
-        TitledSearchPane titleSearchPane = new TitledSearchPane(this, "Patch Values");
+        TitledSearchPane titleSearchPane = new TitledSearchPane(this, "Patch Details");
         pane.getChildren().add(titleSearchPane);
 
         Button searchButton = titleSearchPane.getSearchButton();
@@ -239,8 +239,8 @@ public class VoiceSearchSelectionPane extends VBox {
 
     private final StringProperty bankChangedProperty = new SimpleStringProperty("" + 0);
     private final StringProperty msbChangedProperty = new SimpleStringProperty("" + 0);
-    private final StringProperty lsbChangedProperty = new SimpleStringProperty(""+ 0);
-    private final StringProperty pcChangedProperty = new SimpleStringProperty();
+    private final StringProperty lsbChangedProperty = new SimpleStringProperty("" + 0);
+    private final StringProperty pcChangedProperty = new SimpleStringProperty( "" + 0);
 
     private void setupValuePanes() {
         ValuePane bankPane = valuePanes.get(BANK_PANE);

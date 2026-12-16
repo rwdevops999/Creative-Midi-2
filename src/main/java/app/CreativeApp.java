@@ -2,6 +2,7 @@ package app;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import org.slf4j.Logger;
@@ -43,7 +44,10 @@ public class CreativeApp extends Application {
         primaryStage.setTitle("Creative Midi");
         primaryStage.initStyle(StageStyle.UNDECORATED);
 
-        // 1. Initialize the app
+        Image icon = new Image(getClass().getResourceAsStream("/icons/appicon.png"));
+        primaryStage.getIcons().add(icon);
+
+            // 1. Initialize the app
         new Initialize();
 
         // 2. Create root app

@@ -2,6 +2,7 @@ package scenes.eventlist.filter;
 
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
+import javafx.scene.control.CheckBox;
 import javafx.scene.layout.VBox;
 import lombok.Getter;
 import org.slf4j.Logger;

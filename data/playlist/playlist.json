@@ -13,13 +13,10 @@
       "beat" : 4
     }
   },
-  "preMappings" : [ "XG System On", "Tempo" ],
+  "preMappings" : [ "Tempo" ],
   "mappings" : [ {
     "receive" : "Intro I Off",
-    "reply" : "Select Registration Button 2"
-  }, {
-    "receive" : "Intro II Off",
-    "reply" : "Select Registration Button 6"
+    "reply" : "Select registration button 2"
   } ],
-  "postMappings" : [ "All Parameter Reset" ]
+  "postMappings" : [ ]
 } ]

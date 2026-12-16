@@ -27,6 +27,8 @@ public class VoiceDetailDialog extends Dialog<Void> {
 
         getDialogPane().setPadding(new Insets(5));
 
+        getDialogPane().setStyle("-fx-border-color: black; -fx-border-width: 1px;");
+
         buildDialog(patch);
     }
 

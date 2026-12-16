@@ -29,7 +29,9 @@ public class Distribution {
 */
         // Disconnect and close the previous device before switching
         if (distributedDevice != null) {
-            System.out.println("Disconnecting previous device: " + distributedDevice.getName());
+            if (AppInfo.INSTANCE.isDebugMode()) {
+                System.out.println("Disconnecting previous device: " + distributedDevice.getName());
+            }
             distributedDevice.close();
         }
 

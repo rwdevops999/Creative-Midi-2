@@ -234,8 +234,6 @@ public class MultiMidiPlayer {
                     int note = sm.getData1();
 
                     Platform.runLater(() -> {
-                        long lookaheadTicks = Math.round(targetPPQ);
-                        int lastIndex = highlightSupplier.get();
                         int rowIndex = findRowForNote(
                                 midiEvents,
                                 currentTick,
@@ -247,7 +245,9 @@ public class MultiMidiPlayer {
                         );
                         if (rowIndex >= 0) {
                             lastMatchedRow.set(rowIndex);
-                            highlightConsumer.accept(rowIndex);
+                            if (highlightConsumer != null) {
+                                highlightConsumer.accept(rowIndex);
+                            }
                         }
                     });
                 }
