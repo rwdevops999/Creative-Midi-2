@@ -134,13 +134,13 @@ public class MonitorPane extends VBox {
             case ACTION -> executeAction(coloredItem.getReadableText());
             case SELECT_SONG -> {
                 handleSelectSong(coloredItem.getReadableText());
-                Toast.show(
+/*                Toast.show(
                         AppInfo.INSTANCE.getPrimaryStage(),
                         coloredItem.getReadableText(),
                         Color.ALICEBLUE,
                         Constants.APP_WIDTH * 0.8,
                         Constants.APP_HEIGHT * 0.6
-                );
+                ); */
                 messages.add(coloredItem);
             }
             default -> {

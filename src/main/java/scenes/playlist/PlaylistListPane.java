@@ -2,6 +2,7 @@ package scenes.playlist;
 
 import entity.playlist.Song;
 import fx.dialog.DialogFactory;
+import fx.dialog.SongInfoDialog;
 import fx.display.EntityListCell;
 import javafx.collections.FXCollections;
 import javafx.scene.control.ListView;
@@ -57,6 +58,10 @@ public class PlaylistListPane extends VBox {
                 if (! available) {
                     DialogFactory.getInstance().renderErrorDialog("Song is not in playlist");
                 } else {
+                    Song selectedSong = PlaylistContainer.getInstance().getSongByName(songName);
+
+                    new SongInfoDialog(selectedSong);
+
                     // This should trigger the change listener in (1)
                     songListView.getSelectionModel().select(PlaylistContainer.getInstance().getSongByName(songName));
                 }

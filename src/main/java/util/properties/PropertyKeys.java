@@ -11,6 +11,8 @@ public class PropertyKeys {
     public static String APP_LOG_DETAILS = "app.log.details";
     public static String APP_TEST_TONE = "test.tone";
 
+    public static String SONG_TIMING = "song.info.timing";
+
     public static String DEVICE = "device.name";
 
     public static String KEYBOARD = "keyboard";
