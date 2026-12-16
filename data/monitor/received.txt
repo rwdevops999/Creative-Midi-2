@@ -15602,3 +15602,16 @@
 [15:25:05.573] OUTBOUND       : [➡] B1 00 00
 [15:25:05.574] OUTBOUND       : [➡] B1 20 77
 [15:25:05.574] OUTBOUND       : [➡] C1 04 
+
+=== NEW SESSION (2026/12/16:19.05.01.251) ===
+[19:05:01.253] INBOUND        : [⬅] Inbound message
+[19:05:01.255] OUTBOUND       : [➡] Outbound message
+
+=== NEW SESSION (2026/12/16:19.06.37.070) ===
+[19:06:37.071] INFO           : [I] Information message
+[19:06:37.073] WARNING        : [!] Warning message
+[19:06:37.073] ERROR          : [X] Error message
+
+=== NEW SESSION (2026/12/16:19.08.14.274) ===
+[19:08:14.275] SELECT_SONG    : Song select message
+[19:08:14.277] UNKNOWN        : Unknow type message (is hex string
