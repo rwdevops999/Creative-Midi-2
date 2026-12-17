@@ -4,59 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="64a161f9-ff8f-4015-83af-55a7411a19cf" name="Changes" comment="added unversioned file">
+    <list default="true" id="64a161f9-ff8f-4015-83af-55a7411a19cf" name="Changes" comment="changes to get everything to work on Mac">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/config/App.prop" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/config/Drive.prop" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/config/Keyboard.prop" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/manual/Creative Mdi.odt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/monitor/export.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/monitor/received.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/playlist/playlist.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/sysex/sysex.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/voices/Genos.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/voices/Genos2.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/voices/PSR-A5000.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/voices/PSR-SX600.ins" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/voices/PSR-SX600.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/voices/PSR-SX700.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/voices/PSR-SX900.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/Buona Sera.MID" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/Chiquitita.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/Gloria.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/It's Now Or Never.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/LItaliano.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/Love Me Tender.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/MERGING/Buona Sera1.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/MERGING/Buona Sera1_OK.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/MERGING/Buona Sera2.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/PSRUTI/Buona Sera1.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/PSRUTI/XXX.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/Strangers In The Night.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/Volare.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/Volare1.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/Volare2.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/WAV/ITG1-1.wav" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/XXX_2026-12-09_18-02-09.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data - copy/work/XXX_2026-12-10_09-51-26.mid" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/config/app.properties" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/config/drive.properties" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/config/keyboard.properties" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/manual/Creative Mdi.odt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/voices/Genos.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/voices/Genos2.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/voices/PSR-A5000.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/voices/PSR-SX600.ins" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/voices/PSR-SX600.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/voices/PSR-SX700.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/voices/PSR-SX900.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/app/CreativeApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/CreativeApp.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/app/root/root/header/panes/AppButtons.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/root/root/header/panes/AppButtons.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/fx/component/IconButton.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/fx/component/IconButton.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/scenes/eventlist/editor/FileHandlerPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/scenes/eventlist/editor/FileHandlerPane.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/scenes/voice/VoicePlayPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/scenes/voice/VoicePlayPane.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/util/midi/MidiWriter.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/midi/MidiWriter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/util/midi/MultiMidiPlayer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/midi/MultiMidiPlayer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run.command" beforeDir="false" afterPath="$PROJECT_DIR$/run.command" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -87,61 +37,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.000154511588038" />
-      <entry key="S2" value="1.1156000562525268" />
-      <entry key="S5" value="1.5268547952272977" />
-      <entry key="S10" value="1.9781291050991565" />
-      <entry key="S30" value="2.630343114006692" />
-      <entry key="S60" value="3.4278827789461856" />
-      <entry key="M2" value="5.171464966835679" />
-      <entry key="M5" value="8.180235109356277" />
-      <entry key="M10" value="10.882582977280219" />
-      <entry key="M15" value="13.830464077151895" />
-      <entry key="M30" value="23.188627858882175" />
-      <entry key="H1" value="35.83673117427462" />
-      <entry key="H2" value="47.0189785556054" />
-      <entry key="H4" value="54.60674736776636" />
-      <entry key="D1" value="62.29004449686992" />
-      <entry key="W1" value="63.75190343734902" />
+      <entry key="MS100" value="1.0000128310610237" />
+      <entry key="MS500" value="1.1051120519067144" />
+      <entry key="S2" value="1.5693943173783458" />
+      <entry key="S5" value="1.7982983863566497" />
+      <entry key="S10" value="1.8934754536956513" />
+      <entry key="S30" value="1.9631506227431585" />
+      <entry key="S60" value="1.981581502192418" />
+      <entry key="M2" value="2.038990759032825" />
+      <entry key="M5" value="3.6531881348457755" />
+      <entry key="M10" value="8.223104328709478" />
+      <entry key="M15" value="12.592203605426835" />
+      <entry key="M30" value="24.050309522414608" />
+      <entry key="H1" value="39.58286616831812" />
+      <entry key="H2" value="54.210917093167765" />
+      <entry key="H4" value="64.61809307047238" />
+      <entry key="D1" value="75.52480262178629" />
+      <entry key="W1" value="77.6398247783567" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="8.64015431658739E-180" />
-      <entry key="S2" value="1.7144719131578634E-45" />
-      <entry key="S5" value="1.2406581988792082E-18" />
-      <entry key="S10" value="1.113848373379074E-9" />
-      <entry key="S30" value="0.0010365940021973081" />
-      <entry key="S60" value="0.03219617993174529" />
-      <entry key="M2" value="0.17943295454482486" />
-      <entry key="M5" value="0.504358339614728" />
-      <entry key="M10" value="0.7871603255947967" />
-      <entry key="M15" value="1.1036452100639522" />
-      <entry key="M30" value="2.126726493600767" />
-      <entry key="H1" value="3.426053681323269" />
-      <entry key="H2" value="4.493257689873089" />
-      <entry key="H4" value="5.1815854275854285" />
-      <entry key="D1" value="5.85355229262385" />
-      <entry key="W1" value="5.978818513489583" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="2.7964482390374654E-249" />
+      <entry key="S5" value="3.7900305796200234E-100" />
+      <entry key="S10" value="1.946800087225196E-50" />
+      <entry key="S30" value="2.6901332084526E-17" />
+      <entry key="S60" value="5.186649408291085E-9" />
+      <entry key="M2" value="7.201840218461958E-5" />
+      <entry key="M5" value="0.022087965522203018" />
+      <entry key="M10" value="0.1647295269938299" />
+      <entry key="M15" value="0.389016766077384" />
+      <entry key="M30" value="1.2626444076295757" />
+      <entry key="H1" value="2.6398477036870776" />
+      <entry key="H2" value="3.944152339124533" />
+      <entry key="H4" value="4.854660232427493" />
+      <entry key="D1" value="5.790315109055625" />
+      <entry key="W1" value="5.9695482952666765" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.07432544468767008" />
-      <entry key="MS500" value="0.5946278690277371" />
-      <entry key="S2" value="0.9485069048339378" />
-      <entry key="S5" value="1.3254194919015299" />
-      <entry key="S10" value="1.736841118826503" />
-      <entry key="S30" value="2.459497945186918" />
-      <entry key="S60" value="3.3446307543008116" />
-      <entry key="M2" value="5.2729688837976" />
-      <entry key="M5" value="8.640660992166586" />
-      <entry key="M10" value="11.642426441094967" />
-      <entry key="M15" value="14.913020788106486" />
-      <entry key="M30" value="25.301196580543987" />
-      <entry key="H1" value="39.25361198137388" />
-      <entry key="H2" value="51.506799714424844" />
-      <entry key="H4" value="59.785339153824125" />
-      <entry key="D1" value="68.14305274823792" />
-      <entry key="W1" value="69.73064302416094" />
+      <entry key="MS100" value="4.916775146761609E-4" />
+      <entry key="MS500" value="0.21843055626141322" />
+      <entry key="S2" value="0.8321139923105682" />
+      <entry key="S5" value="1.325459726311667" />
+      <entry key="S10" value="1.6098618183294473" />
+      <entry key="S30" value="1.8556746519063647" />
+      <entry key="S60" value="1.9260445683893772" />
+      <entry key="M2" value="2.0107959794998176" />
+      <entry key="M5" value="3.661917478893876" />
+      <entry key="M10" value="8.376352296575" />
+      <entry key="M15" value="12.969926746399336" />
+      <entry key="M30" value="25.302606925215173" />
+      <entry key="H1" value="42.21467166630572" />
+      <entry key="H2" value="58.14980912240468" />
+      <entry key="H4" value="69.4697041955317" />
+      <entry key="D1" value="81.31453880429007" />
+      <entry key="W1" value="83.60928844512107" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -199,7 +149,8 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="handled changes for Mac" />
-    <option name="LAST_COMMIT_MESSAGE" value="handled changes for Mac" />
+    <MESSAGE value="changes to get everything to work on Mac" />
+    <option name="LAST_COMMIT_MESSAGE" value="changes to get everything to work on Mac" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -210,14 +161,14 @@
           <option name="timeStamp" value="4" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/app/root/root/header/panes/AppButtons.java</url>
-          <line>69</line>
-          <option name="timeStamp" value="5" />
+          <url>file://$PROJECT_DIR$/src/main/java/scenes/sysex/SysexScene.java</url>
+          <line>19</line>
+          <option name="timeStamp" value="7" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/fx/component/IconButton.java</url>
-          <line>25</line>
-          <option name="timeStamp" value="6" />
+          <url>file://$PROJECT_DIR$/src/main/java/scenes/sysex/container/SysexContainer.java</url>
+          <line>96</line>
+          <option name="timeStamp" value="8" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
