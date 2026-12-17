@@ -2,6 +2,7 @@ package app.root.root;
 
 import fx.dialog.AboutDialog;
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.scene.image.Image;
 import javafx.scene.layout.*;
 import javafx.util.Duration;
@@ -66,23 +67,47 @@ public class MainPane extends BorderPane {
             setBackground(new Background(new BackgroundFill[]{backgroundColor}, new BackgroundImage[]{backgroundImage}));
         }
 
-        if (AppProperties.getInstance().getPropertyAsBoolean(APP_RENDER_ABOUT, true)) {
+        Platform.runLater(() -> {
+            if (AppProperties.getInstance().getPropertyAsBoolean(APP_RENDER_ABOUT, true)) {
+                AboutDialog aboutDialog = new AboutDialog(
+                        AppInfo.INSTANCE.getPrimaryStage(), // <-- Set primaryStage as owner!
+                        AppProperties.getInstance().getPropertyAsString(APP_VERSION, "v0.0.0")
+                );
+                aboutDialog.show();
+
+                int seconds = AppProperties.getInstance().getPropertyAsInteger(APP_RENDER_ABOUT_TIMING, 2);
+                PauseTransition delay = new PauseTransition(Duration.seconds(seconds));
+
+                delay.setOnFinished(event -> {
+                    aboutDialog.hide();
+                    continueApplication();
+                });
+
+                delay.play();
+            } else {
+                continueApplication();
+            }
+        });
+
+/*        if (AppProperties.getInstance().getPropertyAsBoolean(APP_RENDER_ABOUT, true)) {
             AboutDialog aboutDialog = new AboutDialog(AppProperties.getInstance().getPropertyAsString(APP_VERSION, "v0.0.0"));
+
+            // Use show() instead of showAndWait() so macOS Cocoa paints immediately
+            aboutDialog.show();
 
             int seconds = AppProperties.getInstance().getPropertyAsInteger(APP_RENDER_ABOUT_TIMING, 2);
             PauseTransition delay = new PauseTransition(Duration.seconds(seconds));
 
             delay.setOnFinished(event -> {
-                aboutDialog.getDialogPane().getScene().getWindow().hide();
+                aboutDialog.hide();
                 continueApplication();
             });
 
             delay.play();
-
-            aboutDialog.showAndWait();
-
+        } else {
+            continueApplication();
         }
-
+*/
         logger.info("Built {}", getId());
     }
 

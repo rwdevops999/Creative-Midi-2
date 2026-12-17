@@ -77,7 +77,7 @@ public class AppButtons extends GridPane {
 
             // 2. Stop any playing midi
             if (MultiMidiPlayer.getInstance().isPlaying()) {
-                MultiMidiPlayer.getInstance().stop();
+                MultiMidiPlayer.getInstance().stop(true, true);
             }
 
             KeyboardPlayService playService = (KeyboardPlayService)AppInfo.INSTANCE.getKeyboardService();
@@ -100,7 +100,7 @@ public class AppButtons extends GridPane {
                 MidiWriter.getInstance().reset();
 
                 if (MultiMidiPlayer.getInstance().isPlaying()) {
-                    MultiMidiPlayer.getInstance().stop();
+                    MultiMidiPlayer.getInstance().stop(true, false);
                 }
             }
         });
@@ -131,8 +131,13 @@ public class AppButtons extends GridPane {
         add(themeButton, 0, 0);
     }
 
-    public static void setButtonIcon (ButtonBase button, String iconname) {
-        Image icon = new Image(Objects.requireNonNull(Util.class.getClassLoader().getResourceAsStream(iconname)));
+    public void setButtonIcon (ButtonBase button, String iconname) {
+//        Image icon = new Image(Objects.requireNonNull(Util.class.getClassLoader().getResourceAsStream(iconname)));
+        Image icon = new Image(
+                Objects.requireNonNull(getClass().getClassLoader().getResourceAsStream(iconname)),
+                48, 48, true, true
+        );
+
         ImageView imageView = new ImageView(icon);
         imageView.setFitWidth(24);
         imageView.setFitHeight(24);

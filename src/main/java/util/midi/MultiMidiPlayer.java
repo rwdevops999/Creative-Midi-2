@@ -12,6 +12,7 @@ import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.AppNotifications;
+import util.OS;
 import util.app.AppInfo;
 import util.midi.MidiPlayStatus;
 import util.properties.AppProperties;
@@ -212,6 +213,8 @@ public class MultiMidiPlayer {
             Receiver forwardingReceiver = new Receiver() {
                 @Override
                 public void send(MidiMessage message, long timeStamp) {
+                    if (status != MidiPlayStatus.PLAYING) return;
+
                     // 1. Always send straight to the Yamaha keyboard first
                     channelReceiver.send(message, timeStamp);
 
@@ -273,7 +276,7 @@ public class MultiMidiPlayer {
             return;
         }
 
-        stop(false);
+        stop(false, false);
         AppInfo.INSTANCE.setMidiPlaying(true);
 
         if (setupDevice()) {
@@ -315,7 +318,7 @@ public class MultiMidiPlayer {
                     onSuccessHandler.accept(true);
                 }
 
-                MultiMidiPlayer.this.stop(false);
+                MultiMidiPlayer.this.stop(false, false);
                 return;
             }
 
@@ -362,6 +365,8 @@ public class MultiMidiPlayer {
                 highlightConsumer.accept(-1);
             }
 
+            MidiWriter.getInstance().sendAllNotesOff();
+
             AppInfo.INSTANCE.setMidiPlaying(false);
         }
     }
@@ -382,7 +387,7 @@ public class MultiMidiPlayer {
     }
 
     public void playFrom(long tick) {
-        stop(false); // Make sure that there is a clean start and put status on STOPPED
+        stop(false, false); // Make sure that there is a clean start and put status on STOPPED
         AppInfo.INSTANCE.setMidiPlaying(true);
 
         if (setupDevice()) {
@@ -430,11 +435,7 @@ public class MultiMidiPlayer {
         }
     }
 
-    public void stop() {
-        stop(true);
-    }
-
-    public void stop(boolean interrupt) {
+    public void stop(boolean interrupt, boolean closeFull) {
         status = MidiPlayStatus.STOPPED;
 
         if (playbackTimer != null) {
@@ -442,14 +443,54 @@ public class MultiMidiPlayer {
             playbackTimer = null;
         }
 
-        if (sequencer != null) {
+/*        if (sequencer != null) {
             if (sequencer.isRunning()) {
                 sequencer.stop();
             }
+
+            if (! OS.isWindows()) {
+                // Flush hanging notes on macOS Gervill / CoreMIDI before closing!
+                for (Transmitter transmitter : sequencer.getTransmitters()) {
+                    Receiver receiver = transmitter.getReceiver();
+                    if (receiver != null) {
+                        MidiWriter.getInstance().sendAllNotesOff(receiver);
+                    }
+                }
+            }
+
+
             if (sequencer.isOpen()) {
                 sequencer.close();
             }
             sequencer = null;
+        }
+*/
+        if (sequencer != null) {
+            if (sequencer.isRunning()) {
+                sequencer.stop();
+            }
+
+/*            if (! OS.isWindows()) {
+                for (Transmitter transmitter : sequencer.getTransmitters()) {
+                    Receiver receiver = transmitter.getReceiver();
+                    if (receiver != null) {
+                        MidiWriter.getInstance().sendAllNotesOff(receiver);
+                    }
+                }
+            }
+*/
+            MidiWriter.getInstance().sendAllNotesOff();
+
+//            sequencer.setTickPosition(0);
+
+            if (closeFull) {
+
+                if (sequencer.isOpen()) {
+                    sequencer.close();
+                }
+
+                sequencer = null;
+            }
         }
 
         if (channelReceiver != null) {
@@ -475,7 +516,7 @@ public class MultiMidiPlayer {
             return;
         }
 
-        stop(false);
+        stop(false, false);
         AppInfo.INSTANCE.setMidiPlaying(true);
 
         if (setupDevice()) {
