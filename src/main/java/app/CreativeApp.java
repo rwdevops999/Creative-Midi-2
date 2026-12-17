@@ -1,6 +1,7 @@
 package app;
 
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
@@ -32,6 +33,7 @@ public class CreativeApp extends Application {
             }
         }
 
+        System.setProperty("apple.awt.UIElement", "true");
         launch(args);
     }
 
@@ -47,11 +49,8 @@ public class CreativeApp extends Application {
         Image icon = new Image(getClass().getResourceAsStream("/icons/appicon.png"));
         primaryStage.getIcons().add(icon);
 
-            // 1. Initialize the app
-        new Initialize();
-
-        // 2. Create root app
-        RootPane rootPane = new RootPane(); // builds the main pane and monitor pane
+        // 1. Create UI FIRST (before javax.sound.midi touches AWT/CoreMIDI!)
+        RootPane rootPane = new RootPane();
         Scene rootScene = new Scene(rootPane);
 
         String css = Objects.requireNonNull(CreativeApp.class.getResource("/style/style.css")).toExternalForm();
@@ -62,7 +61,11 @@ public class CreativeApp extends Application {
         primaryStage.setScene(rootScene);
         primaryStage.show();
 
-        Registry.getInstance().showStatus("Creative Midi Ready");
+        // 2. Initialize MIDI AFTER JavaFX owns the macOS Cocoa run loop
+        Platform.runLater(() -> {
+            new Initialize();
+            Registry.getInstance().showStatus("Creative Midi Ready");
+        });
 
         // To move the screen around
         handleMouseEvents(primaryStage, rootPane);

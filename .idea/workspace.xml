@@ -6,7 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="64a161f9-ff8f-4015-83af-55a7411a19cf" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/manual/Creative Mdi2.odt" beforeDir="false" afterPath="$PROJECT_DIR$/data/manual/Creative Mdi2.odt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/app/CreativeApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/CreativeApp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/app/root/root/MainPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/root/root/MainPane.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/fx/dialog/AboutDialog.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/fx/dialog/AboutDialog.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -22,6 +24,65 @@
         <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
       </MavenGeneralSettings>
     </option>
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0000000000000293" />
+      <entry key="S30" value="1.0000308123163169" />
+      <entry key="S60" value="1.0055508842824312" />
+      <entry key="M2" value="1.0745042568074552" />
+      <entry key="M5" value="1.3538933767814263" />
+      <entry key="M10" value="1.5948893819706536" />
+      <entry key="M15" value="1.707333366030858" />
+      <entry key="M30" value="1.8410311326168953" />
+      <entry key="H1" value="1.9170774954260383" />
+      <entry key="H2" value="1.9576416320451187" />
+      <entry key="H4" value="1.9785916574573474" />
+      <entry key="D1" value="1.996399692515002" />
+      <entry key="W1" value="1.9994848749810306" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.0011857371917920374" />
+      <entry key="MS500" value="0.2598948587938197" />
+      <entry key="S2" value="0.714001989842532" />
+      <entry key="S5" value="0.8739362802289911" />
+      <entry key="S10" value="0.934845591650858" />
+      <entry key="S30" value="0.9778225641110735" />
+      <entry key="S60" value="0.9943319932557892" />
+      <entry key="M2" value="1.068550871150194" />
+      <entry key="M5" value="1.3509753506966242" />
+      <entry key="M10" value="1.5931997216550398" />
+      <entry key="M15" value="1.706135216588951" />
+      <entry key="M30" value="1.8403894326078238" />
+      <entry key="H1" value="1.9167445239194156" />
+      <entry key="H2" value="1.957471913507881" />
+      <entry key="H4" value="1.978505963387334" />
+      <entry key="D1" value="1.9963852919039475" />
+      <entry key="W1" value="1.9994828148238626" />
+    </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
@@ -41,6 +102,7 @@
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
     &quot;git-widget-placeholder&quot;: &quot;master&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/rudiwelter/Workdir/Creative Midi 2/pom.xml&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;
   }
 }</component>
@@ -49,7 +111,7 @@
       <option name="MAIN_CLASS_NAME" value="Creative" />
       <module name="CreativeMidi" />
       <option name="PROGRAM_PARAMETERS" value="--t --d --l --f=debug-classes.txt" />
-      <option name="VM_PARAMETERS" value="--module-path=&quot;C:\Users\SX600\.m2\repository\org\openjfx\javafx-base\21\javafx-base-21-win.jar;C:\Users\SX600\.m2\repository\org\openjfx\javafx-graphics\21\javafx-graphics-21-win.jar;C:\Users\SX600\.m2\repository\org\openjfx\javafx-controls\21\javafx-controls-21-win.jar;C:\Users\SX600\.m2\repository\org\openjfx\javafx-fxml\21\javafx-fxml-21-win.jar;C:\Users\SX600\.m2\repository\org\openjfx\javafx-swing\21\javafx-swing-21-win.jar&quot; --add-modules=javafx.controls,javafx.fxml,javafx.swing" />
+      <option name="VM_PARAMETERS" value="-Dprism.order=sw" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -58,8 +120,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-63390994e64e-intellij.indexing.shared.core-IU-262.8665.337" />
-        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.8665.337" />
+        <option value="bundled-jdk-30f59d01ecdd-20b81b3600b3-intellij.indexing.shared.core-IU-263.8311.190" />
       </set>
     </attachedChunks>
   </component>
