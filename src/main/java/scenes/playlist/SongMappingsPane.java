@@ -56,7 +56,7 @@ public class SongMappingsPane extends HBox {
 
         if (getPlaylistDetailsPane().getSongDetailsPane().getSong() != null) {
             TableView<Sysex> preMappingTable = new TableView<>();
-            preMappingTable.setId("Pre-Mapping");
+            preMappingTable.setId("Pre mappings");
             // replace text when no data is available
             preMappingTable.setPlaceholder(new Label("None"));
             // don't show filler column.
@@ -68,11 +68,12 @@ public class SongMappingsPane extends HBox {
 
             getChildren().add(preMappingTable);
 
-            TableColumn<Sysex, String> preColumn = new TableColumn<>("PRE");
+            TableColumn<Sysex, String> preColumn = new TableColumn<>("Pre");
             preColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
             preMappingTable.getColumns().add(preColumn);
 
             TableView<SongMapping> mappingsTable = new TableView<>();
+            mappingsTable.setId("In-song mappings");
             mappingsTable.setPlaceholder(new Label("No mappings in this song"));
             VBox.setVgrow(mappingsTable, Priority.ALWAYS);
             mappingsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
@@ -85,12 +86,12 @@ public class SongMappingsPane extends HBox {
             setMappingData(song);
 
             TableView<Sysex> postMappingTable = new TableView<>();
-            postMappingTable.setId("Post-Mapping");
+            postMappingTable.setId("Post mappings");
             buildContextMenuForSimpleTable(postMappingTable, postMappingProperty);
             Util.setControlWidthAsPercentage(postMappingTable, this, 22.7);
             getChildren().add(postMappingTable);
 
-            TableColumn<Sysex, String> postColumn = new TableColumn<>("POST");
+            TableColumn<Sysex, String> postColumn = new TableColumn<>("Post");
             postMappingTable.setPlaceholder(new Label("None"));
             postMappingTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
             postColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
@@ -138,10 +139,10 @@ public class SongMappingsPane extends HBox {
 
     private void buildContextMenu(TableView<SongMapping> table, ListProperty<SongMapping> mappingProperty) {
         ContextMenu contextMenu = new ContextMenu();
-        MenuItem addMenuItem = new MenuItem("Add mapping");
+        MenuItem addMenuItem = new MenuItem("Add");
         addMenuItem.setOnAction(e -> showAddMappingDialog(table, false, mappingProperty));
 
-        MenuItem deleteMenuItem = new MenuItem("Delete mapping");
+        MenuItem deleteMenuItem = new MenuItem("Delete");
         deleteMenuItem.setOnAction(e -> {
             SongMapping mapping = table.getSelectionModel().getSelectedItem();
             table.getItems().remove(mapping);
@@ -151,7 +152,7 @@ public class SongMappingsPane extends HBox {
                 table.getSelectionModel().selectedItemProperty().isNull()
         );
 
-        MenuItem editMenuItem = new MenuItem("Edit mapping");
+        MenuItem editMenuItem = new MenuItem("Edit");
         editMenuItem.setOnAction(e -> showAddMappingDialog(table, true, mappingProperty));
         editMenuItem.disableProperty().bind(
                 table.getSelectionModel().selectedItemProperty().isNull()
@@ -163,10 +164,10 @@ public class SongMappingsPane extends HBox {
 
     private void buildContextMenuForSimpleTable(TableView<Sysex> table, ListProperty<Sysex> mappingProperty) {
         ContextMenu contextMenu = new ContextMenu();
-        MenuItem addMenuItem = new MenuItem("Add mapping");
+        MenuItem addMenuItem = new MenuItem("Add");
         addMenuItem.setOnAction(e -> showAddSysexMappingDialog(table, false, mappingProperty));
 
-        MenuItem deleteMenuItem = new MenuItem("Delete mapping");
+        MenuItem deleteMenuItem = new MenuItem("Delete");
         deleteMenuItem.setOnAction(e -> {
             Sysex sysex = table.getSelectionModel().getSelectedItem();
             table.getItems().remove(sysex);
@@ -176,7 +177,7 @@ public class SongMappingsPane extends HBox {
                 table.getSelectionModel().selectedItemProperty().isNull()
         );
 
-        MenuItem editMenuItem = new MenuItem("Edit mapping");
+        MenuItem editMenuItem = new MenuItem("Edit");
         editMenuItem.setOnAction(e -> showAddSysexMappingDialog(table, true, mappingProperty));
         editMenuItem.disableProperty().bind(
                 table.getSelectionModel().selectedItemProperty().isNull()

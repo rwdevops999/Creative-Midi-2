@@ -55,10 +55,6 @@ public class SysexWriter {
 
     public void sendBytes(String sysexName, byte[] bytes, boolean render) throws InvalidMidiDataException, MidiUnavailableException {
         if (dev != null) {
-            if ("Select Registration Button 2".equalsIgnoreCase(sysexName)) {
-                System.out.println("BR2");
-            }
-
             SysexMessage message = new SysexMessage();
             message.setMessage(bytes, bytes.length);
 

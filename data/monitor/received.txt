@@ -15615,3 +15615,424 @@
 === NEW SESSION (2026/12/16:19.08.14.274) ===
 [19:08:14.275] SELECT_SONG    : Song select message
 [19:08:14.277] UNKNOWN        : Unknow type message (is hex string
+
+=== NEW SESSION (2026/12/17:09.26.33.025) ===
+[09:26:33.027] ACTION         : Clear
+[09:26:36.364] SELECT_SONG    : 003. Blueberry Hill
+[09:26:36.432] OUTBOUND       : [➡] Stop Style
+[09:31:01.135] SELECT_SONG    : 009. Rivers Of Babylon
+[09:31:01.137] OUTBOUND       : [➡] Stop Style
+[09:31:10.452] OUTBOUND       : [➡] Stop Style
+
+=== NEW SESSION (2026/12/17:09.31.48.647) ===
+[09:31:48.648] ACTION         : Clear
+[09:31:52.200] SELECT_SONG    : 009. Rivers Of Babylon
+[09:31:52.315] OUTBOUND       : [➡] Stop Style
+[09:35:04.006] INBOUND        : [⬅] Start
+[09:35:04.008] OUTBOUND       : [➡] Tempo
+[09:35:04.108] UNKNOWN        : F0 43 7E 02 31 00 31 00 F7
+[09:35:22.792] INBOUND        : [⬅] Intro I Off
+[09:35:22.795] OUTBOUND       : [➡] Select registration button 2
+[09:35:22.796] UNKNOWN        : F0 43 7E 00 08 7F F7
+[09:35:22.800] UNKNOWN        : F0 43 73 01 52 25 11 01 01 00 F7
+[09:35:22.819] UNKNOWN        : F0 43 10 4C 02 01 00 01 00 F7
+[09:35:22.821] UNKNOWN        : F0 43 10 4C 02 01 20 41 00 F7
+[09:35:22.853] UNKNOWN        : F0 43 73 01 52 25 00 01 01 00 01 01 F7
+[09:35:22.863] UNKNOWN        : F0 43 7E 01 00 21 4C 3A F7
+[09:35:22.865] UNKNOWN        : F0 43 7E 01 00 21 4C 3A F7
+[09:35:23.954] INBOUND        : [⬅] Stop
+
+=== NEW SESSION (2026/12/17:09.43.41.952) ===
+[09:43:41.953] ACTION         : Clear
+[09:43:47.672] SELECT_SONG    : 009. Rivers Of Babylon
+[09:43:47.673] OUTBOUND       : [➡] Stop Style
+[09:43:52.239] INBOUND        : [⬅] Start
+[09:43:52.241] OUTBOUND       : [➡] Tempo
+[09:43:52.344] UNKNOWN        : F0 43 7E 02 31 00 31 00 F7
+[09:43:57.141] INBOUND        : [⬅] Intro I Off
+[09:43:57.143] OUTBOUND       : [➡] Select registration button 2
+[09:43:57.144] UNKNOWN        : F0 43 7E 00 08 7F F7
+[09:43:57.149] UNKNOWN        : F0 43 73 01 52 25 11 01 01 00 F7
+[09:43:57.151] INBOUND        : [⬅] Stop
+
+=== NEW SESSION (2026/12/17:09.46.08.218) ===
+[09:46:08.220] ACTION         : Clear
+
+=== NEW SESSION (2026/12/17:09.50.49.818) ===
+[09:50:49.819] ACTION         : Clear
+
+=== NEW SESSION (2026/12/17:09.53.10.524) ===
+[09:53:10.526] ACTION         : Clear
+
+=== NEW SESSION (2026/12/17:09.54.21.495) ===
+[09:54:21.497] ACTION         : Clear
+[09:54:26.622] OUTBOUND       : [➡] Stop Style
+
+=== NEW SESSION (2026/12/17:09.55.09.252) ===
+[09:55:09.253] ACTION         : Clear
+[09:55:15.879] OUTBOUND       : [➡] Stop Style
+
+=== NEW SESSION (2026/12/17:09.56.35.861) ===
+[09:56:35.862] ACTION         : Clear
+
+=== NEW SESSION (2026/12/17:09.58.23.165) ===
+[09:58:23.166] ACTION         : Clear
+
+=== NEW SESSION (2026/12/17:10.01.06.979) ===
+[10:01:06.980] ACTION         : Clear
+[10:01:08.932] OUTBOUND       : [➡] Stop Style
+
+=== NEW SESSION (2026/12/17:10.12.53.563) ===
+[10:12:53.565] OUTBOUND       : [➡] B0 07 7F
+[10:12:53.570] OUTBOUND       : [➡] B1 07 7F
+[10:12:53.573] OUTBOUND       : [➡] B2 07 7F
+[10:12:53.575] OUTBOUND       : [➡] B3 07 7F
+[10:12:53.577] OUTBOUND       : [➡] B4 07 7F
+[10:12:53.589] OUTBOUND       : [➡] B5 07 7F
+[10:12:53.592] OUTBOUND       : [➡] B6 07 7F
+[10:12:53.594] OUTBOUND       : [➡] B7 07 7F
+[10:12:53.598] OUTBOUND       : [➡] B8 07 7F
+[10:12:53.601] OUTBOUND       : [➡] B9 07 7F
+[10:12:53.604] OUTBOUND       : [➡] BA 07 7F
+[10:12:53.605] OUTBOUND       : [➡] BB 07 7F
+[10:12:53.606] OUTBOUND       : [➡] BC 07 7F
+[10:12:53.607] OUTBOUND       : [➡] BD 07 7F
+[10:12:53.608] OUTBOUND       : [➡] BE 07 7F
+[10:12:53.609] OUTBOUND       : [➡] BF 07 7F
+[10:12:53.610] OUTBOUND       : [➡] B0 00 00
+[10:12:53.612] OUTBOUND       : [➡] B0 20 00
+[10:12:53.612] OUTBOUND       : [➡] C0 2C 
+[10:12:53.614] OUTBOUND       : [➡] 90 3C 64
+[10:12:53.615] OUTBOUND       : [➡] E0 00 40
+[10:12:53.617] OUTBOUND       : [➡] E1 00 40
+[10:12:53.617] OUTBOUND       : [➡] E2 00 40
+[10:12:53.619] OUTBOUND       : [➡] E3 00 40
+[10:12:53.620] OUTBOUND       : [➡] E4 00 40
+[10:12:53.621] OUTBOUND       : [➡] E5 00 40
+[10:12:53.623] OUTBOUND       : [➡] E6 00 40
+[10:12:53.624] OUTBOUND       : [➡] E7 00 40
+[10:12:53.625] OUTBOUND       : [➡] E8 00 40
+[10:12:53.626] OUTBOUND       : [➡] E9 00 40
+[10:12:53.627] OUTBOUND       : [➡] EA 00 40
+[10:12:53.628] OUTBOUND       : [➡] EB 00 40
+[10:12:53.629] OUTBOUND       : [➡] EC 00 40
+[10:12:53.630] OUTBOUND       : [➡] ED 00 40
+[10:12:53.631] OUTBOUND       : [➡] EE 00 40
+[10:12:53.632] OUTBOUND       : [➡] EF 00 40
+[10:12:53.633] OUTBOUND       : [➡] B0 01 00
+[10:12:53.634] OUTBOUND       : [➡] B1 01 00
+[10:12:53.636] OUTBOUND       : [➡] B2 01 00
+[10:12:53.636] OUTBOUND       : [➡] B3 01 00
+[10:12:53.637] OUTBOUND       : [➡] B4 01 00
+[10:12:53.637] OUTBOUND       : [➡] B5 01 00
+[10:12:53.638] OUTBOUND       : [➡] B6 01 00
+[10:12:53.639] OUTBOUND       : [➡] B7 01 00
+[10:12:53.639] OUTBOUND       : [➡] B8 01 00
+[10:12:53.640] OUTBOUND       : [➡] B9 01 00
+[10:12:53.640] OUTBOUND       : [➡] BA 01 00
+[10:12:53.641] OUTBOUND       : [➡] BB 01 00
+[10:12:53.642] OUTBOUND       : [➡] BC 01 00
+[10:12:53.642] OUTBOUND       : [➡] BD 01 00
+[10:12:53.643] OUTBOUND       : [➡] BE 01 00
+[10:12:53.644] OUTBOUND       : [➡] BF 01 00
+[10:12:53.644] OUTBOUND       : [➡] B0 0A 40
+[10:12:53.645] OUTBOUND       : [➡] B1 0A 40
+[10:12:53.645] OUTBOUND       : [➡] B2 0A 40
+[10:12:53.646] OUTBOUND       : [➡] B3 0A 40
+[10:12:53.647] OUTBOUND       : [➡] B4 0A 40
+[10:12:53.648] OUTBOUND       : [➡] B5 0A 40
+[10:12:53.648] OUTBOUND       : [➡] B6 0A 40
+[10:12:53.649] OUTBOUND       : [➡] B7 0A 40
+[10:12:53.649] OUTBOUND       : [➡] B8 0A 40
+[10:12:53.650] OUTBOUND       : [➡] B9 0A 40
+[10:12:53.651] OUTBOUND       : [➡] BA 0A 40
+[10:12:53.651] OUTBOUND       : [➡] BB 0A 40
+[10:12:53.652] OUTBOUND       : [➡] BC 0A 40
+[10:12:53.653] OUTBOUND       : [➡] BD 0A 40
+[10:12:53.653] OUTBOUND       : [➡] BE 0A 40
+[10:12:53.654] OUTBOUND       : [➡] BF 0A 40
+[10:12:53.654] OUTBOUND       : [➡] B0 40 00
+[10:12:53.655] OUTBOUND       : [➡] B1 40 00
+[10:12:53.656] OUTBOUND       : [➡] B2 40 00
+[10:12:53.656] OUTBOUND       : [➡] B3 40 00
+[10:12:53.657] OUTBOUND       : [➡] B4 40 00
+[10:12:53.657] OUTBOUND       : [➡] B5 40 00
+[10:12:53.658] OUTBOUND       : [➡] B6 40 00
+[10:12:53.659] OUTBOUND       : [➡] B7 40 00
+[10:12:53.659] OUTBOUND       : [➡] B8 40 00
+[10:12:53.660] OUTBOUND       : [➡] B9 40 00
+[10:12:53.660] OUTBOUND       : [➡] BA 40 00
+[10:12:53.661] OUTBOUND       : [➡] BB 40 00
+[10:12:53.662] OUTBOUND       : [➡] BC 40 00
+[10:12:53.662] OUTBOUND       : [➡] BD 40 00
+[10:12:53.663] OUTBOUND       : [➡] BE 40 00
+[10:12:53.663] OUTBOUND       : [➡] BF 40 00
+[10:12:53.664] OUTBOUND       : [➡] B0 42 00
+[10:12:53.665] OUTBOUND       : [➡] B1 42 00
+[10:12:53.665] OUTBOUND       : [➡] B2 42 00
+[10:12:53.666] OUTBOUND       : [➡] B3 42 00
+[10:12:53.667] OUTBOUND       : [➡] B4 42 00
+[10:12:53.667] OUTBOUND       : [➡] B5 42 00
+[10:12:53.668] OUTBOUND       : [➡] B6 42 00
+[10:12:53.668] OUTBOUND       : [➡] B7 42 00
+[10:12:53.669] OUTBOUND       : [➡] B8 42 00
+[10:12:53.670] OUTBOUND       : [➡] B9 42 00
+[10:12:53.670] OUTBOUND       : [➡] BA 42 00
+[10:12:53.671] OUTBOUND       : [➡] BB 42 00
+[10:12:53.671] OUTBOUND       : [➡] BC 42 00
+[10:12:53.672] OUTBOUND       : [➡] BD 42 00
+[10:12:53.673] OUTBOUND       : [➡] BE 42 00
+[10:12:53.673] OUTBOUND       : [➡] BF 42 00
+[10:12:53.674] OUTBOUND       : [➡] B0 43 00
+[10:12:53.675] OUTBOUND       : [➡] B1 43 00
+[10:12:53.675] OUTBOUND       : [➡] B2 43 00
+[10:12:53.676] OUTBOUND       : [➡] B3 43 00
+[10:12:53.676] OUTBOUND       : [➡] B4 43 00
+[10:12:53.677] OUTBOUND       : [➡] B5 43 00
+[10:12:53.677] OUTBOUND       : [➡] B6 43 00
+[10:12:53.678] OUTBOUND       : [➡] B7 43 00
+[10:12:53.679] OUTBOUND       : [➡] B8 43 00
+[10:12:53.679] OUTBOUND       : [➡] B9 43 00
+[10:12:53.680] OUTBOUND       : [➡] BA 43 00
+[10:12:53.681] OUTBOUND       : [➡] BB 43 00
+[10:12:53.681] OUTBOUND       : [➡] BC 43 00
+[10:12:53.682] OUTBOUND       : [➡] BD 43 00
+[10:12:53.682] OUTBOUND       : [➡] BE 43 00
+[10:12:53.683] OUTBOUND       : [➡] BF 43 00
+[10:12:53.684] OUTBOUND       : [➡] B0 79 00
+[10:12:53.684] OUTBOUND       : [➡] B1 79 00
+[10:12:53.685] OUTBOUND       : [➡] B2 79 00
+[10:12:53.685] OUTBOUND       : [➡] B3 79 00
+[10:12:53.686] OUTBOUND       : [➡] B4 79 00
+[10:12:53.686] OUTBOUND       : [➡] B5 79 00
+[10:12:53.687] OUTBOUND       : [➡] B6 79 00
+[10:12:53.688] OUTBOUND       : [➡] B7 79 00
+[10:12:53.688] OUTBOUND       : [➡] B8 79 00
+[10:12:53.689] OUTBOUND       : [➡] B9 79 00
+[10:12:53.689] OUTBOUND       : [➡] BA 79 00
+[10:12:53.690] OUTBOUND       : [➡] BB 79 00
+[10:12:53.690] OUTBOUND       : [➡] BC 79 00
+[10:12:53.691] OUTBOUND       : [➡] BD 79 00
+[10:12:53.691] OUTBOUND       : [➡] BE 79 00
+[10:12:53.692] OUTBOUND       : [➡] BF 79 00
+[10:12:53.692] OUTBOUND       : [➡] B0 7B 00
+[10:12:53.693] OUTBOUND       : [➡] B1 7B 00
+[10:12:53.693] OUTBOUND       : [➡] B2 7B 00
+[10:12:53.694] OUTBOUND       : [➡] B3 7B 00
+[10:12:53.694] OUTBOUND       : [➡] B4 7B 00
+[10:12:53.695] OUTBOUND       : [➡] B5 7B 00
+[10:12:53.695] OUTBOUND       : [➡] B6 7B 00
+[10:12:53.696] OUTBOUND       : [➡] B7 7B 00
+[10:12:53.696] OUTBOUND       : [➡] B8 7B 00
+[10:12:53.698] OUTBOUND       : [➡] B9 7B 00
+[10:12:53.698] OUTBOUND       : [➡] BA 7B 00
+[10:12:53.699] OUTBOUND       : [➡] BB 7B 00
+[10:12:53.699] OUTBOUND       : [➡] BC 7B 00
+[10:12:53.700] OUTBOUND       : [➡] BD 7B 00
+[10:12:53.700] OUTBOUND       : [➡] BE 7B 00
+[10:12:53.701] OUTBOUND       : [➡] BF 7B 00
+[10:12:53.701] OUTBOUND       : [➡] B0 78 00
+[10:12:53.702] OUTBOUND       : [➡] B1 78 00
+[10:12:53.702] OUTBOUND       : [➡] B2 78 00
+[10:12:53.703] OUTBOUND       : [➡] B3 78 00
+[10:12:53.703] OUTBOUND       : [➡] B4 78 00
+[10:12:53.704] OUTBOUND       : [➡] B5 78 00
+[10:12:53.704] OUTBOUND       : [➡] B6 78 00
+[10:12:53.705] OUTBOUND       : [➡] B7 78 00
+[10:12:53.706] OUTBOUND       : [➡] B8 78 00
+[10:12:53.706] OUTBOUND       : [➡] B9 78 00
+[10:12:53.706] OUTBOUND       : [➡] BA 78 00
+[10:12:53.707] OUTBOUND       : [➡] BB 78 00
+[10:12:53.708] OUTBOUND       : [➡] BC 78 00
+[10:12:53.708] OUTBOUND       : [➡] BD 78 00
+[10:12:53.709] OUTBOUND       : [➡] BE 78 00
+[10:12:53.709] OUTBOUND       : [➡] BF 78 00
+[10:12:55.924] ACTION         : Clear
+[10:12:57.692] OUTBOUND       : [➡] Stop Style
+
+=== NEW SESSION (2026/12/17:10.14.16.610) ===
+[10:14:16.611] ACTION         : Clear
+
+=== NEW SESSION (2026/12/17:10.16.06.502) ===
+[10:16:06.503] ACTION         : Clear
+[10:17:08.105] OUTBOUND       : [➡] Stop Style
+
+=== NEW SESSION (2026/12/17:10.22.12.000) ===
+[10:22:12.001] ACTION         : Clear
+[10:22:13.514] OUTBOUND       : [➡] Stop Style
+
+=== NEW SESSION (2026/12/17:10.23.55.572) ===
+[10:23:55.573] ACTION         : Clear
+[10:23:57.699] OUTBOUND       : [➡] Stop Style
+
+=== NEW SESSION (2026/12/17:10.30.08.666) ===
+[10:30:08.667] ACTION         : Clear
+[10:30:10.276] OUTBOUND       : [➡] Stop Style
+
+=== NEW SESSION (2026/12/17:10.31.38.870) ===
+[10:31:38.871] OUTBOUND       : [➡] B0 07 7F
+[10:31:39.276] OUTBOUND       : [➡] B1 07 7F
+[10:31:39.277] OUTBOUND       : [➡] B2 07 7F
+[10:31:39.278] OUTBOUND       : [➡] B3 07 7F
+[10:31:39.279] OUTBOUND       : [➡] B4 07 7F
+[10:31:39.279] OUTBOUND       : [➡] B5 07 7F
+[10:31:39.280] OUTBOUND       : [➡] B6 07 7F
+[10:31:39.280] OUTBOUND       : [➡] B7 07 7F
+[10:31:39.281] OUTBOUND       : [➡] B8 07 7F
+[10:31:39.281] OUTBOUND       : [➡] B9 07 7F
+[10:31:39.282] OUTBOUND       : [➡] BA 07 7F
+[10:31:39.282] OUTBOUND       : [➡] BB 07 7F
+[10:31:39.283] OUTBOUND       : [➡] BC 07 7F
+[10:31:39.284] OUTBOUND       : [➡] BD 07 7F
+[10:31:39.284] OUTBOUND       : [➡] BE 07 7F
+[10:31:39.285] OUTBOUND       : [➡] BF 07 7F
+[10:31:39.285] OUTBOUND       : [➡] B0 00 00
+[10:31:39.286] OUTBOUND       : [➡] B0 20 00
+[10:31:39.286] OUTBOUND       : [➡] C0 2C 
+[10:31:39.287] OUTBOUND       : [➡] 90 3C 64
+[10:31:39.288] OUTBOUND       : [➡] E0 00 40
+[10:31:39.288] OUTBOUND       : [➡] E1 00 40
+[10:31:39.289] OUTBOUND       : [➡] E2 00 40
+[10:31:39.289] OUTBOUND       : [➡] E3 00 40
+[10:31:39.290] OUTBOUND       : [➡] E4 00 40
+[10:31:39.290] OUTBOUND       : [➡] E5 00 40
+[10:31:39.291] OUTBOUND       : [➡] E6 00 40
+[10:31:39.291] OUTBOUND       : [➡] E7 00 40
+[10:31:39.291] OUTBOUND       : [➡] E8 00 40
+[10:31:39.292] OUTBOUND       : [➡] E9 00 40
+[10:31:39.292] OUTBOUND       : [➡] EA 00 40
+[10:31:39.293] OUTBOUND       : [➡] EB 00 40
+[10:31:39.293] OUTBOUND       : [➡] EC 00 40
+[10:31:39.294] OUTBOUND       : [➡] ED 00 40
+[10:31:39.294] OUTBOUND       : [➡] EE 00 40
+[10:31:39.295] OUTBOUND       : [➡] EF 00 40
+[10:31:39.296] OUTBOUND       : [➡] B0 01 00
+[10:31:39.296] OUTBOUND       : [➡] B1 01 00
+[10:31:39.297] OUTBOUND       : [➡] B2 01 00
+[10:31:39.297] OUTBOUND       : [➡] B3 01 00
+[10:31:39.298] OUTBOUND       : [➡] B4 01 00
+[10:31:39.298] OUTBOUND       : [➡] B5 01 00
+[10:31:39.299] OUTBOUND       : [➡] B6 01 00
+[10:31:39.299] OUTBOUND       : [➡] B7 01 00
+[10:31:39.300] OUTBOUND       : [➡] B8 01 00
+[10:31:39.301] OUTBOUND       : [➡] B9 01 00
+[10:31:39.301] OUTBOUND       : [➡] BA 01 00
+[10:31:39.302] OUTBOUND       : [➡] BB 01 00
+[10:31:39.302] OUTBOUND       : [➡] BC 01 00
+[10:31:39.303] OUTBOUND       : [➡] BD 01 00
+[10:31:39.303] OUTBOUND       : [➡] BE 01 00
+[10:31:39.304] OUTBOUND       : [➡] BF 01 00
+[10:31:39.304] OUTBOUND       : [➡] B0 0A 40
+[10:31:39.305] OUTBOUND       : [➡] B1 0A 40
+[10:31:39.305] OUTBOUND       : [➡] B2 0A 40
+[10:31:39.306] OUTBOUND       : [➡] B3 0A 40
+[10:31:39.306] OUTBOUND       : [➡] B4 0A 40
+[10:31:39.307] OUTBOUND       : [➡] B5 0A 40
+[10:31:39.308] OUTBOUND       : [➡] B6 0A 40
+[10:31:39.308] OUTBOUND       : [➡] B7 0A 40
+[10:31:39.309] OUTBOUND       : [➡] B8 0A 40
+[10:31:39.309] OUTBOUND       : [➡] B9 0A 40
+[10:31:39.310] OUTBOUND       : [➡] BA 0A 40
+[10:31:39.311] OUTBOUND       : [➡] BB 0A 40
+[10:31:39.311] OUTBOUND       : [➡] BC 0A 40
+[10:31:39.312] OUTBOUND       : [➡] BD 0A 40
+[10:31:39.312] OUTBOUND       : [➡] BE 0A 40
+[10:31:39.313] OUTBOUND       : [➡] BF 0A 40
+[10:31:39.314] OUTBOUND       : [➡] B0 40 00
+[10:31:39.314] OUTBOUND       : [➡] B1 40 00
+[10:31:39.315] OUTBOUND       : [➡] B2 40 00
+[10:31:39.315] OUTBOUND       : [➡] B3 40 00
+[10:31:39.316] OUTBOUND       : [➡] B4 40 00
+[10:31:39.317] OUTBOUND       : [➡] B5 40 00
+[10:31:39.317] OUTBOUND       : [➡] B6 40 00
+[10:31:39.318] OUTBOUND       : [➡] B7 40 00
+[10:31:39.318] OUTBOUND       : [➡] B8 40 00
+[10:31:39.319] OUTBOUND       : [➡] B9 40 00
+[10:31:39.319] OUTBOUND       : [➡] BA 40 00
+[10:31:39.320] OUTBOUND       : [➡] BB 40 00
+[10:31:39.321] OUTBOUND       : [➡] BC 40 00
+[10:31:39.321] OUTBOUND       : [➡] BD 40 00
+[10:31:39.322] OUTBOUND       : [➡] BE 40 00
+[10:31:39.322] OUTBOUND       : [➡] BF 40 00
+[10:31:39.323] OUTBOUND       : [➡] B0 42 00
+[10:31:39.323] OUTBOUND       : [➡] B1 42 00
+[10:31:39.324] OUTBOUND       : [➡] B2 42 00
+[10:31:39.325] OUTBOUND       : [➡] B3 42 00
+[10:31:39.325] OUTBOUND       : [➡] B4 42 00
+[10:31:39.326] OUTBOUND       : [➡] B5 42 00
+[10:31:39.326] OUTBOUND       : [➡] B6 42 00
+[10:31:39.327] OUTBOUND       : [➡] B7 42 00
+[10:31:39.328] OUTBOUND       : [➡] B8 42 00
+[10:31:39.328] OUTBOUND       : [➡] B9 42 00
+[10:31:39.329] OUTBOUND       : [➡] BA 42 00
+[10:31:39.329] OUTBOUND       : [➡] BB 42 00
+[10:31:39.330] OUTBOUND       : [➡] BC 42 00
+[10:31:39.331] OUTBOUND       : [➡] BD 42 00
+[10:31:39.331] OUTBOUND       : [➡] BE 42 00
+[10:31:39.332] OUTBOUND       : [➡] BF 42 00
+[10:31:39.333] OUTBOUND       : [➡] B0 43 00
+[10:31:39.333] OUTBOUND       : [➡] B1 43 00
+[10:31:39.334] OUTBOUND       : [➡] B2 43 00
+[10:31:39.334] OUTBOUND       : [➡] B3 43 00
+[10:31:39.335] OUTBOUND       : [➡] B4 43 00
+[10:31:39.336] OUTBOUND       : [➡] B5 43 00
+[10:31:39.336] OUTBOUND       : [➡] B6 43 00
+[10:31:39.337] OUTBOUND       : [➡] B7 43 00
+[10:31:39.337] OUTBOUND       : [➡] B8 43 00
+[10:31:39.338] OUTBOUND       : [➡] B9 43 00
+[10:31:39.338] OUTBOUND       : [➡] BA 43 00
+[10:31:39.339] OUTBOUND       : [➡] BB 43 00
+[10:31:39.340] OUTBOUND       : [➡] BC 43 00
+[10:31:39.340] OUTBOUND       : [➡] BD 43 00
+[10:31:39.341] OUTBOUND       : [➡] BE 43 00
+[10:31:39.342] OUTBOUND       : [➡] BF 43 00
+[10:31:39.342] OUTBOUND       : [➡] B0 79 00
+[10:31:39.343] OUTBOUND       : [➡] B1 79 00
+[10:31:39.343] OUTBOUND       : [➡] B2 79 00
+[10:31:39.344] OUTBOUND       : [➡] B3 79 00
+[10:31:39.344] OUTBOUND       : [➡] B4 79 00
+[10:31:39.345] OUTBOUND       : [➡] B5 79 00
+[10:31:39.345] OUTBOUND       : [➡] B6 79 00
+[10:31:39.346] OUTBOUND       : [➡] B7 79 00
+[10:31:39.347] OUTBOUND       : [➡] B8 79 00
+[10:31:39.347] OUTBOUND       : [➡] B9 79 00
+[10:31:39.348] OUTBOUND       : [➡] BA 79 00
+[10:31:39.349] OUTBOUND       : [➡] BB 79 00
+[10:31:39.349] OUTBOUND       : [➡] BC 79 00
+[10:31:39.350] OUTBOUND       : [➡] BD 79 00
+[10:31:39.350] OUTBOUND       : [➡] BE 79 00
+[10:31:39.351] OUTBOUND       : [➡] BF 79 00
+[10:31:39.351] OUTBOUND       : [➡] B0 7B 00
+[10:31:39.352] OUTBOUND       : [➡] B1 7B 00
+[10:31:39.353] OUTBOUND       : [➡] B2 7B 00
+[10:31:39.353] OUTBOUND       : [➡] B3 7B 00
+[10:31:39.354] OUTBOUND       : [➡] B4 7B 00
+[10:31:39.354] OUTBOUND       : [➡] B5 7B 00
+[10:31:39.355] OUTBOUND       : [➡] B6 7B 00
+[10:31:39.356] OUTBOUND       : [➡] B7 7B 00
+[10:31:39.356] OUTBOUND       : [➡] B8 7B 00
+[10:31:39.357] OUTBOUND       : [➡] B9 7B 00
+[10:31:39.358] OUTBOUND       : [➡] BA 7B 00
+[10:31:39.358] OUTBOUND       : [➡] BB 7B 00
+[10:31:39.359] OUTBOUND       : [➡] BC 7B 00
+[10:31:39.359] OUTBOUND       : [➡] BD 7B 00
+[10:31:39.360] OUTBOUND       : [➡] BE 7B 00
+[10:31:39.360] OUTBOUND       : [➡] BF 7B 00
+[10:31:39.361] OUTBOUND       : [➡] B0 78 00
+[10:31:39.362] OUTBOUND       : [➡] B1 78 00
+[10:31:39.362] OUTBOUND       : [➡] B2 78 00
+[10:31:39.363] OUTBOUND       : [➡] B3 78 00
+[10:31:39.364] OUTBOUND       : [➡] B4 78 00
+[10:31:39.364] OUTBOUND       : [➡] B5 78 00
+[10:31:39.365] OUTBOUND       : [➡] B6 78 00
+[10:31:39.366] OUTBOUND       : [➡] B7 78 00
+[10:31:39.366] OUTBOUND       : [➡] B8 78 00
+[10:31:39.367] OUTBOUND       : [➡] B9 78 00
+[10:31:39.367] OUTBOUND       : [➡] BA 78 00
+[10:31:39.368] OUTBOUND       : [➡] BB 78 00
+[10:31:39.368] OUTBOUND       : [➡] BC 78 00
+[10:31:39.369] OUTBOUND       : [➡] BD 78 00
+[10:31:39.370] OUTBOUND       : [➡] BE 78 00
+[10:31:39.370] OUTBOUND       : [➡] BF 78 00
+[10:31:40.491] ACTION         : Clear
+[10:31:42.521] OUTBOUND       : [➡] Stop Style

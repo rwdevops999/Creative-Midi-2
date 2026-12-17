@@ -95,6 +95,10 @@ public class KbCommunication {
         }
     }
 
+    public void reset() {
+        System.out.println("RESET KB COMM");
+    }
+
     /*
      * Unbounded blocking queue (for producer - consumer)
      */

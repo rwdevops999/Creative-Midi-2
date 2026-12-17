@@ -31,7 +31,7 @@ public class BaseClosePane extends HBox {
         setAlignment(Pos.CENTER);
     }
 
-    private EventHandler<ActionEvent> closeHandler;
+    private static EventHandler<ActionEvent> closeHandler;
     public BaseClosePane(IScene callingScene, EventHandler<ActionEvent> handler) {
         this();
 
@@ -81,5 +81,4 @@ public class BaseClosePane extends HBox {
     public void setActionHandler(EventHandler<ActionEvent> handler) {
         closeHandler = handler;
     }
-
 }

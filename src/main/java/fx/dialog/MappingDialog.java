@@ -14,8 +14,8 @@ import java.util.Optional;
 
 public class MappingDialog extends Dialog<SongMapping> {
     public MappingDialog(TableView<SongMapping> table, ListProperty<SongMapping> mappingProperty, boolean isUpdate) {
-        setTitle(isUpdate ? "Update" : "Add" + " Mapping");
-        setHeaderText("Define the song mappings");
+        setTitle(isUpdate ? "Update" : "Add" + " in-song mapping");
+        setHeaderText("Define the in-song mappings");
 
         buildDialogContent(table, mappingProperty, isUpdate);
 

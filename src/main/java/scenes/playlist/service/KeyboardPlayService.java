@@ -16,6 +16,7 @@ import scenes.sysex.parameterized.ParameterizedFunctionFactory;
 import scenes.sysex.parameterized.TempoFunction;
 import util.convertors.SysexToHexStringConvertor;
 import util.communication.CommunicationType;
+import util.keyboards.yamaha.KbCommunication;
 import util.registry.CommunicationMessage;
 import util.sysex.SysexWriter;
 
@@ -282,11 +283,12 @@ public class KeyboardPlayService extends Service<Void> {
              */
             @Override
             protected Void call() throws Exception {
+                MidiDevice outDev = dev.getMidiOutputDevice();
+                if (outDev == null) {
+                    return null;
+                }
 
-                /**
-                 * We start up the receiver of messages from the keyboard
-                 */
-                Receiver receiver = new Receiver() {
+                Receiver keyboardReceiver = new Receiver() {
                     @Override
                     public void send(MidiMessage message, long timeStamp) {
                         if (message instanceof SysexMessage sysexMessage) {
@@ -296,37 +298,35 @@ public class KeyboardPlayService extends Service<Void> {
                         }
                     }
 
-                    /**
-                     * Called when the receiver closes
-                     */
                     @Override
                     public void close() {
-                        dev.close();
+                        // Do not close dev here
                     }
                 };
 
-                Transmitter transmitter = dev.getTransmitter();
-                transmitter.setReceiver(receiver);
+                Transmitter sharedTx = dev.getTransmitter();
+                Receiver previousReceiver = sharedTx.getReceiver();
+                sharedTx.setReceiver(keyboardReceiver);
 
-                while (!isCancelled()) {
-                    try {
-                        Thread.sleep(FOREVER); // is about 26 million years
-                    } catch (InterruptedException e) {
-                        if (isCancelled()) {
-                            sendToKeyboard("Stop Style", "F0 43 60 7D F7");
-
-                            if (interruptedHandler != null) {
-                                interruptedHandler.execute();
+                try {
+                    while (!isCancelled()) {
+                        try {
+                            Thread.sleep(FOREVER);
+                        } catch (InterruptedException e) {
+                            if (isCancelled()) {
+                                sendToKeyboard("Stop Style", "F0 43 60 7D F7");
+                                if (interruptedHandler != null) {
+                                    interruptedHandler.execute();
+                                }
+                                break;
                             }
-
-                            break;
                         }
                     }
+                } finally {
+                    if (sharedTx.getReceiver() == keyboardReceiver) {
+                        sharedTx.setReceiver(previousReceiver);
+                    }
                 }
-
-                // We get here after the break in the interrupt execution
-                // or when the thread awakens
-                receiver.close();
 
                 return null;
             }

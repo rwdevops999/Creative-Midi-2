@@ -21,7 +21,7 @@ import java.io.InputStream;
 
 public class SongInfoDialog extends Dialog<Void>  {
     private Font titlefont;
-    private Font datafont;
+    private final Font datafont;
 
     public SongInfoDialog() {
         super();
@@ -32,6 +32,7 @@ public class SongInfoDialog extends Dialog<Void>  {
         } catch (Exception e) {
             titlefont = Font.getDefault();
         }
+
         datafont = Font.font("System", FontWeight.BOLD, FontPosture.REGULAR, 42);
     }
 

@@ -24,75 +24,56 @@ public class DeviceInfo extends NameEntity {
     @Getter
     private Receiver receiver;
 
-    public void setMidiInputDevice(MidiDevice midiDevice) {
-        midiInputDevice = midiDevice;
-
-        try {
-            if (! midiDevice.isOpen()) {
-                midiDevice.open();
-            }
-
-            receiver = midiDevice.getReceiver();
-        } catch (MidiUnavailableException e) {
-            logger.error("Exception. CAUSE {}", e.getMessage());
-        }
-
-        if (midiInputDevice != null) {
-            if (! midiInputDevice.isOpen()) {
-                try {
-                    midiInputDevice.open();
-                } catch (MidiUnavailableException e) {
-                    try {
-                        midiInputDevice.close();
-                    } catch (Exception closeEx) {
-                        // ignore, just to free resources
-                    }
-
-                    midiInputDevice = null;
-                }
-            }
-        }
-    }
-
     @Getter
     private MidiDevice midiOutputDevice;
 
     @Getter
     private Transmitter transmitter;
 
-    public void setMidiOutputDevice(MidiDevice midiDevice) {
-        midiOutputDevice = midiDevice;
-
-        try {
-            if (! midiDevice.isOpen()) {
-                midiDevice.open();
-            }
-
-            transmitter = midiDevice.getTransmitter();
-        } catch (MidiUnavailableException e) {
-            logger.error("Exception. CAUSE {}", e.getMessage());
-        }
-
-        if (midiOutputDevice != null) {
-            if (! midiOutputDevice.isOpen()) {
-                try {
-                    midiOutputDevice.open();
-                } catch (MidiUnavailableException e) {
-                    try {
-                        midiOutputDevice.close();
-                    } catch (Exception closeEx) {
-                        // ignore, just free the resources
-                    }
-                    midiOutputDevice = null;
-                }
-            }
-        }
-    }
-
     public DeviceInfo() {
         this.name = "";
         this.textIcon = "";
         this.deviceDirection = null;
+    }
+
+    public void setMidiInputDevice(MidiDevice midiDevice) {
+        midiInputDevice = midiDevice;
+        receiver = null;
+
+        if (midiDevice == null) {
+            return;
+        }
+
+        try {
+            if (!midiDevice.isOpen()) {
+                midiDevice.open();
+            }
+            receiver = midiDevice.getReceiver();
+        } catch (MidiUnavailableException e) {
+            logger.error("Exception. CAUSE {}", e.getMessage());
+            safeClose(midiDevice);
+            midiInputDevice = null;
+        }
+    }
+
+    public void setMidiOutputDevice(MidiDevice midiDevice) {
+        midiOutputDevice = midiDevice;
+        transmitter = null;
+
+        if (midiDevice == null) {
+            return;
+        }
+
+        try {
+            if (!midiDevice.isOpen()) {
+                midiDevice.open();
+            }
+            transmitter = midiDevice.getTransmitter();
+        } catch (MidiUnavailableException e) {
+            logger.error("Exception. CAUSE {}", e.getMessage());
+            safeClose(midiDevice);
+            midiOutputDevice = null;
+        }
     }
 
     public void setDeviceDirection(DeviceDirection deviceDirection) {
@@ -125,11 +106,27 @@ public class DeviceInfo extends NameEntity {
     }
 
     public void close() {
-        if (midiOutputDevice != null && midiOutputDevice.isOpen()) {
-            midiOutputDevice.close();
+        if (transmitter != null) {
+            transmitter.close();
+            transmitter = null;
         }
-        if (midiInputDevice != null && midiInputDevice.isOpen()) {
-            midiInputDevice.close();
+        if (receiver != null) {
+            receiver.close();
+            receiver = null;
+        }
+        safeClose(midiOutputDevice);
+        midiOutputDevice = null;
+        safeClose(midiInputDevice);
+        midiInputDevice = null;
+    }
+
+    private void safeClose(MidiDevice device) {
+        if (device != null && device.isOpen()) {
+            try {
+                device.close();
+            } catch (Exception closeEx) {
+                // ignore, just to free resources
+            }
         }
     }
 }
