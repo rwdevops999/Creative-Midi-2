@@ -1,0 +1,718 @@
+[ {
+  "name" : "001. Weisse Rosen Aus Athen",
+  "id" : 1,
+  "songInfo" : {
+    "performer" : "Nana Mouskouri",
+    "tempo" : 136,
+    "scale" : {
+      "scale" : "E",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "002. Vaya Con Dios",
+  "id" : 2,
+  "songInfo" : {
+    "performer" : "Les Paul & Mary Ford",
+    "tempo" : 95,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 3,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "003. Blueberry Hill",
+  "id" : 3,
+  "songInfo" : {
+    "performer" : "Fats Domino",
+    "tempo" : 75,
+    "scale" : {
+      "scale" : "D",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "004. Blue Bayou",
+  "id" : 4,
+  "songInfo" : {
+    "performer" : "Linda Rondstadt",
+    "tempo" : 94,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 7"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "005. Mississippi",
+  "id" : 5,
+  "songInfo" : {
+    "performer" : "Pussycat",
+    "tempo" : 122,
+    "scale" : {
+      "scale" : "A#",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 3"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "006. Keep On Smiling",
+  "id" : 6,
+  "songInfo" : {
+    "performer" : "James Lloyd",
+    "tempo" : 92,
+    "scale" : {
+      "scale" : "A",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "007. Het Kleine Cafe",
+  "id" : 7,
+  "songInfo" : {
+    "performer" : "Pierre Cartner",
+    "tempo" : 170,
+    "scale" : {
+      "scale" : "G",
+      "pitch" : "minor"
+    },
+    "signature" : {
+      "beats" : 6,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "008. Conquest Of Paradise",
+  "id" : 8,
+  "songInfo" : {
+    "performer" : "Vangelis",
+    "tempo" : 72,
+    "scale" : {
+      "scale" : "D",
+      "pitch" : "minor"
+    },
+    "signature" : {
+      "beats" : 3,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 5"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "010. Du",
+  "id" : 10,
+  "songInfo" : {
+    "performer" : "Peter Maffay",
+    "tempo" : 65,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 3,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 6"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "011. Sweet Caroline",
+  "id" : 11,
+  "songInfo" : {
+    "performer" : "Neil Diamong",
+    "tempo" : 120,
+    "scale" : {
+      "scale" : "G",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 4"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "009. Rivers Of Babylon",
+  "id" : 9,
+  "songInfo" : {
+    "performer" : "Boney M",
+    "tempo" : 110,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 6"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "012. Een Beetje Verliefd",
+  "id" : 12,
+  "songInfo" : {
+    "performer" : "Andre Hazes",
+    "tempo" : 95,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 3,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "014. The Great Pretender",
+  "id" : 14,
+  "songInfo" : {
+    "performer" : "The Platters",
+    "tempo" : 94,
+    "scale" : {
+      "scale" : "A",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 6,
+      "beat" : 8
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "013. Walk Of Life",
+  "id" : 13,
+  "songInfo" : {
+    "performer" : "Dire Straits",
+    "tempo" : 150,
+    "scale" : {
+      "scale" : "E",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "015. Another Brick In The Wall",
+  "id" : 15,
+  "songInfo" : {
+    "performer" : "Pink Floyd",
+    "tempo" : 105,
+    "scale" : {
+      "scale" : "D",
+      "pitch" : "minor"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "016. Green Green Grass Of Home",
+  "id" : 16,
+  "songInfo" : {
+    "performer" : "Tom Jones",
+    "tempo" : 96,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "017. Fernando",
+  "id" : 17,
+  "songInfo" : {
+    "performer" : "ABBA",
+    "tempo" : 109,
+    "scale" : {
+      "scale" : "A",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 3"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "018. Manuela",
+  "id" : 18,
+  "songInfo" : {
+    "performer" : "Julio Iglesias",
+    "tempo" : 123,
+    "scale" : {
+      "scale" : "F",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 3"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "019. Cuando Calienta El Sol",
+  "id" : 19,
+  "songInfo" : {
+    "performer" : "Helmut Lotti",
+    "tempo" : 96,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 5"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "022. Nikita",
+  "id" : 22,
+  "songInfo" : {
+    "performer" : "Elton John",
+    "tempo" : 84,
+    "scale" : {
+      "scale" : "G",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "020. When The Saints",
+  "id" : 20,
+  "songInfo" : {
+    "performer" : "Louis Armstrong",
+    "tempo" : 100,
+    "scale" : {
+      "scale" : "F",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "021. I Just Called",
+  "id" : 21,
+  "songInfo" : {
+    "performer" : "Stevie Wonder",
+    "tempo" : 114,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "023. Pour Un Flirt",
+  "id" : 23,
+  "songInfo" : {
+    "performer" : "Michel Delpech",
+    "tempo" : 172,
+    "scale" : {
+      "scale" : "D",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "024. Song Sung Blue",
+  "id" : 24,
+  "songInfo" : {
+    "performer" : "Neil Diamond",
+    "tempo" : 106,
+    "scale" : {
+      "scale" : "F",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "025. Blue Spanish Eyes",
+  "id" : 25,
+  "songInfo" : {
+    "performer" : "Bert Kampfaert",
+    "tempo" : 110,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 3"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "026. Una Paloma Blanca",
+  "id" : 26,
+  "songInfo" : {
+    "performer" : "George Baker Selection",
+    "tempo" : 131,
+    "scale" : {
+      "scale" : "F",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "027. Top Of The World",
+  "id" : 27,
+  "songInfo" : {
+    "performer" : "The Carpenters",
+    "tempo" : 191,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 3"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "028. In The Ghetto",
+  "id" : 28,
+  "songInfo" : {
+    "performer" : "Elvis Presley",
+    "tempo" : 89,
+    "scale" : {
+      "scale" : "A#",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "029. Dancing Queen",
+  "id" : 29,
+  "songInfo" : {
+    "performer" : "ABBA",
+    "tempo" : 100,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "030. The River",
+  "id" : 30,
+  "songInfo" : {
+    "performer" : "Bruce Springsteen",
+    "tempo" : 58,
+    "scale" : {
+      "scale" : "C",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 6"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+}, {
+  "name" : "031. Buona Sera1",
+  "id" : 31,
+  "songInfo" : {
+    "performer" : "Andre Hazes",
+    "tempo" : 120,
+    "scale" : {
+      "scale" : "G",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ "XG System On", "Tempo" ],
+  "mappings" : [ {
+    "receive" : "Intro I Off",
+    "reply" : "Select Registration Button 2"
+  }, {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 3"
+  } ],
+  "postMappings" : [ ]
+}, {
+  "name" : "031. Buona Sera2",
+  "id" : 31,
+  "songInfo" : {
+    "performer" : "Andre Hazes",
+    "tempo" : 205,
+    "scale" : {
+      "scale" : "G",
+      "pitch" : "major"
+    },
+    "signature" : {
+      "beats" : 4,
+      "beat" : 4
+    }
+  },
+  "preMappings" : [ ],
+  "mappings" : [ {
+    "receive" : "Intro II Off",
+    "reply" : "Select Registration Button 1"
+  } ],
+  "postMappings" : [ "All Parameter Reset" ]
+} ]

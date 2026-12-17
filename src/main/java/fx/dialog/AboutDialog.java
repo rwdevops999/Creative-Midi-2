@@ -15,6 +15,7 @@ public class AboutDialog extends Stage {
         if (owner != null) {
             initOwner(owner);
         }
+
         initStyle(StageStyle.UNDECORATED);
         setTitle("About Creative Midi");
 
