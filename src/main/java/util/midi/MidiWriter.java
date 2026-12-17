@@ -165,14 +165,38 @@ public class MidiWriter {
         }
     }
 
+/*    public void sendAllNotesOff(Receiver receiver) {
+        if (receiver == null) return;
+
+        try {
+            ShortMessage msg = new ShortMessage();
+            for (int channel = 0; channel < 16; channel++) {
+                // Yamaha keyboards prefer CC 123 (All Notes Off) alone — CC 120 causes a DSP cut bleep!
+                msg.setMessage(ShortMessage.CONTROL_CHANGE, channel, 64, 0);
+                receiver.send(msg, -1);
+                msg.setMessage(ShortMessage.CONTROL_CHANGE, channel, 123, 0);
+                receiver.send(msg, -1);
+            }
+        } catch (Exception e) {
+            logger.error("Exception. CAUSE {}", e.getMessage());
+        }
+    } */
+
+    public void sendAllNotesOff() {
+        sendAllNotesOff(dev != null ? dev.getReceiver() : null);
+    }
+
     public void sendAllNotesOff(Receiver receiver) {
         if (receiver == null) return;
 
         try {
+            ShortMessage msg = new ShortMessage();
             for (int channel = 0; channel < 16; channel++) {
-                ShortMessage msg = new ShortMessage();
-                // Control Change (0xB0), Controller 123 (All Notes Off), Value 0
-                msg.setMessage(ShortMessage.CONTROL_CHANGE, channel, 123, 0);
+                msg.setMessage(ShortMessage.CONTROL_CHANGE, channel, 0x40, 0x00); // Sustain Off
+                receiver.send(msg, -1);
+                msg.setMessage(ShortMessage.CONTROL_CHANGE, channel, 0x7B, 0x00); // All Notes Off
+                receiver.send(msg, -1);
+                msg.setMessage(ShortMessage.CONTROL_CHANGE, channel, 0x78, 0x00); // All Sound Off
                 receiver.send(msg, -1);
             }
         } catch (Exception e) {

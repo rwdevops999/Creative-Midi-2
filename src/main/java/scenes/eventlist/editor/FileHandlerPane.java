@@ -11,11 +11,14 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Polygon;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.util.Duration;
 import org.apache.commons.io.FilenameUtils;
@@ -75,8 +78,25 @@ public class FileHandlerPane extends HBox {
 
     private final StringProperty dsPlayContinueText = new SimpleStringProperty((AppInfo.INSTANCE.isMidiPlaying() ? "⏸" : "▶️").replaceAll("[\\uFE00-\\uFE0F]", ""));
 
+    private Button playcontinueButton;
+    private Polygon playIcon;
+    private HBox pauseIcon;
+
     private  void buildPane() {
         logger.debug("Building {}", getId());
+
+        playIcon = new Polygon(0.0, 0.0, 11.0, 6.5, 0.0, 13.0);
+        playIcon.setFill(Color.web("#222222")); // Adjust to match your button text color (e.g., Color.WHITE for dark theme)
+
+        Rectangle bar1 = new Rectangle(3.5, 13.0);
+        Rectangle bar2 = new Rectangle(3.5, 13.0);
+        bar1.setFill(Color.web("#222222"));
+        bar2.setFill(Color.web("#222222"));
+        pauseIcon = new HBox(3.0, bar1, bar2);
+        pauseIcon.setAlignment(Pos.CENTER);
+
+        Rectangle stopIcon = new Rectangle(12.0, 12.0);
+        stopIcon.setFill(Color.web("#222222")); // Match your Play/Pause icon fill color
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -118,13 +138,21 @@ public class FileHandlerPane extends HBox {
         getChildren().add(fileSaveButton);
 
         getChildren().add(spacer);
-        Button playcontinueButton = new Button();
-        playcontinueButton.textProperty().bind(dsPlayContinueText);
+
+        playcontinueButton = new Button();
+        playcontinueButton.setGraphic(playIcon);
+        playcontinueButton.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+//        playcontinueButton.textProperty().bind(dsPlayContinueText);
         playcontinueButton.disableProperty().bind(play_continueButtonDisabled);
+        playcontinueButton.setFocusTraversable(false);
+//        playcontinueButton.setMinWidth(Region.USE_PREF_SIZE);
+        playcontinueButton.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        playcontinueButton.setMinSize(32, 28); // Keeps button size identical when toggling!
 
         midiPlayer.setOnSuccessHandler(null);
         midiPlayer.setOnInterruptHandler((Boolean) -> {
-            dsPlayContinueText.set("▶");
+            playcontinueButton.setGraphic(playIcon);
+//            dsPlayContinueText.set("▶");
             AppInfo.INSTANCE.setMidiPlaying(false);
             stopButtonDisabled.set(true);
         });
@@ -132,14 +160,16 @@ public class FileHandlerPane extends HBox {
         playcontinueButton.setOnAction(e -> {
             boolean isMidiPlaying = AppInfo.INSTANCE.isMidiPlaying();
             if (! isMidiPlaying) {
-                dsPlayContinueText.set("⏸");
+                playcontinueButton.setGraphic(pauseIcon);
+//                dsPlayContinueText.set("⏸");
 
                 if (midiPlayer.isPaused()) {
                     midiPlayer.resume();
                 } else {
                     if (AppInfo.INSTANCE.getSelectedDevice() == null) {
                         DialogFactory.getInstance().renderWarningDialog("No device selected");
-                        dsPlayContinueText.set("▶");
+                        playcontinueButton.setGraphic(playIcon);
+//                        dsPlayContinueText.set("▶");
                         AppInfo.INSTANCE.setMidiPlaying(false);
                         stopButtonDisabled.set(true);
                         return;
@@ -152,18 +182,24 @@ public class FileHandlerPane extends HBox {
                 AppInfo.INSTANCE.setMidiPlaying(true);
             } else {
                 midiPlayer.pause();
-                dsPlayContinueText.set("▶");
+                playcontinueButton.setGraphic(playIcon);
+//                dsPlayContinueText.set("▶");
                 AppInfo.INSTANCE.setMidiPlaying(false);
             }
         });
 
-        Button stopButton = new Button("⏹");
+        Button stopButton = new Button();
         stopButton.disableProperty().bind(stopButtonDisabled);
+        stopButton.setGraphic(stopIcon);
+        stopButton.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        stopButton.setFocusTraversable(false);
+        stopButton.setMinSize(32, 28);
 
         stopButton.setOnAction(e -> {
-            dsPlayContinueText.set("▶");
+            playcontinueButton.setGraphic(playIcon);
+//            dsPlayContinueText.set("▶");
             stopButtonDisabled.set(true);
-            midiPlayer.stop(false);
+            midiPlayer.stop(false, false);
         });
 
         getChildren().addAll(playcontinueButton, stopButton);
@@ -188,7 +224,8 @@ public class FileHandlerPane extends HBox {
             currentEvents = new LinkedList<>(midiPlayer.getMidiEvents());
             currentSequence = midiPlayer.getSequenceToPlay();
             if (midiPlayer.isPlaying()) {
-                dsPlayContinueText.set("⏸");
+                playcontinueButton.setGraphic(pauseIcon);
+//                dsPlayContinueText.set("⏸");
                 stopButtonDisabled.set(false);
             }
 
@@ -217,7 +254,7 @@ public class FileHandlerPane extends HBox {
             play_continueButtonDisabled.set(false);
             stopButtonDisabled.set(true);
 
-            midiPlayer.stop(false);
+            midiPlayer.stop(false, false);
             dsPlayContinueText.set("▶".replaceAll("[\\uFE00-\\uFE0F]", ""));
             AppInfo.INSTANCE.setMidiPlaying(false);
         }

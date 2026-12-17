@@ -27,10 +27,15 @@ public class IconButton extends HBox {
 
         Tooltip tooltipField = new Tooltip( tooltip);
 
-        Image icon = new Image(Objects.requireNonNull(getClass().getClassLoader().getResourceAsStream(iconName)));
+//        Image icon = new Image(Objects.requireNonNull(getClass().getClassLoader().getResourceAsStream(iconName)));
+        Image icon = new Image(
+                Objects.requireNonNull(getClass().getClassLoader().getResourceAsStream(iconName)),
+                48, 48, true, true
+        );
         ImageView imageView = new ImageView(icon);
         imageView.setFitWidth(24);
         imageView.setFitHeight(24);
+        System.out.println(iconName + " | error=" + icon.isError() + " | size=" + icon.getWidth() + "x" + icon.getHeight());
 
         Button button = new Button();
         button.setId(name);

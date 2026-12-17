@@ -14,6 +14,7 @@ import util.app.AppInfo;
 import util.app.Initialize;
 import util.registry.Registry;
 
+import java.awt.*;
 import java.util.Objects;
 
 public class CreativeApp extends Application {
@@ -33,7 +34,8 @@ public class CreativeApp extends Application {
             }
         }
 
-        System.setProperty("apple.awt.UIElement", "true");
+        System.setProperty("apple.awt.UIElement", "false");
+        System.setProperty("javafx.macosx.embedded", "false");
         launch(args);
     }
 
@@ -60,6 +62,15 @@ public class CreativeApp extends Application {
 
         primaryStage.setScene(rootScene);
         primaryStage.show();
+
+        if (Taskbar.isTaskbarSupported()) {
+            Taskbar taskbar = Taskbar.getTaskbar();
+            if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
+                java.awt.Image dockIcon = Toolkit.getDefaultToolkit()
+                        .getImage(getClass().getResource("/icons/appicon.png"));
+                taskbar.setIconImage(dockIcon);
+            }
+        }
 
         // 2. Initialize MIDI AFTER JavaFX owns the macOS Cocoa run loop
         Platform.runLater(() -> {
