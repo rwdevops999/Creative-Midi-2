@@ -35,7 +35,6 @@ public class IconButton extends HBox {
         ImageView imageView = new ImageView(icon);
         imageView.setFitWidth(24);
         imageView.setFitHeight(24);
-        System.out.println(iconName + " | error=" + icon.isError() + " | size=" + icon.getWidth() + "x" + icon.getHeight());
 
         Button button = new Button();
         button.setId(name);

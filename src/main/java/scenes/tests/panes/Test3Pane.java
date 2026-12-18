@@ -15,7 +15,6 @@ public class Test3Pane extends HBox {
         try {
             runTest();
         } catch (Exception ex) {
-            System.out.println("EXCEPTION: " + ex.getMessage());
         }
     }
 

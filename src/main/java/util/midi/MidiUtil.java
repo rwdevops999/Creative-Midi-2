@@ -5,7 +5,10 @@ import entity.midi.MidiFileInfo;
 import entity.midi.MidiSequence;
 import entity.voice.VoiceInfo;
 import lombok.Getter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import util.app.AppInfo;
+import util.properties.AppProperties;
 
 import javax.sound.midi.*;
 import java.io.File;
@@ -19,6 +22,8 @@ import static util.midi.EventKeyType.META;
 import static util.midi.EventKeyType.META_MARKER;
 
 public class MidiUtil {
+    private static final Logger logger = LoggerFactory.getLogger(AppProperties.class);
+
     public static void deleteEvent(List<MidiEventInfo> events, MidiEventInfo eventInfoToDelete, Sequence activeSequence) {
         events.remove(eventInfoToDelete);
 
@@ -283,8 +288,7 @@ public class MidiUtil {
 
             return midiFileInfo;
         } catch (Exception e) {
-//            logger.debug("Exception. CAUSE {}", e.getMessage());
-            System.out.println("TODO");
+            logger.error("Exception. CAUSE {}", e.getMessage());
         }
 
         return null;

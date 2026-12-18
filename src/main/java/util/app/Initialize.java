@@ -26,7 +26,6 @@ public class Initialize {
 
         // 1. Read Properties
         AppProperties.getInstance().loadAllProperties();
-
         if (AppInfo.INSTANCE.isDynamicLogging()) {
             String levelStr = AppProperties.getInstance().getPropertyAsString(APP_LOG_LEVEL, Logging.LOG_LEVEL.name());
             Level rootLevel = Level.toLevel(levelStr, Logging.LOG_LEVEL);

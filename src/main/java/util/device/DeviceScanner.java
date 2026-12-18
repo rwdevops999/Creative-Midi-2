@@ -64,11 +64,9 @@ public class DeviceScanner {
 
     private void updateDeviceDirection(DeviceInfo info, DeviceDirection direction) {
         if (info.getDeviceDirection() == DeviceDirection.INPUT || info.getDeviceDirection() == DeviceDirection.OUTPUT) {
-            System.out.println("Device " + info.getName() + " direction: BIDIRECTIONAL");
             info.setDeviceDirection(DeviceDirection.BIDIRECTIONAL);
             info.setDefaultDevice(info.getName());
         } else {
-            System.out.println("Device " + info.getName() + " direction: " + (direction == DeviceDirection.INPUT ? "INPUT" : "OUTPUT"));
             info.setDeviceDirection(direction);
         }
     }

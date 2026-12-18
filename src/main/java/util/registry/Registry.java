@@ -49,7 +49,7 @@ public class Registry {
                     Platform.runLater(() -> {
                         for (AppEventListener listener : listeners) {
                             int index = listeners.indexOf(listener);
-                            System.out.println("REG -> LISTENER: " + listenerNames.get(index));
+                            logger.debug("REG -> LISTENER: {}", listenerNames.get(index));
                             listener.onAppEvent(event);
                         }
                     });

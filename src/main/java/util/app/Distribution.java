@@ -14,13 +14,11 @@ import java.util.Objects;
 public class Distribution {
     private static DeviceInfo distributedDevice = null;
     public static void distributeDevice(DeviceInfo dev) {
-        System.out.println("Distribute received: " + (dev == null ? "NULL" : dev.getName()));
         // Exit early ONLY if the exact same device is already active
         if (Objects.equals(dev, distributedDevice)) {
             return;
         }
 
-        System.out.println("Continue distribution: " + (dev == null ? "NULL" : dev.getName()));
         // Disconnect and close the previous device before switching
         if (distributedDevice != null) {
             if (AppInfo.INSTANCE.isDebugMode()) {

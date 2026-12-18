@@ -43,6 +43,8 @@ public class CreativeApp extends Application {
     public void start(Stage primaryStage) {
         logger.info("Starting Creative Midi");
 
+        new Initialize();
+
         appInfo.setPrimaryStage(primaryStage);
 
         primaryStage.setTitle("Creative Midi");
@@ -74,7 +76,6 @@ public class CreativeApp extends Application {
 
         // 2. Initialize MIDI AFTER JavaFX owns the macOS Cocoa run loop
         Platform.runLater(() -> {
-            new Initialize();
             Registry.getInstance().showStatus("Creative Midi Ready");
         });
 

@@ -291,7 +291,7 @@ public class MetaProcessor {
         if (manufacturerId.equals("43")) {
             handleYamahaMetaEvent(data, midiEventInfo);
         } else {
-            System.out.println("Unknow Manufacturer Meta Event");
+            handleUnknownYamahaMetaEvent(-1, midiEventInfo);
         }
     }
 

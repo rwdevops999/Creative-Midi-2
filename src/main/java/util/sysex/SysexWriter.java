@@ -34,9 +34,6 @@ public class SysexWriter {
     }
 
     public void send(String sysexName, Sysex sysex) throws InvalidMidiDataException, MidiUnavailableException {
-        if ("Select Registration Button 2".equalsIgnoreCase(sysexName)) {
-            System.out.println("BR1");
-        }
         sendBytes(sysexName, sysex.getContent().getBytes(), true);
     }
 

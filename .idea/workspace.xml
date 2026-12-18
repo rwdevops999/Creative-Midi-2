@@ -5,20 +5,22 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="64a161f9-ff8f-4015-83af-55a7411a19cf" name="Changes" comment="changes to get everything to work on Mac">
-      <change afterPath="$PROJECT_DIR$/src/main/java/util/device/MidiDeviceManager.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/app/root/root/MonitorPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/root/root/MonitorPane.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/app/root/root/footer/StatusPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/root/root/footer/StatusPane.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/app/root/root/header/SelectorsPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/root/root/header/SelectorsPane.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/entity/device/DeviceInfo.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/entity/device/DeviceInfo.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/fx/component/GroupPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/fx/component/GroupPane.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/scenes/playlist/PlaylistListPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/scenes/playlist/PlaylistListPane.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/app/CreativeApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/CreativeApp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/fx/component/IconButton.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/fx/component/IconButton.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/scenes/playlist/PlaylistScene.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/scenes/playlist/PlaylistScene.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/scenes/tests/panes/Test1Pane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/scenes/tests/panes/Test1Pane.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/scenes/tests/panes/Test3Pane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/scenes/tests/panes/Test3Pane.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/scenes/upload/UploadPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/scenes/upload/UploadPane.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/util/app/Distribution.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/app/Distribution.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/util/app/Initialize.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/app/Initialize.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/app/Logging.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/app/Logging.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/util/device/DeviceScanner.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/device/DeviceScanner.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/util/device/DeviceService.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/util/registry/AppEvent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/registry/AppEvent.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/keyboards/yamaha/KbCommunication.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/keyboards/yamaha/KbCommunication.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/midi/MidiUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/midi/MidiUtil.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/midi/eventprocessors/MetaProcessor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/midi/eventprocessors/MetaProcessor.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/util/registry/Registry.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/registry/Registry.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/sysex/SysexWriter.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/sysex/SysexWriter.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -116,7 +118,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "Application.Creative Midi.executor": "Debug",
+    "Application.Creative Midi.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
@@ -184,6 +186,16 @@
           <url>file://$PROJECT_DIR$/src/main/java/util/keyboards/yamaha/KbCommunication.java</url>
           <line>77</line>
           <option name="timeStamp" value="30" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/app/root/root/MainPane.java</url>
+          <line>71</line>
+          <option name="timeStamp" value="31" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/app/root/root/MainPane.java</url>
+          <line>70</line>
+          <option name="timeStamp" value="32" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

@@ -60,7 +60,6 @@ public class Test1Pane extends HBox {
             try {
                 SysexWriter.getInstance().sendBytes(sysex.getContent().getBytes(), true);
             } catch (Exception e) {
-                System.out.println("EXCEPTION: " + e.getMessage());
             }
         }
     }

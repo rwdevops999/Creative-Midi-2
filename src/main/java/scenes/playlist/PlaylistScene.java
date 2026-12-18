@@ -28,7 +28,6 @@ public class PlaylistScene implements IScene {
                 Registry.getInstance().showStatus("Stopped playing the playlist");
 
                 if (service.isRunning()) {
-                    System.out.println("Stopping playlist play");
                     service.cancel();
                 }
 

@@ -2,12 +2,13 @@ package util.app;
 
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.core.Logger;
 import org.apache.logging.log4j.core.LoggerContext;
 import org.apache.logging.log4j.core.config.Configuration;
 import org.apache.logging.log4j.core.config.Configurator;
 import org.apache.logging.log4j.spi.StandardLevel;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import scenes.upload.UploadPane;
 import util.properties.AppProperties;
 
 import java.io.IOException;
@@ -19,6 +20,8 @@ import java.util.stream.Stream;
 import static util.properties.PropertyKeys.APP_LOG_LEVEL;
 
 public class Logging {
+    private static final Logger logger = LoggerFactory.getLogger(Logging.class);
+
     public static final Level LOG_LEVEL = Level.OFF;
     private static String currentFilterFile = null;
 
@@ -56,7 +59,6 @@ public class Logging {
 
         Path path = Paths.get(filePath);
         if (!Files.exists(path)) {
-            System.out.println("Geen log-filter bestand gevonden op: " + path.toAbsolutePath());
             return;
         }
 
@@ -67,7 +69,7 @@ public class Logging {
                         Configurator.setLevel(className, Level.DEBUG);
                     });
         } catch (IOException e) {
-            System.err.println("Fout bij lezen van log-filter bestand: " + e.getMessage());
+            logger.error("Exception. CAUSE {}", e.getMessage());
         }
     }
 }

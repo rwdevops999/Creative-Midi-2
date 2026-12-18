@@ -360,7 +360,7 @@ public class UploadPane extends GridPane {
             audioFiles = utils.getFiles(fromDrive, fromFolder).stream().sorted(String.CASE_INSENSITIVE_ORDER).toList();
             listView.getItems().setAll(audioFiles);
         } catch (Exception e) {
-            System.out.println("Exception");
+            logger.error("Exception. CAUSE {}", e.getMessage());
         }
     }
 
