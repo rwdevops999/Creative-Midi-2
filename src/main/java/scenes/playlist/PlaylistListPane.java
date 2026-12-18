@@ -43,7 +43,7 @@ public class PlaylistListPane extends VBox {
         buildPane();
         setListviewItems();
 
-        Registry.getInstance().register(event -> {
+        Registry.getInstance().register("SongHandler", event -> {
             if (event != null && AppEvent.AppEventType.SONG.equals(event.type())) {
                 String songName = (String)event.data();
 

@@ -72,7 +72,7 @@ public class GroupPane extends GridPane {
         groupsComboBox.setMaxWidth(Double.MAX_VALUE);
         setShowingProperty(groupsComboBox);
 
-        Registry.getInstance().register(event -> {
+        Registry.getInstance().register("Voice Handler", event -> {
             if (event != null && AppEvent.AppEventType.VOICE.equals(event.type())) {
                 List<String> newGroupNames = VoiceFinder.getGroupsNames(AppInfo.INSTANCE.getInstrumentProvider().getGroups(), "");
 

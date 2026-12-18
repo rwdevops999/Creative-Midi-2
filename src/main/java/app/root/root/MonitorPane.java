@@ -75,7 +75,7 @@ public class MonitorPane extends VBox {
         messagesView.setItems(messages);
         getChildren().add(messagesView);
 
-        registry.register(event -> {
+        registry.register("Monitor", event -> {
             if (event != null && AppEvent.AppEventType.MONITOR.equals(event.type())) {
                 if (event.data() instanceof ColoredItem coloredItem) {
                     // 1. Altijd eerst naar bestand loggen (voordat eventuele clear-acties plaatsvinden)

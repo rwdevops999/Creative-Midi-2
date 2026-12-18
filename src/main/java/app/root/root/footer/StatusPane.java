@@ -54,7 +54,7 @@ public class StatusPane extends HBox {
 
         getChildren().add(statusText);
 
-        Registry.getInstance().register(event -> {
+        Registry.getInstance().register("Status", event -> {
             if (event != null && AppEvent.AppEventType.STATUS.equals(event.type())) {
                 String statusString = (String)event.data();
                 dsStatus.set(statusString);

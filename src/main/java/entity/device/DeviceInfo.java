@@ -2,6 +2,7 @@ package entity.device;
 
 import entity.NameEntity;
 import lombok.Getter;
+import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import util.device.DeviceDirection;
@@ -14,6 +15,10 @@ import java.util.Objects;
 
 public class DeviceInfo extends NameEntity {
     private static final Logger logger = LoggerFactory.getLogger(DeviceInfo.class);
+
+    @Getter
+    @Setter
+    private String defaultDevice;
 
     @Getter
     private DeviceDirection deviceDirection;
@@ -34,6 +39,12 @@ public class DeviceInfo extends NameEntity {
         this.name = "";
         this.textIcon = "";
         this.deviceDirection = null;
+    }
+
+    public DeviceInfo(String deviceName) {
+        this();
+
+        this.name = deviceName;
     }
 
     public void setMidiInputDevice(MidiDevice midiDevice) {

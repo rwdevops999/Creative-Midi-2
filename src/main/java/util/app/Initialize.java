@@ -37,9 +37,9 @@ public class Initialize {
         Distribution.distributeDevice(null);
 
         // 3. Startup the Device Scanner task
-        DeviceScanner task = new DeviceScanner();
+/*        DeviceScanner task = new DeviceScanner();
         Thread thread = new Thread(task);
-        thread.start();
+        thread.start(); */
 
         // 4. Set the PPQ from the properties file
         int targetPPQ = AppProperties.getInstance().getPropertyAsInteger(TARGET_PPQ, 480);

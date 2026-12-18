@@ -5,7 +5,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="64a161f9-ff8f-4015-83af-55a7411a19cf" name="Changes" comment="changes to get everything to work on Mac">
-      <change beforePath="$PROJECT_DIR$/data/config/Keyboard.properties" beforeDir="false" afterPath="$PROJECT_DIR$/data/config/Keyboard.properties" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/util/device/MidiDeviceManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/app/root/root/MonitorPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/root/root/MonitorPane.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/app/root/root/footer/StatusPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/root/root/footer/StatusPane.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/app/root/root/header/SelectorsPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/root/root/header/SelectorsPane.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/entity/device/DeviceInfo.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/entity/device/DeviceInfo.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/fx/component/GroupPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/fx/component/GroupPane.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/scenes/playlist/PlaylistListPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/scenes/playlist/PlaylistListPane.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/app/Distribution.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/app/Distribution.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/app/Initialize.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/app/Initialize.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/device/DeviceScanner.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/device/DeviceScanner.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/device/DeviceService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/registry/AppEvent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/registry/AppEvent.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/registry/Registry.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/registry/Registry.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -103,7 +116,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "Application.Creative Midi.executor": "Run",
+    "Application.Creative Midi.executor": "Debug",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
@@ -114,7 +127,8 @@
     "last_opened_file_path": "C:/Users/SX600/Idea/Creative Midi 2",
     "node.js.detected.package.jshint": "true",
     "node.js.selected.package.jshint": "",
-    "nodejs_package_manager_path": "npm"
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "debugger.dataViews"
   }
 }]]></component>
   <component name="RecentsManager">
@@ -167,19 +181,9 @@
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/scenes/upload/UploadPane.java</url>
-          <line>94</line>
-          <option name="timeStamp" value="4" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/scenes/sysex/SysexScene.java</url>
-          <line>19</line>
-          <option name="timeStamp" value="7" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/scenes/sysex/container/SysexContainer.java</url>
-          <line>96</line>
-          <option name="timeStamp" value="8" />
+          <url>file://$PROJECT_DIR$/src/main/java/util/keyboards/yamaha/KbCommunication.java</url>
+          <line>77</line>
+          <option name="timeStamp" value="30" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

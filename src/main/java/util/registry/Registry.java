@@ -16,6 +16,7 @@ public class Registry {
     @Getter
     private static final Registry instance = new Registry();
 
+    private final List<String> listenerNames = new CopyOnWriteArrayList<>();
     private final List<AppEventListener> listeners = new CopyOnWriteArrayList<>();
 
     private final BlockingQueue<AppEvent> eventQueue = new LinkedBlockingQueue<>();
@@ -23,12 +24,16 @@ public class Registry {
         startQueueProcessor();
     }
 
-    public void register(AppEventListener listener) {
+    public void register(String name, AppEventListener listener) {
+        listenerNames.add(name);
         listeners.add(listener);
     }
 
     public void unregister(AppEventListener listener) {
+        int id = listeners.indexOf(listener);
+
         listeners.remove(listener);
+        listenerNames.remove(id);
     }
 
     public void post(AppEvent event) {
@@ -43,6 +48,8 @@ public class Registry {
 
                     Platform.runLater(() -> {
                         for (AppEventListener listener : listeners) {
+                            int index = listeners.indexOf(listener);
+                            System.out.println("REG -> LISTENER: " + listenerNames.get(index));
                             listener.onAppEvent(event);
                         }
                     });

@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import util.AppNotifications;
 import util.app.AppInfo;
 import util.app.Distribution;
+import util.device.DeviceScanner;
 import util.properties.AppProperties;
 import util.properties.PropertyKeys;
 import util.registry.AppEvent;
@@ -57,7 +58,7 @@ public class SelectorsPane extends HBox {
 
     private DeviceInfo lastNotifiedDevice = null;
     private boolean isUpdatingList = false;
-    private boolean isFirstLoad = true;
+    private String lastSelectedDeviceName = null;
 
     private void buildPane() {
         LabeledSelector<DeviceInfo> deviceSelector = new LabeledSelector<>("Device");
@@ -89,84 +90,68 @@ public class SelectorsPane extends HBox {
             }
         });
 
-        Registry.getInstance().register(event -> {
+        Registry.getInstance().register("DeviceCombo", event -> {
             if (event != null && AppEvent.AppEventType.DEVICE.equals(event.type())) {
                 if (event.data() instanceof List<?>) {
                     @SuppressWarnings("unchecked")
                     List<DeviceInfo> deviceList = (List<DeviceInfo>) event.data();
 
-                    Platform.runLater(() -> {
-                        var comboBox = deviceSelector.getComboBox();
+                    var comboBox = deviceSelector.getComboBox();
+                    DeviceInfo currentlySelectedDevice = AppInfo.INSTANCE.getSelectedDevice();
 
-                        DeviceInfo currentlySelected = AppInfo.INSTANCE.getSelectedDevice();
-                        String defaultDeviceName = AppProperties.getInstance().getPropertyAsString(PropertyKeys.DEVICE, null);
+                    isUpdatingList = true;
+                    try {
+                        comboBox.getItems().setAll(deviceList);
 
-                        try {
-                            isUpdatingList = true; // Block the listener during refresh of the list
-                            comboBox.getItems().setAll(deviceList);
+                        // 1. Controleer of het huidige geselecteerde device is uitgeschakeld
+                        if (currentlySelectedDevice != null) {
+                            DeviceInfo stillConnected = deviceList.stream()
+                                    .filter(d -> d.getName().equals(currentlySelectedDevice.getName()))
+                                    .findFirst()
+                                    .orElse(null);
 
-                            DeviceInfo deviceToSelect = null;
-
-                            // SCENARIO A: First time -> lookup default from properties
-                            if (isFirstLoad) {
-                                if (defaultDeviceName != null) {
-                                    deviceToSelect = deviceList.stream()
-                                            .filter(d -> d.getName().equals(defaultDeviceName))
-                                            .findFirst()
-                                            .orElse(null);
-                                }
-                                isFirstLoad = false;
-                            }
-                            // SCENARIO B: Normal -> keep the device that was active
-                            else if (currentlySelected != null) {
-                                final String finalName = currentlySelected.getName();
-
-                                deviceToSelect = deviceList.stream()
-                                        .filter(d -> d.getName().equals(finalName))
-                                        .findFirst()
-                                        .orElse(null);
-
-                                // Only Once Notification: The active device is disconnected (not anymore in the list)
-                                if (deviceToSelect == null) {
-                                    AppNotifications.showNotification("Device Disconnected (1)",
-                                            "The device '" + currentlySelected.getName() + "' is disconnected.");
-                                    Distribution.distributeDevice(null);
-                                }
-                            }
-
-                            // Execution of the selection in the UI
-                            if (deviceToSelect != null) {
-                                comboBox.getSelectionModel().select(deviceToSelect);
-                                Distribution.distributeDevice(deviceToSelect);
-
-                                // Notify if there became a new device active
-                                if (lastNotifiedDevice == null || !lastNotifiedDevice.getName().equals(deviceToSelect.getName())) {
-                                    AppNotifications.showNotification("Device Connected", "Device '" + deviceToSelect.getName() + "' is connected.");
-                                    lastNotifiedDevice = deviceToSelect;
-                                }
-                            } else {
+                            if (stillConnected == null) {
+                                String disconnectedName = currentlySelectedDevice.getName();
                                 comboBox.getSelectionModel().clearSelection();
-                                if (! deviceList.isEmpty()) {
-                                    DeviceInfo inputDevice = deviceList.stream()
-                                            .filter(d -> d.getName().equals(defaultDeviceName))
-                                            .findFirst()
-                                            .orElse(null);
-                                    if (inputDevice != null) {
-                                        comboBox.getSelectionModel().select(inputDevice);
-                                        Distribution.distributeDevice(inputDevice);
-                                    }
-                                }
-
-                                lastNotifiedDevice = null;
+                                Distribution.distributeDevice(null);
+                                AppNotifications.showNotification("Device Disconnected",
+                                        "The device '" + disconnectedName + "' is disconnected.");
+                                return;
+                            } else {
+                                comboBox.getSelectionModel().select(stillConnected);
+                                return;
                             }
-
-                        } finally {
-                            isUpdatingList = false; // Reactivate listener again
                         }
-                    });
+
+                        // 2. Zoek het default device op basis van defaultDevice in DeviceInfo (of fallback naar AppProperties)
+                        String targetDefaultName = deviceList.stream()
+                                .map(DeviceInfo::getDefaultDevice)
+                                .filter(Objects::nonNull)
+                                .findFirst()
+                                .orElseGet(() -> AppProperties.getInstance().getPropertyAsString(PropertyKeys.DEVICE, null));
+
+                        DeviceInfo deviceToSelect = deviceList.stream()
+                                .filter(d -> d.getDefaultDevice() != null || d.getName().equals(targetDefaultName))
+                                .findFirst()
+                                .orElse(null);
+
+                        if (deviceToSelect != null) {
+                            comboBox.getSelectionModel().select(deviceToSelect);
+                            Distribution.distributeDevice(deviceToSelect);
+                            AppNotifications.showNotification("Device Connected",
+                                    "Device '" + deviceToSelect.getName() + "' is connected.");
+                        } else {
+                            comboBox.getSelectionModel().clearSelection();
+                        }
+                    } finally {
+                        isUpdatingList = false;
+                    }
                 }
             }
         });
+
+        DeviceScanner deviceScanner = new DeviceScanner();
+        deviceScanner.start();
 
         List<KeyboardVoice> voiceFiles = getVoiceFiles();
 
