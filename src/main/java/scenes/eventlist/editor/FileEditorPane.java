@@ -21,6 +21,7 @@ import util.app.AppInfo;
 import util.app.colors.ColorScheme;
 import util.midi.EventKeyType;
 import util.midi.MidiTimingHelper;
+import util.midi.MidiUtil;
 import util.midi.MultiMidiPlayer;
 import util.properties.AppProperties;
 
@@ -34,6 +35,8 @@ import static util.app.colors.ColorScheme.getColor;
 import static util.midi.EventKeyType.*;
 import static util.midi.MidiUtil.*;
 import static util.properties.PropertyKeys.TARGET_PPQ;
+import entity.voice.Patch;
+import util.voice.VoiceFinder;
 
 public class FileEditorPane extends VBox {
     private static final Logger logger = LoggerFactory.getLogger(FileEditorPane.class);
@@ -195,6 +198,8 @@ public class FileEditorPane extends VBox {
     private final BooleanProperty removeAllVolumeMenuItemDisable = new SimpleBooleanProperty(true);
     private final BooleanProperty editCueMenuItemDisable = new SimpleBooleanProperty(true);
     private final BooleanProperty editVolumeMenuItemDisable = new SimpleBooleanProperty(true);
+    private final BooleanProperty removeAllPatchesMenuItemDisable = new SimpleBooleanProperty(true);
+    private final BooleanProperty editPatchMenuItemDisable = new SimpleBooleanProperty(true);
 
     private void createContextMenu(TableView<MidiEventInfo> table) {
         ContextMenu contextMenu = new ContextMenu();
@@ -320,6 +325,37 @@ public class FileEditorPane extends VBox {
         volumeSubMenu.getItems().addAll(addVolumeEvent, editVolumeEvent, clearVolumeEvents);
         contextMenu.getItems().add(volumeSubMenu);
 
+        Menu patchSubMenu = new Menu("Patch");
+        patchSubMenu.disableProperty().bindBidirectional(contextMenuItemDisable);
+
+        patchSubMenu.setOnShowing(event -> {
+            MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
+            boolean isPatchRelated = selectedEvent != null && MidiUtil.isPatchEvent(selectedEvent);
+            editPatchMenuItemDisable.set(!isPatchRelated);
+        });
+
+        MenuItem addPatchEvent = new MenuItem("Add");
+        addPatchEvent.setOnAction(e -> {
+            MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
+            openPatchDialog(selectedEvent, false);
+        });
+
+        MenuItem editPatchEvent = new MenuItem("Edit");
+        editPatchEvent.disableProperty().bindBidirectional(editPatchMenuItemDisable);
+        editPatchEvent.setOnAction(e -> {
+            MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
+            if (selectedEvent != null && isPatchEvent(selectedEvent)) {
+                openPatchDialog(selectedEvent, true);
+            }
+        });
+
+        MenuItem clearPatchEvents = new MenuItem("Clear all");
+        clearPatchEvents.disableProperty().bindBidirectional(removeAllPatchesMenuItemDisable);
+        clearPatchEvents.setOnAction(e -> removeAllPatchEvents());
+
+        patchSubMenu.getItems().addAll(addPatchEvent, editPatchEvent, clearPatchEvents);
+        contextMenu.getItems().add(patchSubMenu);
+
         table.setContextMenu(contextMenu);
     }
 
@@ -332,6 +368,7 @@ public class FileEditorPane extends VBox {
         removeAllChordsMenuItemDisable.set(! hasChordEvents(currentSequence));
         removeAllLyricsMenuItemDisable.set(! hasLyricEvents(currentSequence));
         removeAllVolumeMenuItemDisable.set(! hasVolumeEvents(currentSequence));
+        removeAllPatchesMenuItemDisable.set(! hasPatchEvents(currentSequence));
 
         // Pass this information also to the File Handling Pane (just in case for saving)
         getEventListEditorPane().getFileHandlerPane().setEventInfo(sequence, events);
@@ -859,7 +896,216 @@ public class FileEditorPane extends VBox {
         });
     }
 
-        // ACCESSORS
+    private void openPatchDialog(MidiEventInfo selectedInfo, boolean isEditMode) {
+        if (currentSequence == null) return;
+
+        int targetPPQ = AppProperties.getInstance().getPropertyAsInteger(TARGET_PPQ, 480);
+        int trackId = (selectedInfo != null) ? selectedInfo.getTrackId() : 0;
+
+        // 1. Determine initial MBT position and channel
+        EventMbtPosition initialPos = (selectedInfo != null && selectedInfo.getMbtPosition() != null)
+                ? EventMbtPosition.parse(selectedInfo.getMbtPosition())
+                : new EventMbtPosition(1, 1, 0);
+
+        int initialChannel = 0;
+        Patch initialPatch = null;
+
+        if (selectedInfo != null && selectedInfo.getOriginalEvent() != null
+                && selectedInfo.getOriginalEvent().getMessage() instanceof ShortMessage sm) {
+            initialChannel = sm.getChannel();
+            if (isEditMode) {
+                initialPatch = findPatchAtTickAndChannel(selectedInfo.getTick(), initialChannel, trackId);
+            }
+        }
+
+        // Effectively final copy for use inside the lambda
+        final int originalChannel = initialChannel;
+
+        long refSeqTick = (selectedInfo != null && selectedInfo.getOriginalEvent() != null)
+                ? selectedInfo.getOriginalEvent().getTick()
+                : 0L;
+        int beatsPerBar = getBeatsPerBarAtTick(currentSequence, refSeqTick);
+
+        // 2. Prepare your patches list (populate/filter via dialog.getFavoritesCheckBox() as needed)
+        ObservableList<Patch> patches = FXCollections.observableArrayList(VoiceFinder.getAllPatches());
+        PatchDialog dialog = new PatchDialog(
+                initialPos,
+                initialChannel,
+                initialPatch,
+                patches,
+                beatsPerBar,
+                targetPPQ,
+                isEditMode
+        );
+
+        // Optional: hook your favorites checkbox here to swap/filter items
+        // dialog.getFavoritesCheckBox().selectedProperty().addListener((obs, oldVal, isFav) -> { ... });
+
+        dialog.showAndWait().ifPresent(result -> {
+            try {
+                EventMbtPosition pos = result.position();
+                long sequenceTick = MidiTimingHelper.mbtToSequenceTick(currentSequence, pos, targetPPQ);
+                int channel = result.channel();
+                Patch patch = result.patch();
+                Track targetTrack = currentSequence.getTracks()[trackId];
+
+                // In edit mode, remove the existing MSB / LSB / PC group at the old tick & channel first
+                if (isEditMode && selectedInfo != null) {
+                    removePatchGroupAtTickAndChannel(targetTrack, selectedInfo.getTick(), originalChannel, trackId);
+                }
+
+                // Insert MSB (CC 0), LSB (CC 32), and Program Change (0xC0)
+                if (patch.getMsb() != null) {
+                    int msb = Math.max(0, Math.min(127, patch.getMsb()));
+                    String hex = String.format("%02X 00 %02X", 0xB0 | (channel & 0x0F), msb);
+                    addShortMidiEvent(
+                            targetTrack, trackId, sequenceTick, pos, channel,
+                            ShortMessage.CONTROL_CHANGE, 0, msb,
+                            "Control Change", MIDI_BANK_SELECT_MSB, // Adjust to your EventKeyType constant
+                            "Bank Select MSB", patch.getName(), msb, hex
+                    );
+                }
+
+                if (patch.getLsb() != null) {
+                    int lsb = Math.max(0, Math.min(127, patch.getLsb()));
+                    String hex = String.format("%02X 20 %02X", 0xB0 | (channel & 0x0F), lsb);
+                    addShortMidiEvent(
+                            targetTrack, trackId, sequenceTick, pos, channel,
+                            ShortMessage.CONTROL_CHANGE, 32, lsb,
+                            "Control Change", MIDI_BANK_SELECT_LSB, // Adjust to your EventKeyType constant
+                            "Bank Select LSB", patch.getName(), lsb, hex
+                    );
+                }
+
+                if (patch.getPc() != null) {
+                    int pc = Math.max(0, Math.min(127, patch.getPc()));
+                    String hex = String.format("%02X %02X", 0xC0 | (channel & 0x0F), pc);
+                    addShortMidiEvent(
+                            targetTrack, trackId, sequenceTick, pos, channel,
+                            ShortMessage.PROGRAM_CHANGE, pc, 0,
+                            "Program Change", MIDI_PROGRAM_CHANGE, // Adjust to your EventKeyType constant
+                            "Program Change", patch.getName(), pc, hex
+                    );
+                }
+
+                // 3. Re-sort, refresh table, and mark file changed
+                getEventListEditorPane().getEventListPane().updateSequence(currentSequence);
+                executeFiltering();
+
+                AppInfo.INSTANCE.setMidiFileChanged(true);
+                midiFileHasChangedCallback();
+                removeAllPatchesMenuItemDisable.set(!hasPatchEvents(currentSequence));
+
+            } catch (InvalidMidiDataException ex) {
+                logger.error("Exception adding patch event. CAUSE {}", ex.getMessage());
+            }
+        });
+    }
+
+    private void addShortMidiEvent(
+            Track targetTrack,
+            int trackId,
+            long sequenceTick,
+            EventMbtPosition pos,
+            int channel,
+            int command,
+            int data1,
+            int data2,
+            String eventTitle,
+            EventKeyType eventKeyType,
+            String description,
+            String comment,
+            int value,
+            String hex
+    ) throws InvalidMidiDataException {
+        ShortMessage msg = new ShortMessage(command, channel, data1, data2);
+        MidiEvent newEvent = new MidiEvent(msg, sequenceTick);
+        targetTrack.add(newEvent);
+
+        MidiEventInfo newInfo = new MidiEventInfo(eventTitle);
+        newInfo.setRootEventKey(MIDI);
+        newInfo.setEventEventKey(eventKeyType);
+        newInfo.setTick(sequenceTick);
+        newInfo.setMbtPosition(pos.toString());
+        newInfo.setTrackId(trackId);
+        newInfo.setOriginalEvent(newEvent);
+        newInfo.setDescription(description);
+        newInfo.setComment(comment);
+        newInfo.setValue(value);
+        newInfo.setMessage(hex);
+        newInfo.setColor(getColor("midi", "program change")); // Adjust color key to match your ColorScheme
+        newInfo.setChannel(channel + 1);
+
+        currentEvents.add(newInfo);
+    }
+
+    private void removePatchGroupAtTickAndChannel(Track track, long tick, int midiChannel, int trackId) {
+        Iterator<MidiEventInfo> it = currentEvents.iterator();
+        while (it.hasNext()) {
+            MidiEventInfo info = it.next();
+            if (info.getTick() == tick && info.getTrackId() == trackId && isPatchEvent(info)) {
+                ShortMessage sm = (ShortMessage) info.getOriginalEvent().getMessage();
+                if (sm.getChannel() == midiChannel) {
+                    track.remove(info.getOriginalEvent());
+                    it.remove();
+                }
+            }
+        }
+    }
+
+    private void removeAllPatchEvents() {
+        if (currentSequence == null) return;
+        boolean removed = false;
+
+        for (Track track : currentSequence.getTracks()) {
+            for (int i = track.size() - 1; i >= 0; i--) {
+                MidiEvent ev = track.get(i);
+                if (ev.getMessage() instanceof ShortMessage sm) {
+                    int cmd = sm.getCommand();
+                    int d1 = sm.getData1();
+                    if (cmd == ShortMessage.PROGRAM_CHANGE
+                            || (cmd == ShortMessage.CONTROL_CHANGE && (d1 == 0 || d1 == 32))) {
+                        track.remove(ev);
+                        removed = true;
+                    }
+                }
+            }
+        }
+
+        currentEvents.removeIf(MidiUtil::isPatchEvent);
+
+        if (removed) {
+            getEventListEditorPane().getEventListPane().updateSequence(currentSequence);
+            executeFiltering();
+            AppInfo.INSTANCE.setMidiFileChanged(true);
+            midiFileHasChangedCallback();
+            removeAllPatchesMenuItemDisable.set(true);
+        }
+    }
+
+    public Patch findPatchAtTickAndChannel(long tick, int midiChannel, int trackId) {
+        Integer msb = null;
+        Integer lsb = null;
+        Integer pc = null;
+
+        for (MidiEventInfo info : currentEvents) {
+            if (info.getTick() == tick && info.getTrackId() == trackId
+                    && info.getOriginalEvent() != null
+                    && info.getOriginalEvent().getMessage() instanceof ShortMessage sm
+                    && sm.getChannel() == midiChannel) {
+                if (sm.getCommand() == ShortMessage.CONTROL_CHANGE && sm.getData1() == 0) {
+                    msb = sm.getData2();
+                } else if (sm.getCommand() == ShortMessage.CONTROL_CHANGE && sm.getData1() == 32) {
+                    lsb = sm.getData2();
+                } else if (sm.getCommand() == ShortMessage.PROGRAM_CHANGE) {
+                    pc = sm.getData1();
+                }
+            }
+        }
+        return (msb != null || lsb != null || pc != null) ? new Patch(msb, lsb, pc) : null;
+    }
+
+    // ACCESSORS
     public EventListEditorPane getEventListEditorPane() {
         return parent;
     }

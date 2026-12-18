@@ -11,6 +11,7 @@ import javax.sound.midi.*;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 
@@ -518,6 +519,34 @@ public class MidiUtil {
             }
         }
         return -1;
+    }
+
+    public static boolean isPatchEvent(MidiEventInfo info) {
+        if (info == null || info.getOriginalEvent() == null) return false;
+        if (info.getOriginalEvent().getMessage() instanceof ShortMessage sm) {
+            int cmd = sm.getCommand();
+            int data1 = sm.getData1();
+            return cmd == ShortMessage.PROGRAM_CHANGE
+                    || (cmd == ShortMessage.CONTROL_CHANGE && (data1 == 0 || data1 == 32));
+        }
+        return false;
+    }
+
+    public static boolean hasPatchEvents(Sequence sequence) {
+        if (sequence == null) return false;
+        for (Track track : sequence.getTracks()) {
+            for (int i = 0; i < track.size(); i++) {
+                if (track.get(i).getMessage() instanceof ShortMessage sm) {
+                    int cmd = sm.getCommand();
+                    int d1 = sm.getData1();
+                    if (cmd == ShortMessage.PROGRAM_CHANGE
+                            || (cmd == ShortMessage.CONTROL_CHANGE && (d1 == 0 || d1 == 32))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }
 

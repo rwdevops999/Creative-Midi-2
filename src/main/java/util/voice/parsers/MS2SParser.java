@@ -148,7 +148,7 @@ public class MS2SParser {
         }
     }
 
-    private List<Patch> findPatches(List<Group> groups) {
+    public List<Patch> findPatches(List<Group> groups) {
         List<Patch> result = new ArrayList<>();
 
         for (Group group : groups) {

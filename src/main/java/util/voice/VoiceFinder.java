@@ -139,4 +139,18 @@ public class VoiceFinder {
     public static List<String> getVoiceTypes() {
         return appInfo.getInstrumentProvider().getTypes();
     }
+
+    public static List<Patch> getAllPatches() {
+        List<Patch> patches = new ArrayList<>();
+        List<Group> groups = AppInfo.INSTANCE.getInstrumentProvider().getGroups();
+        for (Group group : groups) {
+            patches.addAll(group.getPatches());
+            if (! group.getGroups().isEmpty()) {
+                patches.addAll(getVoicesOfGroups(group.getGroups()));
+            }
+        }
+
+        return patches;
+    }
+
 }

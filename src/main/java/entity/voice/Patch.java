@@ -166,4 +166,5 @@ public class Patch extends NameEntity implements Serializable {
 
         // 3. Don't forget to recalculate the bank property and to initialize!
         this.bank = (rawMsb << 7) | rawLsb;
-    }}
+    }
+}
