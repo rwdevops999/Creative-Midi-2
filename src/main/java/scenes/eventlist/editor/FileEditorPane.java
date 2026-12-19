@@ -78,6 +78,7 @@ public class FileEditorPane extends VBox {
 
         createTableColumns(table);
         createContextMenu(table);
+        createRowFactory(table);
 
         getChildren().add(table);
 
@@ -383,6 +384,8 @@ public class FileEditorPane extends VBox {
     }
 
     private void executeFiltering() {
+        MidiEventInfo previouslySelected = table.getSelectionModel().getSelectedItem();
+
         List<MidiEventInfo> filteredEvents = new ArrayList<>(currentEvents);
 
         if (! filteredEvents.isEmpty()) {
@@ -470,7 +473,11 @@ public class FileEditorPane extends VBox {
             ObservableList<MidiEventInfo> data = FXCollections.observableArrayList(sortedQueue);
             table.setItems(data);
             table.refresh();
-            table.scrollTo(0);
+
+            if (previouslySelected != null && data.contains(previouslySelected)) {
+                table.getSelectionModel().select(previouslySelected);
+                table.scrollTo(previouslySelected);
+            }
         } else {
             table.setItems(FXCollections.observableArrayList());
             contextMenuItemDisable.set(true);
@@ -619,7 +626,7 @@ public class FileEditorPane extends VBox {
                     // Update existing MidiEventInfo fields directly
                     selectedInfo.setTick(sequenceTick);
                     selectedInfo.setMbtPosition(pos.toString());
-                    selectedInfo.setDescription("Chord");
+                    selectedInfo.setDescription("XF Chord");
                     selectedInfo.setComment(result.eventName());
                     selectedInfo.setMessage(result.hexString());
 
@@ -636,7 +643,7 @@ public class FileEditorPane extends VBox {
                     newInfo.setMbtPosition(String.format("%03d:%d:%04d", pos.measure(), pos.beat(), pos.tick()));
                     newInfo.setTrackId(trackId);
                     newInfo.setOriginalEvent(newEvent);
-                    newInfo.setDescription("Chord");
+                    newInfo.setDescription("XF Chord");
                     newInfo.setComment(result.eventName());
                     newInfo.setMessage(result.hexString());
                     newInfo.setColor(getColor("meta"));
@@ -942,6 +949,8 @@ public class FileEditorPane extends VBox {
         // dialog.getFavoritesCheckBox().selectedProperty().addListener((obs, oldVal, isFav) -> { ... });
 
         dialog.showAndWait().ifPresent(result -> {
+            MidiEventInfo focusEvent = null;
+
             try {
                 EventMbtPosition pos = result.position();
                 long sequenceTick = MidiTimingHelper.mbtToSequenceTick(currentSequence, pos, targetPPQ);
@@ -958,7 +967,7 @@ public class FileEditorPane extends VBox {
                 if (patch.getMsb() != null) {
                     int msb = Math.max(0, Math.min(127, patch.getMsb()));
                     String hex = String.format("%02X 00 %02X", 0xB0 | (channel & 0x0F), msb);
-                    addShortMidiEvent(
+                    focusEvent = addShortMidiEvent(
                             targetTrack, trackId, sequenceTick, pos, channel,
                             ShortMessage.CONTROL_CHANGE, 0, msb,
                             "Control Change", MIDI_BANK_SELECT_MSB, // Adjust to your EventKeyType constant
@@ -969,7 +978,7 @@ public class FileEditorPane extends VBox {
                 if (patch.getLsb() != null) {
                     int lsb = Math.max(0, Math.min(127, patch.getLsb()));
                     String hex = String.format("%02X 20 %02X", 0xB0 | (channel & 0x0F), lsb);
-                    addShortMidiEvent(
+                    focusEvent = addShortMidiEvent(
                             targetTrack, trackId, sequenceTick, pos, channel,
                             ShortMessage.CONTROL_CHANGE, 32, lsb,
                             "Control Change", MIDI_BANK_SELECT_LSB, // Adjust to your EventKeyType constant
@@ -980,7 +989,7 @@ public class FileEditorPane extends VBox {
                 if (patch.getPc() != null) {
                     int pc = Math.max(0, Math.min(127, patch.getPc()));
                     String hex = String.format("%02X %02X", 0xC0 | (channel & 0x0F), pc);
-                    addShortMidiEvent(
+                    focusEvent = addShortMidiEvent(
                             targetTrack, trackId, sequenceTick, pos, channel,
                             ShortMessage.PROGRAM_CHANGE, pc, 0,
                             "Program Change", MIDI_PROGRAM_CHANGE, // Adjust to your EventKeyType constant
@@ -992,6 +1001,14 @@ public class FileEditorPane extends VBox {
                 getEventListEditorPane().getEventListPane().updateSequence(currentSequence);
                 executeFiltering();
 
+                if (focusEvent != null) {
+                    int idx = table.getItems().indexOf(focusEvent);
+                    if (idx >= 0) {
+                        table.getSelectionModel().clearAndSelect(idx);
+                        table.scrollTo(idx);
+                    }
+                }
+
                 AppInfo.INSTANCE.setMidiFileChanged(true);
                 midiFileHasChangedCallback();
                 removeAllPatchesMenuItemDisable.set(!hasPatchEvents(currentSequence));
@@ -1002,7 +1019,7 @@ public class FileEditorPane extends VBox {
         });
     }
 
-    private void addShortMidiEvent(
+    private MidiEventInfo addShortMidiEvent(
             Track targetTrack,
             int trackId,
             long sequenceTick,
@@ -1037,6 +1054,7 @@ public class FileEditorPane extends VBox {
         newInfo.setChannel(channel + 1);
 
         currentEvents.add(newInfo);
+        return newInfo;
     }
 
     private void removePatchGroupAtTickAndChannel(Track track, long tick, int midiChannel, int trackId) {
@@ -1125,6 +1143,32 @@ public class FileEditorPane extends VBox {
         return new Patch(msb != null ? msb : 0, lsb != null ? lsb : 0, pc != null ? pc : 0);
     }
 
+    private void createRowFactory(TableView<MidiEventInfo> table) {
+        table.setRowFactory(tv -> {
+            TableRow<MidiEventInfo> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2
+                        && event.getButton() == javafx.scene.input.MouseButton.PRIMARY
+                        && !row.isEmpty()) {
+                    MidiEventInfo selectedEvent = row.getItem();
+                    if (selectedEvent == null) return;
+
+                    EventKeyType key = selectedEvent.getEventEventKey();
+
+                    if (META_CHORD_NAME.equals(key)) {
+                        openChordDialog(selectedEvent, true);
+                    } else if (META_CUE.equals(key) && isLyricEvent(selectedEvent.getOriginalEvent())) {
+                        openCueDialog(selectedEvent, true);
+                    } else if (MIDI_MAIN_VOLUME.equals(key) && isVolumeEvent(selectedEvent.getOriginalEvent())) {
+                        openVolumeDialog(selectedEvent, true);
+                    } else if (MidiUtil.isPatchEvent(selectedEvent)) {
+                        openPatchDialog(selectedEvent, true);
+                    }
+                }
+            });
+            return row;
+        });
+    }
     // ACCESSORS
     public EventListEditorPane getEventListEditorPane() {
         return parent;

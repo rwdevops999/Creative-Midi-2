@@ -268,7 +268,7 @@ public class MetaProcessor {
     private static void handleSequencer(byte[] data, MidiEventInfo midiEventInfo) {
         midiEventInfo.setEventEventKey(META_SEQUENCER);
 
-        midiEventInfo.setDescription("Sequencer Data");
+//        midiEventInfo.setDescription("Sequencer Data");
 
         String manufacturerId;
 
@@ -286,7 +286,6 @@ public class MetaProcessor {
         }
 
         String vendorId = MANUFACTURER_REGISTRY.getOrDefault(manufacturerId, "Unknown Manufacturer");
-        midiEventInfo.setComment(vendorId);
 
         if (manufacturerId.equals("43")) {
             handleYamahaMetaEvent(data, midiEventInfo);
@@ -324,7 +323,8 @@ public class MetaProcessor {
         if ((data[2] & 0xFF) == 0x01) {
             // CHORD NAMES
             midiEventInfo.setEventEventKey(META_CHORD_NAME);
-            midiEventInfo.setDescription(decodeXfChord(data[3], data[4], data[5], data[6]));
+            midiEventInfo.setDescription("XF Chord");
+            midiEventInfo.setComment(decodeXfChord(data[3], data[4], data[5], data[6]));
         } else {
             midiEventInfo.setDescription("Not Handled Yamaha Format");
         }
