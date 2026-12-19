@@ -962,7 +962,7 @@ public class FileEditorPane extends VBox {
                             targetTrack, trackId, sequenceTick, pos, channel,
                             ShortMessage.CONTROL_CHANGE, 0, msb,
                             "Control Change", MIDI_BANK_SELECT_MSB, // Adjust to your EventKeyType constant
-                            "Bank Select MSB", patch.getName(), msb, hex
+                            "Bank Select MSB", null, msb, hex
                     );
                 }
 
@@ -973,7 +973,7 @@ public class FileEditorPane extends VBox {
                             targetTrack, trackId, sequenceTick, pos, channel,
                             ShortMessage.CONTROL_CHANGE, 32, lsb,
                             "Control Change", MIDI_BANK_SELECT_LSB, // Adjust to your EventKeyType constant
-                            "Bank Select LSB", patch.getName(), lsb, hex
+                            "Bank Select LSB", null, lsb, hex
                     );
                 }
 

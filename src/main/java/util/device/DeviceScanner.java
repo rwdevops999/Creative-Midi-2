@@ -1,12 +1,15 @@
 package util.device;
 
 import entity.device.DeviceInfo;
+import util.properties.AppProperties;
 import util.registry.AppEvent;
 import util.registry.Registry;
 
 import javax.sound.midi.MidiDevice;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+
+import static util.properties.PropertyKeys.APP_DEVICE_SCANNER_TIME;
 
 public class DeviceScanner {
 
@@ -49,7 +52,9 @@ public class DeviceScanner {
     }
 
     public void start() {
-        manager.startPolling(2000);
+        int time = AppProperties.getInstance().getPropertyAsInteger(APP_DEVICE_SCANNER_TIME, 5);
+
+        manager.startPolling(time * 1000L);
     }
 
     public void stop() {
