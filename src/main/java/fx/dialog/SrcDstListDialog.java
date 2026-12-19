@@ -59,20 +59,20 @@ public class SrcDstListDialog<T extends String> extends Dialog<List<T>> {
     private HBox buildContentPane(String srcLabel, String dstLabel) {
         HBox hBox = new HBox();
 
-        Pane pane = buildListPane(srcLabel, srcProperty);
+        Pane pane = buildListPane(1, srcLabel, srcProperty);
         hBox.getChildren().add(pane);
-        srcListView = lookup(pane);
+        srcListView = lookup(pane, 1);
 
         hBox.getChildren().add(buildButtonsPane());
 
-        pane = buildListPane(dstLabel, dstProperty);
+        pane = buildListPane(2, dstLabel, dstProperty);
         hBox.getChildren().add(pane);
-        dstListView = lookup(pane);
+        dstListView = lookup(pane, 2);
 
         return hBox;
     }
 
-    private VBox buildListPane(String label, ListProperty<T> listProperty) {
+    private VBox buildListPane(int id, String label, ListProperty<T> listProperty) {
         VBox vBox = new VBox();
 
         // setup VBOX
@@ -83,9 +83,16 @@ public class SrcDstListDialog<T extends String> extends Dialog<List<T>> {
         vBox.getChildren().add(lbl);
 
         ListView<T> listView = new ListView<>();
-        listView.setId("listview");
+        listView.setId("listview"+id);
         listView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         listView.itemsProperty().bind(listProperty);
+        listView.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+           if ("listview1".equalsIgnoreCase(listView.getId())) {
+               addDisabled.set(listView.getSelectionModel().getSelectedItems().isEmpty());
+           } else {
+               removeDisabled.set(listView.getSelectionModel().getSelectedItems().isEmpty());
+           }
+        });
         listView.setCellFactory(lv -> new ListCell<>() {
             @Override
             protected void updateItem(T item, boolean empty) {
@@ -103,9 +110,10 @@ public class SrcDstListDialog<T extends String> extends Dialog<List<T>> {
 
         return vBox;
     }
-
     private final BooleanProperty addDisabled = new SimpleBooleanProperty(true);
     private final BooleanProperty removeDisabled = new SimpleBooleanProperty(true);
+    private final BooleanProperty addAllDisabled = new SimpleBooleanProperty(true);
+    private final BooleanProperty removeAllDisabled = new SimpleBooleanProperty(true);
 
     private VBox buildButtonsPane() {
         VBox vBox = new VBox();
@@ -133,13 +141,13 @@ public class SrcDstListDialog<T extends String> extends Dialog<List<T>> {
         vBox.getChildren().add(addSelected);
 
         Button addAll = new Button("»"); // >>
-        addAll.disableProperty().bind(addDisabled);
+        addAll.disableProperty().bind(addAllDisabled);
         addAll.setStyle(flatButtonStyle);
         addAll.setOnAction(e -> moveSelected (srcProperty, dstProperty, srcProperty.get()));
         vBox.getChildren().add(addAll);
 
         Button removeAll = new Button("«"); // <<
-        removeAll.disableProperty().bind(removeDisabled);
+        removeAll.disableProperty().bind(removeAllDisabled);
         removeAll.setStyle(flatButtonStyle);
         removeAll.setOnAction(e -> moveSelected (dstProperty, srcProperty, dstProperty.get()));
         vBox.getChildren().add(removeAll);
@@ -157,9 +165,9 @@ public class SrcDstListDialog<T extends String> extends Dialog<List<T>> {
         return vBox;
     }
 
-    private ListView<T> lookup(Pane pane) {
+    private ListView<T> lookup(Pane pane, int id) {
         return pane.getChildren().stream()
-                .filter(node -> "listview".equals(node.getId()))
+                .filter(node -> ("listview"+id).equals(node.getId()))
                 .map(node -> (ListView<T>) node)
                 .findFirst()
                 .orElse(null);
@@ -171,8 +179,15 @@ public class SrcDstListDialog<T extends String> extends Dialog<List<T>> {
     }
 
     private void updateDisables() {
-        addDisabled.set(srcProperty.get().isEmpty());
-        removeDisabled.set(dstProperty.get().isEmpty());
+        addAllDisabled.set(srcProperty.get().isEmpty());
+        if (srcProperty.get().isEmpty()) {
+            addDisabled.set(true);
+        }
+
+        removeAllDisabled.set(dstProperty.get().isEmpty());
+        if (dstProperty.get().isEmpty()) {
+            removeDisabled.set(true);
+        }
     }
 
     private void moveSelected (ListProperty<T> from, ListProperty<T> to, List<T> list) {
