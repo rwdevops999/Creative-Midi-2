@@ -6,9 +6,10 @@ import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.eventlist.EventListPane;
+import util.keyboards.yamaha.KbUtil;
 import util.midi.*;
 
-import javax.sound.midi.Sequence;
+import javax.sound.midi.*;
 import java.io.File;
 
 public class EventListEditorPane extends GridPane {
@@ -74,6 +75,7 @@ public class EventListEditorPane extends GridPane {
     }
 
     public void processFile (File midiFile) {
+
         MidiFileInfo midiFileInfo = MidiUtil.processMidiFile(midiFile);
         assert midiFileInfo != null;
         getFileInfoPane().setFilename(midiFileInfo.fileName());

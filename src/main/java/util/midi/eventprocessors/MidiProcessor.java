@@ -188,7 +188,12 @@ public class MidiProcessor {
 
         midiEventInfo.setDescription("Note");
 
-        int keyNo = message.getData1(); // is the note key
+        // is the note key
+        int keyNo = message.getData1();
+/*        if (keyNo < 0x37 || keyNo > 0x43) {
+            System.out.println("RANGE PROBLEM");
+        }
+*/
         int velocity = message.getData2(); // is the velocity
 
         /*

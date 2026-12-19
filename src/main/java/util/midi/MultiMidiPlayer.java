@@ -37,6 +37,7 @@ public class MultiMidiPlayer {
     }
 
     private boolean muteChannels = true;
+
     public void setMuteChannels(boolean muteChannels) {
         this.muteChannels = muteChannels;
 
@@ -56,11 +57,13 @@ public class MultiMidiPlayer {
     private DeviceInfo dev;
 
     private Consumer<Boolean> onSuccessHandler = null;
+
     public void setOnSuccessHandler(Consumer<Boolean> handler) {
         this.onSuccessHandler = handler;
     }
 
     private Consumer<Boolean> onInterruptHandler = null;
+
     public void setOnInterruptHandler(Consumer<Boolean> handler) {
         this.onInterruptHandler = handler;
     }
@@ -87,8 +90,29 @@ public class MultiMidiPlayer {
     }
 
     @Getter
-    @Setter
     private List<MidiEventInfo> midiEvents;
+
+    private final Map<MidiMessage, Integer> messageToRowMap = new IdentityHashMap<>();
+    private final AtomicInteger pendingRow = new AtomicInteger(-1);
+    private final AtomicInteger lastMatchedRow = new AtomicInteger(-1);
+    private final NavigableMap<Long, Map<Integer, Integer>> tickNoteToRowMap = new TreeMap<>();
+
+    public void setMidiEvents(List<MidiEventInfo> midiEvents) {
+        this.midiEvents = midiEvents;
+        tickNoteToRowMap.clear();
+        if (midiEvents != null) {
+            for (int i = 0; i < midiEvents.size(); i++) {
+                MidiEvent orig = midiEvents.get(i).getOriginalEvent();
+                if (orig != null && orig.getMessage() instanceof ShortMessage sm
+                        && sm.getCommand() == ShortMessage.NOTE_ON
+                        && sm.getData2() > 0) {
+                    long tick = orig.getTick();
+                    int chNoteKey = (sm.getChannel() << 8) | sm.getData1();
+                    tickNoteToRowMap.computeIfAbsent(tick, k -> new HashMap<>()).putIfAbsent(chNoteKey, i);
+                }
+            }
+        }
+    }
 
     private Sequencer sequencer;
     private AnimationTimer playbackTimer;
@@ -189,8 +213,6 @@ public class MultiMidiPlayer {
         return status == MidiPlayStatus.PLAYING;
     }
 
-    private final AtomicInteger lastMatchedRow = new AtomicInteger(-1);
-
     public void setHighlightHandlers(Supplier<Integer> supplier, Consumer<Integer> consumer) {
         this.highlightSupplier = supplier;
         this.highlightConsumer = consumer;
@@ -210,49 +232,30 @@ public class MultiMidiPlayer {
             }
 
             channelReceiver.setKeyboardReceiver(dev != null ? dev.getReceiver() : null);
+
             Receiver forwardingReceiver = new Receiver() {
                 @Override
                 public void send(MidiMessage message, long timeStamp) {
-                    if (status != MidiPlayStatus.PLAYING) return;
-
-                    // 1. Always send straight to the Yamaha keyboard first
-                    channelReceiver.send(message, timeStamp);
-
-                    // 2. Then highlight/scroll the matching Note On row
-                    if (!(message instanceof ShortMessage sm)
-                            || sm.getCommand() != ShortMessage.NOTE_ON
-                            || sm.getData2() <= 0) {
+                    if (status != MidiPlayStatus.PLAYING) {
                         return;
                     }
 
-                    Sequence activeSequence = sequencer.getSequence();
-                    int seqPpq = (activeSequence != null && activeSequence.getResolution() > 0)
-                            ? activeSequence.getResolution()
-                            : 480;
-                    double targetPPQ = AppProperties.getInstance().getPropertyAsInteger(TARGET_PPQ, 480).doubleValue();
-                    double scale = targetPPQ / seqPpq;
+                    // 1. Send straight to the Yamaha keyboard
+                    channelReceiver.send(message, timeStamp);
 
-                    long currentTick = Math.round(sequencer.getTickPosition() * scale);
-                    int channel = sm.getChannel();
-                    int note = sm.getData1();
+                    // 2. Match the Note On by value (channel + pitch) near the current tick
+                    if (message instanceof ShortMessage sm
+                            && sm.getCommand() == ShortMessage.NOTE_ON
+                            && sm.getData2() > 0) {
+                        int chNoteKey = (sm.getChannel() << 8) | sm.getData1();
+                        long pos = sequencer.getTickPosition();
 
-                    Platform.runLater(() -> {
-                        int rowIndex = findRowForNote(
-                                midiEvents,
-                                currentTick,
-                                scale,
-                                Math.round(targetPPQ),
-                                channel,
-                                note,
-                                lastMatchedRow.get()
-                        );
-                        if (rowIndex >= 0) {
-                            lastMatchedRow.set(rowIndex);
-                            if (highlightConsumer != null) {
-                                highlightConsumer.accept(rowIndex);
-                            }
+                        // Check exact tick first, then nearest surrounding ticks (handles sequencer look-ahead)
+                        Integer row = findRowNearTick(pos, chNoteKey);
+                        if (row != null) {
+                            pendingRow.set(row);
                         }
-                    });
+                    }
                 }
 
                 @Override
@@ -270,6 +273,21 @@ public class MultiMidiPlayer {
         return success;
     }
 
+    private Integer findRowNearTick(long pos, int chNoteKey) {
+        Map<Integer, Integer> exact = tickNoteToRowMap.get(pos);
+        if (exact != null && exact.containsKey(chNoteKey)) {
+            return exact.get(chNoteKey);
+        }
+        // Check slightly ahead/behind pos (within 1 beat) for RealTimeSequencer dispatch timing
+        for (Map.Entry<Long, Map<Integer, Integer>> entry : tickNoteToRowMap.subMap(Math.max(0, pos - 480), true, pos + 480, true).entrySet()) {
+            Integer row = entry.getValue().get(chNoteKey);
+            if (row != null) {
+                return row;
+            }
+        }
+        return null;
+    }
+
     public void play() {
         if (status == MidiPlayStatus.PAUSED && sequencer != null && sequencer.isOpen()) {
             resume();
@@ -282,9 +300,15 @@ public class MultiMidiPlayer {
         if (setupDevice()) {
             try {
                 sequencer.setSequence(sequenceToPlay);
+                sequencer.setLoopCount(0);
+                sequencer.setLoopStartPoint(0);
+                sequencer.setLoopEndPoint(-1);
                 sequencer.setTickPosition(0);
-                sequencer.start();
+
+                pendingRow.set(-1);
+                lastMatchedRow.set(-1);
                 status = MidiPlayStatus.PLAYING;
+                sequencer.start();
 
                 startPlaybackTimer();
             } catch (InvalidMidiDataException e) {
@@ -302,81 +326,59 @@ public class MultiMidiPlayer {
         playbackTimer = new AnimationTimer() {
             @Override
             public void handle(long now) {
-            if (sequencer == null) {
-                stop();
-                return;
-            }
-
-            // 1. If paused, do nothing and wait for resume()
-            if (status == MidiPlayStatus.PAUSED) {
-                return;
-            }
-
-            // 2. Check if sequencer naturally reached the end of the entire sequence
-            if (!sequencer.isRunning() || sequencer.getTickPosition() >= sequencer.getTickLength()) {
-                if  (onSuccessHandler != null) {
-                    onSuccessHandler.accept(true);
+                if (sequencer == null) {
+                    MultiMidiPlayer.this.stop(false, false);
+                    return;
                 }
 
-                MultiMidiPlayer.this.stop(false, false);
-                return;
-            }
+                // 1. If paused, do nothing and wait for resume()
+                if (status == MidiPlayStatus.PAUSED) {
+                    return;
+                }
 
-            // 3. Update TableView scrolling / UI highlight
-/*            if (highlightConsumer != null && highlightSupplier != null) {
-                long currentTick = sequencer.getTickPosition();
-                int currentHighlight = Math.max(0, highlightSupplier.get()); // Guard against -1
-                int activeIndex = findIndexForTick(midiEvents, currentTick, currentHighlight);
-                highlightConsumer.accept(activeIndex);
-            } */
-
-                Sequence activeSequence = sequencer.getSequence();
-
-                int seqPpq = (activeSequence != null && activeSequence.getResolution() > 0)
-                        ? activeSequence.getResolution()
-                        : 480;
-                double targetPPQ = AppProperties.getInstance().getPropertyAsInteger(TARGET_PPQ, 480).doubleValue();
-                double scale = targetPPQ / seqPpq;
-
-                long currentTick = Math.round(sequencer.getTickPosition() * scale);
-/*                int activeIndex = findIndexForTick(midiEvents, currentTick, scale);
-                highlightConsumer.accept(activeIndex); */
+// 2. Check if sequencer naturally reached the end of the entire sequence
+                if (!sequencer.isRunning() || sequencer.getTickPosition() >= sequencer.getTickLength()) {
+                    if (onSuccessHandler != null) {
+                        onSuccessHandler.accept(true);
+                    }
+                    MultiMidiPlayer.this.stop(false, false);
+                    return;
+                }
+// 3. Apply the latest played note row once per display frame
+                int row = pendingRow.getAndSet(-1);
+                if (row >= 0 && row != lastMatchedRow.get() && highlightConsumer != null) {
+                    lastMatchedRow.set(row);
+                    highlightConsumer.accept(row);
+                }
             }
         };
-
         playbackTimer.start();
     }
-
     public void pause() {
         if (status == MidiPlayStatus.PLAYING && sequencer != null && sequencer.isRunning()) {
             pausedTick = sequencer.getTickPosition();
             status = MidiPlayStatus.PAUSED;
             sequencer.stop();
-
             if (playbackTimer != null) {
                 playbackTimer.stop();
             }
-
             if (channelReceiver != null) {
                 channelReceiver.resetIndicators();
             }
-
             if (highlightConsumer != null) {
                 highlightConsumer.accept(-1);
             }
-
             MidiWriter.getInstance().sendAllNotesOff();
-
             AppInfo.INSTANCE.setMidiPlaying(false);
         }
     }
-
     public void resume() {
         if (status == MidiPlayStatus.PAUSED && sequencer != null && sequencer.isOpen()) {
             sequencer.setTickPosition(pausedTick);
-            status = MidiPlayStatus.PLAYING; // Set status BEFORE sequencer.start()!
+            pendingRow.set(-1);
+            lastMatchedRow.set(-1);
+            status = MidiPlayStatus.PLAYING;
             sequencer.start();
-
             if (playbackTimer != null) {
                 playbackTimer.start();
             } else {
@@ -385,158 +387,105 @@ public class MultiMidiPlayer {
             AppInfo.INSTANCE.setMidiPlaying(true);
         }
     }
-
     public void playFrom(long tick) {
-        stop(false, false); // Make sure that there is a clean start and put status on STOPPED
+        stop(false, false);
         AppInfo.INSTANCE.setMidiPlaying(true);
-
         if (setupDevice()) {
             try {
-                // Load the sequence and set the position
                 sequencer.setSequence(sequenceToPlay);
+                sequencer.setLoopCount(0);
+                sequencer.setLoopStartPoint(0);
+                sequencer.setLoopEndPoint(-1);
                 sequencer.setTickPosition(tick);
-
-                // Send all Program Changes, Bank Selects and Volumes which are situated before 'tick'
                 if (tick > 0) {
                     sendInitialChannelSettingsBeforeTick(tick);
                 }
-
+                pendingRow.set(-1);
+                lastMatchedRow.set(-1);
                 status = MidiPlayStatus.PLAYING;
                 sequencer.start();
-
                 startPlaybackTimer();
-
             } catch (InvalidMidiDataException e) {
                 AppInfo.INSTANCE.setMidiPlaying(false);
                 logger.error("Exception. CAUSE {} ", e.getMessage());
             }
         }
     }
-
     private void sendInitialChannelSettingsBeforeTick(long targetTick) {
-        if (sequenceToPlay == null || channelReceiver == null) return;
-
+        if (sequenceToPlay == null || channelReceiver == null) {
+            return;
+        }
         for (Track track : sequenceToPlay.getTracks()) {
             for (int i = 0; i < track.size(); i++) {
                 MidiEvent event = track.get(i);
                 if (event.getTick() >= targetTick) {
-                    break; // This track is sorted on tick, so we can stop
+                    break;
                 }
-
                 MidiMessage msg = event.getMessage();
                 if (msg instanceof ShortMessage sm) {
                     int cmd = sm.getCommand();
-                    // Send only settings (instrument, volume, panning, pitch) and not old notes
-                    if (cmd == ShortMessage.PROGRAM_CHANGE || cmd == ShortMessage.CONTROL_CHANGE || cmd == ShortMessage.PITCH_BEND) {
+                    if (cmd == ShortMessage.PROGRAM_CHANGE
+                            || cmd == ShortMessage.CONTROL_CHANGE
+                            || cmd == ShortMessage.PITCH_BEND) {
                         channelReceiver.send(sm, -1);
                     }
                 }
             }
         }
     }
-
     public void stop(boolean interrupt, boolean closeFull) {
         status = MidiPlayStatus.STOPPED;
-
         if (playbackTimer != null) {
             playbackTimer.stop();
             playbackTimer = null;
         }
-
-/*        if (sequencer != null) {
-            if (sequencer.isRunning()) {
-                sequencer.stop();
-            }
-
-            if (! OS.isWindows()) {
-                // Flush hanging notes on macOS Gervill / CoreMIDI before closing!
-                for (Transmitter transmitter : sequencer.getTransmitters()) {
-                    Receiver receiver = transmitter.getReceiver();
-                    if (receiver != null) {
-                        MidiWriter.getInstance().sendAllNotesOff(receiver);
-                    }
-                }
-            }
-
-
-            if (sequencer.isOpen()) {
-                sequencer.close();
-            }
-            sequencer = null;
-        }
-*/
         if (sequencer != null) {
             if (sequencer.isRunning()) {
                 sequencer.stop();
             }
-
-/*            if (! OS.isWindows()) {
-                for (Transmitter transmitter : sequencer.getTransmitters()) {
-                    Receiver receiver = transmitter.getReceiver();
-                    if (receiver != null) {
-                        MidiWriter.getInstance().sendAllNotesOff(receiver);
-                    }
-                }
-            }
-*/
             MidiWriter.getInstance().sendAllNotesOff();
-
-//            sequencer.setTickPosition(0);
-
             if (closeFull) {
-
                 if (sequencer.isOpen()) {
                     sequencer.close();
                 }
-
                 sequencer = null;
             }
         }
-
         if (channelReceiver != null) {
             channelReceiver.resetIndicators();
         }
-
+        pendingRow.set(-1);
+        lastMatchedRow.set(-1);
         pausedTick = 0L;
         AppInfo.INSTANCE.setMidiPlaying(false);
-
         if (highlightConsumer != null) {
             highlightConsumer.accept(-1);
         }
-
         if (onInterruptHandler != null && interrupt) {
             onInterruptHandler.accept(true);
         }
     }
-
     public void loopFrom(long startTick) {
         long loopEndTick = findNextMarkerTick(sequenceToPlay, midiEvents, startTick);
-
         if (loopEndTick <= startTick) {
             return;
         }
-
         stop(false, false);
         AppInfo.INSTANCE.setMidiPlaying(true);
-
         if (setupDevice()) {
             try {
                 sequencer.setSequence(sequenceToPlay);
                 sequencer.setTickPosition(startTick);
-
-                // Send all instruments/volumes situated before startTick
                 if (startTick > 0) {
                     sendInitialChannelSettingsBeforeTick(startTick);
                 }
-
-                // Set up the infinite loop for startTick till the next marker (or the end)
                 sequencer.setLoopStartPoint(startTick);
                 sequencer.setLoopEndPoint(loopEndTick);
                 sequencer.setLoopCount(Sequencer.LOOP_CONTINUOUSLY);
-
+                pendingRow.set(-1);
+                lastMatchedRow.set(-1);
                 status = MidiPlayStatus.PLAYING;
                 sequencer.start();
-
                 startPlaybackTimer();
             } catch (InvalidMidiDataException e) {
                 AppInfo.INSTANCE.setMidiPlaying(false);
@@ -544,7 +493,6 @@ public class MultiMidiPlayer {
             }
         }
     }
-
     private void silenceChannels4To8() {
         if (this.channelReceiver == null) {
             return;

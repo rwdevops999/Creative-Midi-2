@@ -282,6 +282,7 @@ public class MidiUtil {
         try {
             // Convert our custom sequence to javax midi sequence
             sequence = MidiSequenceConverter.convertToStandardSequence(customSequence);
+            MidiUtil.ensureTrebleRange(sequence);
 
             // now we have an official midi sequence so we will use it
             MBTCalculator.setPPQ(sequence.getResolution());
@@ -563,6 +564,46 @@ public class MidiUtil {
             }
         }
         return false;
+    }
+
+    public static void ensureTrebleRange(Sequence sequence) {
+        final int TREBLE_MIN_THRESHOLD = 53; // F3 (safe threshold for PSR-SX600 treble clef)
+        int minKey = 127;
+        boolean hasCh1Notes = false;
+
+        // 1. Scan all tracks for Channel 1 (channel == 0) notes to find the lowest pitch
+        for (Track track : sequence.getTracks()) {
+            for (int i = 0; i < track.size(); i++) {
+                if (track.get(i).getMessage() instanceof ShortMessage sm &&
+                        sm.getChannel() == 0 &&
+                        sm.getCommand() == ShortMessage.NOTE_ON &&
+                        sm.getData2() > 0) {
+                    minKey = Math.min(minKey, sm.getData1());
+                    hasCh1Notes = true;
+                }
+            }
+        }
+
+        // 2. If Channel 1 has notes dipping below the threshold, shift octaves up in memory
+        if (hasCh1Notes && minKey < TREBLE_MIN_THRESHOLD) {
+            int octavesToShift = (int) Math.ceil((TREBLE_MIN_THRESHOLD - minKey) / 12.0);
+            int semitones = octavesToShift * 12;
+
+            for (Track track : sequence.getTracks()) {
+                for (int i = 0; i < track.size(); i++) {
+                    if (track.get(i).getMessage() instanceof ShortMessage sm &&
+                            sm.getChannel() == 0 &&
+                            (sm.getCommand() == ShortMessage.NOTE_ON || sm.getCommand() == ShortMessage.NOTE_OFF)) {
+                        try {
+                            int shiftedKey = Math.min(127, sm.getData1() + semitones);
+                            sm.setMessage(sm.getCommand(), sm.getChannel(), shiftedKey, sm.getData2());
+                        } catch (InvalidMidiDataException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

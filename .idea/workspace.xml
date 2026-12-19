@@ -6,9 +6,12 @@
   <component name="ChangeListManager">
     <list default="true" id="64a161f9-ff8f-4015-83af-55a7411a19cf" name="Changes" comment="changes to get everything to work on Mac">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/entity/midi/TimeSignature.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/entity/midi/TimeSignature.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/scenes/eventlist/editor/EventListEditorPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/scenes/eventlist/editor/EventListEditorPane.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/util/midi/MidiFileProcessor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/midi/MidiFileProcessor.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/util/midi/MidiUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/midi/MidiUtil.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/creative.cmprops" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/creative.cmprops" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/midi/MultiMidiPlayer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/midi/MultiMidiPlayer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/midi/eventprocessors/MidiProcessor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/midi/eventprocessors/MidiProcessor.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -106,7 +109,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "Application.Creative Midi.executor": "Debug",
+    "Application.Creative Midi.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
@@ -175,6 +178,11 @@
           <url>file://$PROJECT_DIR$/src/main/java/util/midi/MidiFileProcessor.java</url>
           <line>76</line>
           <option name="timeStamp" value="43" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/scenes/eventlist/editor/EventListEditorPane.java</url>
+          <line>78</line>
+          <option name="timeStamp" value="48" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

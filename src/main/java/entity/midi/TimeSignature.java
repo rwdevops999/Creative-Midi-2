@@ -13,8 +13,8 @@ public class TimeSignature {
     private final int denominator;
 
     public TimeSignature(int numerator, int denominator) {
-        this.numerator = numerator;
-        this.denominator = denominator;
+        this.numerator = numerator;         // 3
+        this.denominator = denominator;     // 4
     }
 
     public int getBeatValue() {
