@@ -110,7 +110,7 @@ public class FileHandlerPane extends HBox {
             new FileChooser.ExtensionFilter("MIDI", "*.mid")
         );
 
-        Button fileSelectButton = new Button("Upload ...");
+        Button fileSelectButton = new Button("Load ...");
         fileSelectButton.setMaxHeight(Button.USE_PREF_SIZE);
         fileSelectButton.setOnAction(e -> {
             if (AppInfo.INSTANCE.getWorkingDir() != null) {
@@ -128,6 +128,7 @@ public class FileHandlerPane extends HBox {
                 getEventListEditorPane().processFile(selectedFile);
 
                 play_continueButtonDisabled.set(false);
+                saveButtonDisabled.set(true);
             }
         });
         getChildren().add(fileSelectButton);
