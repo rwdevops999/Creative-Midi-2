@@ -237,13 +237,10 @@ public class PatchDialog extends Dialog<PatchEventResult> {
         }
 
         previewLabel.setText(String.format(
-                "%s  →  Ch %d  |  %s (MSB %s, LSB %s, PC %s)",
+                "%s  →  Ch %d  |  %s",
                 effectivePos,
                 displayChannel,
-                patch.getName(),
-                patch.getMsb() != null ? patch.getMsb() : "-",
-                patch.getLsb() != null ? patch.getLsb() : "-",
-                patch.getPc() != null ? patch.getPc() : "-"
+                patch.getName()
         ));
         hexPreviewLabel.setText(buildPatchHex(midiChannel, patch));
     }
