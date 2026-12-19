@@ -1,3 +1,3 @@
 @echo off
-java -jar ".\target\CreativeMidi-1.0-SNAPSHOT-win.jar" %*
-pause
+cd /d "%~dp0"
+cmd /k java -jar ".\target\CreativeMidi-1.0-SNAPSHOT-win.jar" %*

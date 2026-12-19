@@ -101,7 +101,7 @@ public class Patch extends NameEntity implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.msb, this.lsb, this.pc);
+        return Objects.hash(msb, lsb, pc);
     }
 
     public String getName() {

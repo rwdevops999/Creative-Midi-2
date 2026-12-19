@@ -62,7 +62,8 @@ public class AppButtons extends GridPane {
         @Override
         public void execute() {
             AnsiConsole.systemUninstall();
-            System.exit(0);
+            Runtime.getRuntime().halt(0);
+//            System.exit(0);
         }
     };
 
@@ -91,7 +92,8 @@ public class AppButtons extends GridPane {
                 // 3. Exit
                 System.out.println("EXITING");
                 AnsiConsole.systemUninstall();
-                System.exit(0);
+                Runtime.getRuntime().halt(0);
+//                System.exit(0);
             }
         });
 

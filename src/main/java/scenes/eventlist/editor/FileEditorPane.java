@@ -1040,12 +1040,23 @@ public class FileEditorPane extends VBox {
     }
 
     private void removePatchGroupAtTickAndChannel(Track track, long tick, int midiChannel, int trackId) {
+        long tickTolerance = 5L;
         Iterator<MidiEventInfo> it = currentEvents.iterator();
+
         while (it.hasNext()) {
             MidiEventInfo info = it.next();
-            if (info.getTick() == tick && info.getTrackId() == trackId && isPatchEvent(info)) {
-                ShortMessage sm = (ShortMessage) info.getOriginalEvent().getMessage();
-                if (sm.getChannel() == midiChannel) {
+            if (info.getTrackId() == trackId
+                    && Math.abs(info.getTick() - tick) <= tickTolerance
+                    && info.getOriginalEvent() != null
+                    && info.getOriginalEvent().getMessage() instanceof ShortMessage sm
+                    && sm.getChannel() == midiChannel) {
+
+                int cmd = sm.getCommand();
+                int d1 = sm.getData1();
+                boolean isPatchMsg = (cmd == ShortMessage.PROGRAM_CHANGE)
+                        || (cmd == ShortMessage.CONTROL_CHANGE && (d1 == 0 || d1 == 32));
+
+                if (isPatchMsg) {
                     track.remove(info.getOriginalEvent());
                     it.remove();
                 }
@@ -1088,8 +1099,11 @@ public class FileEditorPane extends VBox {
         Integer lsb = null;
         Integer pc = null;
 
+        long tickTolerance = 5L;
+
         for (MidiEventInfo info : currentEvents) {
-            if (info.getTick() == tick && info.getTrackId() == trackId
+            if (info.getTrackId() == trackId
+                    && Math.abs(info.getTick() - tick) <= tickTolerance
                     && info.getOriginalEvent() != null
                     && info.getOriginalEvent().getMessage() instanceof ShortMessage sm
                     && sm.getChannel() == midiChannel) {
@@ -1102,7 +1116,13 @@ public class FileEditorPane extends VBox {
                 }
             }
         }
-        return (msb != null || lsb != null || pc != null) ? new Patch(msb, lsb, pc) : null;
+
+        if (msb == null && lsb == null && pc == null) {
+            return null;
+        }
+
+        // Default missing MSB/LSB to 0 so Patch.equals() matches VoiceFinder entries
+        return new Patch(msb != null ? msb : 0, lsb != null ? lsb : 0, pc != null ? pc : 0);
     }
 
     // ACCESSORS

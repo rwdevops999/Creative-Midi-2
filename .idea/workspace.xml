@@ -6,13 +6,12 @@
   <component name="ChangeListManager">
     <list default="true" id="64a161f9-ff8f-4015-83af-55a7411a19cf" name="Changes" comment="changes to get everything to work on Mac">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/config/App.properties" beforeDir="false" afterPath="$PROJECT_DIR$/data/config/App.cmprops" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/config/Drive.properties" beforeDir="false" afterPath="$PROJECT_DIR$/data/config/Drive.cmprops" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/config/Keyboard.properties" beforeDir="false" afterPath="$PROJECT_DIR$/data/config/Keyboard.cmprops" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/manual/Creative Mdi.odt" beforeDir="false" afterPath="$PROJECT_DIR$/data/manual/Creative Mdi.odt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/manual/Creative Mdi.pdf" beforeDir="false" afterPath="$PROJECT_DIR$/data/manual/Creative Mdi.pdf" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/run.bat" beforeDir="false" afterPath="$PROJECT_DIR$/run.bat" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/app/root/root/header/panes/AppButtons.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/root/root/header/panes/AppButtons.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/util/properties/AppProperties.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/properties/AppProperties.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/creative.properties" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/creative.cmprops" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/entity/voice/Patch.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/entity/voice/Patch.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/scenes/eventlist/editor/FileEditorPane.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/scenes/eventlist/editor/FileEditorPane.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -110,7 +109,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "Application.Creative Midi.executor": "Run",
+    "Application.Creative Midi.executor": "Debug",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
@@ -179,16 +178,6 @@
           <url>file://$PROJECT_DIR$/src/main/java/util/keyboards/yamaha/KbCommunication.java</url>
           <line>77</line>
           <option name="timeStamp" value="30" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/app/root/root/MainPane.java</url>
-          <line>71</line>
-          <option name="timeStamp" value="31" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/app/root/root/MainPane.java</url>
-          <line>70</line>
-          <option name="timeStamp" value="32" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
