@@ -6,7 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="64a161f9-ff8f-4015-83af-55a7411a19cf" name="Changes" comment="changes to get everything to work on Mac">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/fx/dialog/SrcDstListDialog.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/fx/dialog/SrcDstListDialog.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/midi/MidiFileProcessor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/midi/MidiFileProcessor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/util/midi/MidiUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/util/midi/MidiUtil.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/creative.cmprops" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/creative.cmprops" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -104,7 +106,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "Application.Creative Midi.executor": "Run",
+    "Application.Creative Midi.executor": "Debug",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
@@ -170,19 +172,9 @@
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/fx/dialog/SrcDstListDialog.java</url>
-          <line>87</line>
-          <option name="timeStamp" value="32" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/fx/dialog/SrcDstListDialog.java</url>
-          <line>136</line>
-          <option name="timeStamp" value="33" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/fx/dialog/SrcDstListDialog.java</url>
-          <line>63</line>
-          <option name="timeStamp" value="34" />
+          <url>file://$PROJECT_DIR$/src/main/java/util/midi/MidiFileProcessor.java</url>
+          <line>76</line>
+          <option name="timeStamp" value="43" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

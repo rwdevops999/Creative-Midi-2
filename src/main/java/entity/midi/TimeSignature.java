@@ -18,11 +18,11 @@ public class TimeSignature {
     }
 
     public int getBeatValue() {
-        return this.numerator;
+        return this.denominator;
     }
 
     public int getBeatsPerMeasure() {
-        return this.denominator;
+        return this.numerator;
     }
 
     @Override

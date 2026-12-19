@@ -258,6 +258,18 @@ public class MidiUtil {
     private static Sequence sequence;
 
     public static MidiFileInfo processMidiFile (File midiFile) {
+        int midiPPQ = 480;
+        try {
+            Sequence sequence = MidiSystem.getSequence(midiFile);
+
+            if (sequence.getDivisionType() == Sequence.PPQ) {
+                midiPPQ = sequence.getResolution();
+                MBTCalculator.setPPQ(midiPPQ);
+            }
+        } catch (InvalidMidiDataException | IOException e) {
+            System.out.println(e.getMessage());
+        }
+
         /**
          * parse the events from the file and put them in the custom sequence
          */

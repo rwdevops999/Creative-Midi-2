@@ -71,6 +71,11 @@ public class MidiFileProcessor {
                  */
                 MidiMessage message = event.getMessage();
 
+                if ( message instanceof javax.sound.midi.MetaMessage &&
+                        ((javax.sound.midi.MetaMessage) message).getType() == 6 &&
+                        "Main A".equals(new String(((javax.sound.midi.MetaMessage) message).getData(), java.nio.charset.StandardCharsets.UTF_8))) {
+                    System.out.println("BREAKIE");
+                }
                 /*
                  * Convert the tick to target PPQ
                  */
