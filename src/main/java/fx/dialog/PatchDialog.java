@@ -21,6 +21,7 @@ import util.voice.VoiceFinder;
 import java.util.ArrayList;
 
 import static util.ui.UIUtil.createMbtSpinner;
+import static util.ui.UIUtil.makeSearchable;
 
 public class PatchDialog extends Dialog<PatchEventResult> {
     private final MbtSpinner mbtSpinner;
@@ -57,6 +58,7 @@ public class PatchDialog extends Dialog<PatchEventResult> {
 
         mbtSpinner = new MbtSpinner(beatsPerBar, targetPpq, this::updatePreviews);
         patchComboBox = new ComboBox<>();
+        patchComboBox.setEditable(true);
 
         ButtonType okButton = new ButtonType("OK", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(okButton, ButtonType.CANCEL);
@@ -79,6 +81,11 @@ public class PatchDialog extends Dialog<PatchEventResult> {
             }
             patchComboBox.setItems(patchesList);
             patchComboBox.getSelectionModel().selectFirst();
+            makeSearchable(
+                    patchComboBox,
+                    patchesList,
+                    patch -> patch.getName() // or e.g. String.format("%s (%d/%d/%d)", patch.getName(), patch.getMsb(), patch.getLsb(), patch.getPc())
+            );
         });
 
         // Patch ComboBox rendering only Patch#getName()
@@ -86,6 +93,12 @@ public class PatchDialog extends Dialog<PatchEventResult> {
         patchComboBox.setPromptText("Select a patch...");
         if (patches != null) {
             patchComboBox.setItems(patches);
+            makeSearchable(
+                    patchComboBox,
+                    patches,
+                    patch -> patch.getName() // or e.g. String.format("%s (%d/%d/%d)", patch.getName(), patch.getMsb(), patch.getLsb(), patch.getPc())
+            );
+
         }
         configurePatchComboRendering();
 
