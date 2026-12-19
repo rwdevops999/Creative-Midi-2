@@ -68,6 +68,7 @@ public class AppButtons extends GridPane {
 
     private void buildPane() {
         IconButton exitButton = new IconButton("exit", "Exit creative midi", "icons/exit.png", e -> {
+            System.out.println("SAVING USER DATA");
             // 1. Save User data
             try {
                 UserData.getInstance().save();
@@ -75,17 +76,20 @@ public class AppButtons extends GridPane {
                 logger.error("Exception. CAUSE {}", ex.getMessage());
             }
 
+            System.out.println("STOP MIDI PLAYING");
             // 2. Stop any playing midi
             if (MultiMidiPlayer.getInstance().isPlaying()) {
                 MultiMidiPlayer.getInstance().stop(true, true);
             }
 
+            System.out.println("STOP KEYBOARD PLAYING");
             KeyboardPlayService playService = (KeyboardPlayService)AppInfo.INSTANCE.getKeyboardService();
             if (playService != null && playService.isRunning()) {
                 playService.setOnInterruptHandler(interruptHandler);
                 playService.cancel();
             } else {
                 // 3. Exit
+                System.out.println("EXITING");
                 AnsiConsole.systemUninstall();
                 System.exit(0);
             }
