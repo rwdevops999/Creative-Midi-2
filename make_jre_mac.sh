@@ -1,4 +1,8 @@
-#!/bin/bash
-rm -rf jre-mac
-jlink --add-modules ALL-MODULE-PATH --output jre-mac --strip-debug --no-man-pages --no-header-files
-echo "macOS JRE successfully created in ./jre-mac"
+jlink \
+  --module-path "$(/usr/libexec/java_home -v 21)/jmods" \
+  --add-modules java.base,java.desktop,java.logging,java.xml,jdk.unsupported,javafx.controls,javafx.fxml,javafx.graphics,javafx.base \
+  --strip-debug \
+  --no-man-pages \
+  --no-header-files \
+  --compress=zip-6 \
+  --output jre-mac
