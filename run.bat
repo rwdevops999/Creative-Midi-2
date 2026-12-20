@@ -3,7 +3,7 @@ setlocal
 
 :: Resolve the exact directory where this .bat file lives
 set "APP_DIR=%~dp0"
-set "JAVA_EXE=%APP_DIR%jre\bin\java.exe"
+set "JAVA_EXE=%APP_DIR%jre-win\bin\java.exe"
 set "JAR_FILE=%APP_DIR%target\CreativeMidi-1.0-SNAPSHOT-win.jar"
 
 :: 1. Verify bundled JRE exists
