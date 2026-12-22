@@ -47,7 +47,6 @@ public class CueDialog extends Dialog<EventResult> {
 
         EventMbtPosition pos = (initialPos != null) ? initialPos : new EventMbtPosition(1, 1, 0);
 
-
         mbtSpinner.setMbtValue(pos.toString());
 
         // Registration presets [R1] ... [R8] + Custom

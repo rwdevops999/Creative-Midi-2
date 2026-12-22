@@ -117,7 +117,7 @@ public class VoicePlayPane extends HBox {
             if (selectedFile != null) {
                 AppInfo.INSTANCE.setMidiToPlay(selectedFile);
 
-                MidiFileInfo midiFileInfo = MidiUtil.processMidiFile(selectedFile);
+                MidiFileInfo midiFileInfo = MidiUtil.processMidiFile(selectedFile, 0);
                 midiPlayer.setMidiFileInfo(midiFileInfo);
                 midiPlayer.setSequenceToPlay(MidiUtil.getSequence());
                 midiPlayer.setMidiEvents(new ArrayList<>(MidiFileProcessor.getEvents()));

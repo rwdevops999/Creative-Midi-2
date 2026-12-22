@@ -14,6 +14,7 @@ import scenes.playlist.service.helper.LoadedSongResolver;
 import scenes.sysex.parameterized.Parameter;
 import scenes.sysex.parameterized.ParameterizedFunctionFactory;
 import scenes.sysex.parameterized.TempoFunction;
+import util.Util;
 import util.convertors.SysexToHexStringConvertor;
 import util.communication.CommunicationType;
 import util.keyboards.yamaha.KbCommunication;
@@ -26,6 +27,7 @@ import java.nio.ByteBuffer;
 import java.util.*;
 import java.util.function.Function;
 
+import static util.Util.logException;
 import static util.communication.CommunicationType.*;
 import static util.keyboards.yamaha.General.hex;
 
@@ -44,7 +46,7 @@ public class KeyboardPlayService extends Service<Void> {
 
     private String selectedSong = "";
     private boolean songIsValid = false;
-    private boolean songIsPlaying = false;
+    private volatile boolean songIsPlaying = false;
 
     private boolean preMappingsSent = false;
 
@@ -207,14 +209,29 @@ public class KeyboardPlayService extends Service<Void> {
             logger.debug("SONG IS PLAYING => CHECKING MAPPING");
             ByteBuffer inbound = ByteBuffer.wrap(message.getMessage());
             ByteBuffer outbound = mappingsMap.get(inbound);
-            if (outbound != null) {
+/*            if (outbound != null) {
                 try {
+                    System.out.println("RECEIVED => EXECUTE REPLY (FIRST SLEEP)");
+                    Thread.sleep(1000);
                     logger.debug("MAPPING FOUND => EXECUTE REPLY");
                     comm.showMessage(INBOUND, mappingsNameMap.get(inbound));
                     sysexWriter.sendBytes(mappingsNameMap.get(outbound), outbound.array(), true);
-                } catch (InvalidMidiDataException | MidiUnavailableException e) {
+                } catch (InvalidMidiDataException | MidiUnavailableException | InterruptedException e) {
                     logger.error("Exception. CAUSE {}", e.getMessage());
-                }
+                } */
+            if (outbound != null) {
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(100);
+                        if (!songIsPlaying) {
+                            return;
+                        }
+                        comm.showMessage(INBOUND, mappingsNameMap.get(inbound));
+                        sysexWriter.sendBytes(mappingsNameMap.get(outbound), outbound.array(), true);
+                    } catch (Exception e) {
+                        logger.error("Exception. CAUSE {}", e.getMessage());
+                    }
+                }).start();
             } else {
                 // No mapping found: just send the raw sysex hex to the monitor
                 logger.debug("MAPPING NOT FOUND => JUST FORWARD");

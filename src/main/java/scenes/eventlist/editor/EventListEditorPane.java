@@ -74,9 +74,9 @@ public class EventListEditorPane extends GridPane {
         logger.debug("Built {}", getId());
     }
 
-    public void processFile (File midiFile) {
+    public void processFile (File midiFile, int octaveOffset) {
 
-        MidiFileInfo midiFileInfo = MidiUtil.processMidiFile(midiFile);
+        MidiFileInfo midiFileInfo = MidiUtil.processMidiFile(midiFile, octaveOffset);
         assert midiFileInfo != null;
         getFileInfoPane().setFilename(midiFileInfo.fileName());
         getFileInfoPane().setBPM(midiFileInfo.bpm());

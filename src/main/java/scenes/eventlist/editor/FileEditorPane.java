@@ -8,11 +8,13 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.base.Base;
@@ -26,11 +28,15 @@ import util.midi.MultiMidiPlayer;
 import util.properties.AppProperties;
 
 import javax.sound.midi.*;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.*;
 import java.util.function.Consumer;
 
-import static util.Util.showSmallPaneBorder;
+import static util.Util.logException;
 import static util.app.colors.ColorScheme.getColor;
 import static util.midi.EventKeyType.*;
 import static util.midi.MidiUtil.*;
@@ -52,8 +58,6 @@ public class FileEditorPane extends VBox {
     private EventListEditorPane parent;
     public FileEditorPane(EventListEditorPane owner) {
         this();
-
-      //showSmallPaneBorder(this, getColor("border", "green"));
 
         this.parent = owner;
 
@@ -85,7 +89,7 @@ public class FileEditorPane extends VBox {
         logger.debug("Built {}", getId());
     }
 
-    private void setColumnSize(TableColumn column, int size) {
+    private void setColumnSize(TableColumn<?,?> column, int size) {
         double doubleSize = size / 100.0;
         column.prefWidthProperty().bind(table.widthProperty().multiply(doubleSize));
         column.minWidthProperty().bind(table.widthProperty().multiply(doubleSize));
@@ -231,7 +235,7 @@ public class FileEditorPane extends VBox {
             List<MidiEventInfo> selectedEvents = table.getSelectionModel().getSelectedItems();
 
             if (!selectedEvents.isEmpty()) {
-                EventDetailDialog dialog = new EventDetailDialog(selectedEvents.get(0));
+                EventDetailDialog dialog = new EventDetailDialog(selectedEvents.getFirst());
                 dialog.showAndWait();
             }
         });
@@ -331,7 +335,7 @@ public class FileEditorPane extends VBox {
 
         patchSubMenu.setOnShowing(event -> {
             MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
-            boolean isPatchRelated = selectedEvent != null && MidiUtil.isPatchEvent(selectedEvent);
+            boolean isPatchRelated = MidiUtil.isPatchEvent(selectedEvent);
             editPatchMenuItemDisable.set(!isPatchRelated);
         });
 
@@ -345,7 +349,7 @@ public class FileEditorPane extends VBox {
         editPatchEvent.disableProperty().bindBidirectional(editPatchMenuItemDisable);
         editPatchEvent.setOnAction(e -> {
             MidiEventInfo selectedEvent = table.getSelectionModel().getSelectedItem();
-            if (selectedEvent != null && isPatchEvent(selectedEvent)) {
+            if (isPatchEvent(selectedEvent)) {
                 openPatchDialog(selectedEvent, true);
             }
         });
@@ -357,7 +361,93 @@ public class FileEditorPane extends VBox {
         patchSubMenu.getItems().addAll(addPatchEvent, editPatchEvent, clearPatchEvents);
         contextMenu.getItems().add(patchSubMenu);
 
+        contextMenu.getItems().add(new SeparatorMenuItem());
+
+        MenuItem exportEventsItem = new MenuItem("Export Events Table...");
+        exportEventsItem.disableProperty().bindBidirectional(contextMenuItemDisable);
+        exportEventsItem.setOnAction(e -> exportEventsTable());
+        contextMenu.getItems().add(exportEventsItem);
+
+        contextMenu.getItems().add(new SeparatorMenuItem());
+
+        MenuItem cleanScoreNotesItem = new MenuItem("Clean Ch 1 Notes for Score");
+        cleanScoreNotesItem.disableProperty().bindBidirectional(contextMenuItemDisable);
+        cleanScoreNotesItem.setOnAction(e -> alignSongToBarOneAndCleanNotes());
+        contextMenu.getItems().add(cleanScoreNotesItem);
+
         table.setContextMenu(contextMenu);
+    }
+
+    private void alignSongToBarOneAndCleanNotes() {
+        if (currentSequence == null || currentSequence.getTracks().length == 0) {
+            return;
+        }
+
+        try {
+            int res = currentSequence.getResolution(); // e.g., 960 PPQ
+            Track track0 = currentSequence.getTracks()[0];
+
+            // 1. Read actual Time Signature at Tick 0 (default 4/4 if none present)
+            int numerator = 4;
+            int denominatorPower = 2; // 2^2 = 4 (quarter note)
+            for (int i = 0; i < track0.size(); i++) {
+                MidiEvent ev = track0.get(i);
+                if (ev.getTick() == 0 && ev.getMessage() instanceof MetaMessage meta
+                        && meta.getType() == 0x58 && meta.getData().length >= 2) {
+                    numerator = meta.getData()[0] & 0xFF;
+                    denominatorPower = meta.getData()[1] & 0xFF;
+                    break;
+                }
+            }
+
+            // Exact ticks in Bar 1 for ANY time signature (6/4 = 6 * res = 5,760; 4/4 = 4 * res = 3,840)
+            long barOneTicks = (long) numerator * res * 4L / (1L << denominatorPower);
+            long gridStep = res / 4; // 240 ticks (16th note at 960 PPQ)
+            long snapTolerance = 15L;
+
+            // 2. Remove SFF2 and SInt markers from Track 0
+            for (int i = track0.size() - 1; i >= 0; i--) {
+                MidiEvent ev = track0.get(i);
+                if (ev.getMessage() instanceof MetaMessage meta && meta.getType() == 0x06) {
+                    String text = new String(meta.getData(), StandardCharsets.ISO_8859_1);
+                    if ("SFF2".equals(text) || "SInt".equals(text)) {
+                        track0.remove(ev);
+                    }
+                }
+            }
+
+            // 3. Shift all events across all tracks backward by exact Bar 1 ticks
+            for (Track track : currentSequence.getTracks()) {
+                List<MidiEvent> shifted = new ArrayList<>(track.size());
+                for (int i = 0; i < track.size(); i++) {
+                    MidiEvent ev = track.get(i);
+                    long newTick = Math.max(0L, ev.getTick() - barOneTicks);
+                    long nearestGrid = Math.round((double) newTick / gridStep) * gridStep;
+                    if (Math.abs(newTick - nearestGrid) <= snapTolerance) {
+                        newTick = nearestGrid;
+                    }
+                    shifted.add(new MidiEvent(ev.getMessage(), newTick));
+                }
+                while (track.size() > 0) {
+                    track.remove(track.get(0));
+                }
+                for (MidiEvent ev : shifted) {
+                    track.add(ev);
+                }
+            }
+
+            // 4. Refresh sequence & file handler so Save writes the updated Sequence to disk
+            getEventListEditorPane().getEventListPane().updateSequence(currentSequence);
+            getEventListEditorPane().getFileHandlerPane().setEventInfo(currentSequence, new LinkedList<>(currentEvents));
+
+            executeFiltering();
+
+            AppInfo.INSTANCE.setMidiFileChanged(true);
+            midiFileHasChangedCallback();
+
+        } catch (Exception ex) {
+            logger.error("Exception aligning song to Bar 1. CAUSE {}", ex.getMessage());
+        }
     }
 
     private List<MidiEventInfo> currentEvents = new ArrayList<>();
@@ -490,7 +580,7 @@ public class FileEditorPane extends VBox {
         executeFiltering();
     }
 
-    private final EventHandler handler = event -> {
+    private final EventHandler<ActionEvent> handler = event -> {
         if (AppInfo.INSTANCE.isMidiFileChanged()) {
             if (DialogFactory.getInstance().renderConfirmationDialog("Midi File Changed", "Midi file has changed. Save?")) {
                 getEventListEditorPane().getEventListPane().saveMidiFile();
@@ -518,28 +608,6 @@ public class FileEditorPane extends VBox {
     }
 
     private int lastHighlightedIndex = -1;
-/*
-    public Consumer<Integer> highlightConsumer = new Consumer<>() {
-        @Override
-        public void accept(Integer activeIndex) {
-            if (activeIndex != -1) {
-                if (activeIndex != lastHighlightedIndex) {
-                    lastHighlightedIndex = activeIndex;
-                    table.getSelectionModel().clearAndSelect(activeIndex);
-                    table.scrollTo(activeIndex);
-                }
-            } else {
-                // Keep the last played row visually selected & visible in the TableView
-                if (lastHighlightedIndex >= 0) {
-                    table.getSelectionModel().clearAndSelect(lastHighlightedIndex);
-                    table.scrollTo(lastHighlightedIndex);
-                }
-                // Reset internal tracker to -1 so the next play() starts searching from 0
-                lastHighlightedIndex = -1;
-            }
-        }
-    };
-*/
 
     public Consumer<Integer> highlightConsumer = new Consumer<>() {
         @Override
@@ -649,7 +717,6 @@ public class FileEditorPane extends VBox {
                     newInfo.setColor(getColor("meta"));
 
                     currentEvents.add(newInfo);
-//                    currentEvents.sort(Comparator.comparing(MidiEventInfo::getMbtPosition));                executeFiltering();
                 }
 
                 // 3. Re-filter, re-sort, and refresh the TableView
@@ -660,7 +727,7 @@ public class FileEditorPane extends VBox {
 
                 midiFileHasChangedCallback();
             } catch (InvalidMidiDataException ex) {
-                logger.error("Exception. CAUSE {}", ex.getMessage());
+                logException(logger, ex);
             }
         });
     }
@@ -755,6 +822,7 @@ public class FileEditorPane extends VBox {
                     }
 
                     // Update existing MidiEventInfo row directly
+                    selectedInfo.setEventEventKey(EventKeyType.META_CUE); // Adjust to your EventKeyType constant for 0x05
                     selectedInfo.setTick(sequenceTick);
                     selectedInfo.setMbtPosition(pos.toString());
                     selectedInfo.setDescription("Cue");
@@ -767,7 +835,7 @@ public class FileEditorPane extends VBox {
                     MidiEvent newEvent = new MidiEvent(lyricMeta, sequenceTick);
                     targetTrack.add(newEvent);
 
-                    MidiEventInfo newInfo = new MidiEventInfo("Lyric");
+                    MidiEventInfo newInfo = new MidiEventInfo("Cue");
                     newInfo.setRootEventKey(EventKeyType.META);
                     newInfo.setEventEventKey(EventKeyType.META_CUE); // Adjust to your EventKeyType constant for 0x05
                     newInfo.setTick(sequenceTick);
@@ -792,7 +860,7 @@ public class FileEditorPane extends VBox {
                 removeAllLyricsMenuItemDisable.set(!hasLyricEvents(currentSequence));
 
             } catch (InvalidMidiDataException ex) {
-                logger.error("Exception. CAUSE {}", ex.getMessage());
+                logException(logger, ex);
             }
         });
     }
@@ -839,7 +907,7 @@ public class FileEditorPane extends VBox {
                 EventMbtPosition pos = result.position();
                 long sequenceTick = MidiTimingHelper.mbtToSequenceTick(currentSequence, pos, targetPPQ);
                 int channel = result.channel();
-                int volume = Math.max(0, Math.min(127, result.value()));
+                int volume = Math.clamp(result.value(), 0, 127);
 
                 Track targetTrack = currentSequence.getTracks()[trackId];
 
@@ -898,7 +966,7 @@ public class FileEditorPane extends VBox {
                 removeAllVolumeMenuItemDisable.set(!hasVolumeEvents(currentSequence));
 
             } catch (InvalidMidiDataException ex) {
-                logger.error("Exception. CAUSE {}", ex.getMessage());
+                logException(logger, ex);
             }
         });
     }
@@ -965,7 +1033,7 @@ public class FileEditorPane extends VBox {
 
                 // Insert MSB (CC 0), LSB (CC 32), and Program Change (0xC0)
                 if (patch.getMsb() != null) {
-                    int msb = Math.max(0, Math.min(127, patch.getMsb()));
+                    int msb = Math.clamp(patch.getMsb(), 0, 127);
                     String hex = String.format("%02X 00 %02X", 0xB0 | (channel & 0x0F), msb);
                     focusEvent = addShortMidiEvent(
                             targetTrack, trackId, sequenceTick, pos, channel,
@@ -976,7 +1044,7 @@ public class FileEditorPane extends VBox {
                 }
 
                 if (patch.getLsb() != null) {
-                    int lsb = Math.max(0, Math.min(127, patch.getLsb()));
+                    int lsb = Math.clamp(patch.getLsb(), 0, 127);
                     String hex = String.format("%02X 20 %02X", 0xB0 | (channel & 0x0F), lsb);
                     focusEvent = addShortMidiEvent(
                             targetTrack, trackId, sequenceTick, pos, channel,
@@ -987,7 +1055,7 @@ public class FileEditorPane extends VBox {
                 }
 
                 if (patch.getPc() != null) {
-                    int pc = Math.max(0, Math.min(127, patch.getPc()));
+                    int pc = Math.clamp(patch.getPc(), 0, 127);
                     String hex = String.format("%02X %02X", 0xC0 | (channel & 0x0F), pc);
                     focusEvent = addShortMidiEvent(
                             targetTrack, trackId, sequenceTick, pos, channel,
@@ -1163,12 +1231,206 @@ public class FileEditorPane extends VBox {
                         openVolumeDialog(selectedEvent, true);
                     } else if (MidiUtil.isPatchEvent(selectedEvent)) {
                         openPatchDialog(selectedEvent, true);
+                    } else if (isNoteOnEvent(selectedEvent)) {
+                        openNoteDialog(selectedEvent);
                     }
                 }
             });
             return row;
         });
     }
+
+    private void openNoteDialog(MidiEventInfo selectedInfo) {
+        if (currentSequence == null || selectedInfo == null || selectedInfo.getOriginalEvent() == null) return;
+        if (!(selectedInfo.getOriginalEvent().getMessage() instanceof ShortMessage originalSm)) return;
+        if (originalSm.getCommand() != ShortMessage.NOTE_ON || originalSm.getData2() <= 0) return;
+
+        int targetPPQ = AppProperties.getInstance().getPropertyAsInteger(TARGET_PPQ, 480);
+
+        EventMbtPosition initialPos = (selectedInfo.getMbtPosition() != null)
+                ? EventMbtPosition.parse(selectedInfo.getMbtPosition())
+                : new EventMbtPosition(1, 1, 0);
+
+        final int channel = originalSm.getChannel();
+        final int oldNote = originalSm.getData1();
+        final int velocity = originalSm.getData2(); // Remains unchanged
+        final long oldNoteOnTick = selectedInfo.getTick();
+        final int trackId = selectedInfo.getTrackId();
+
+        int beatsPerBar = getBeatsPerBarAtTick(currentSequence, oldNoteOnTick);
+
+        NoteDialog dialog = new NoteDialog(initialPos, channel, oldNote, velocity, beatsPerBar, targetPPQ);
+
+        dialog.showAndWait().ifPresent(result -> {
+            EventMbtPosition newPos = result.position();
+            long newNoteOnTick = MidiTimingHelper.mbtToSequenceTick(currentSequence, newPos, targetPPQ);
+            int newNote = Math.clamp(result.note(), 0, 127);
+
+            // Exit only if neither the note pitch nor the tick position changed
+            if (newNote == oldNote && newNoteOnTick == oldNoteOnTick) {
+                return;
+            }
+
+            try {
+                Track targetTrack = currentSequence.getTracks()[trackId];
+                MidiEvent originalNoteOnEvent = selectedInfo.getOriginalEvent();
+
+                // 1. Update the Note-On ShortMessage pitch (keeping command, channel, and velocity intact)
+                originalSm.setMessage(ShortMessage.NOTE_ON, channel, newNote, velocity);
+
+                // 2. Find, update pitch, and shift tick of the matching Note-Off event to preserve note duration
+                long tickDelta = newNoteOnTick - oldNoteOnTick;
+                updateMatchingNoteOff(targetTrack, oldNoteOnTick, tickDelta, channel, oldNote, newNote);
+
+                // 3. Move the Note-On event inside the Track if its tick changed
+                if (newNoteOnTick != oldNoteOnTick) {
+                    targetTrack.remove(originalNoteOnEvent);
+                    MidiEvent movedNoteOnEvent = new MidiEvent(originalSm, newNoteOnTick);
+                    targetTrack.add(movedNoteOnEvent);
+                    selectedInfo.setOriginalEvent(movedNoteOnEvent);
+                }
+
+                // 4. Update the MidiEventInfo row in the TableView
+                selectedInfo.setTick(newNoteOnTick);
+                selectedInfo.setMbtPosition(newPos.toString());
+                selectedInfo.setComment(NoteDialog.formatNoteNameOnly(newNote));
+                selectedInfo.setValue(velocity);
+                selectedInfo.setMessage(result.hex());
+
+                // 5. Refresh sequence, table, and dirty state
+                getEventListEditorPane().getEventListPane().updateSequence(currentSequence);
+                executeFiltering();
+
+                AppInfo.INSTANCE.setMidiFileChanged(true);
+                midiFileHasChangedCallback();
+
+            } catch (InvalidMidiDataException ex) {
+                logger.error("Exception updating note event. CAUSE {}", ex.getMessage());
+            }
+        });
+    }
+
+    private void updateMatchingNoteOff(
+            Track track,
+            long oldNoteOnTick,
+            long tickDelta,
+            int channel,
+            int oldNote,
+            int newNote
+    ) throws InvalidMidiDataException {
+        for (int i = 0; i < track.size(); i++) {
+            MidiEvent ev = track.get(i);
+            if (ev.getTick() < oldNoteOnTick) continue;
+
+            if (ev.getMessage() instanceof ShortMessage sm && sm.getChannel() == channel && sm.getData1() == oldNote) {
+                boolean isNoteOff = (sm.getCommand() == ShortMessage.NOTE_OFF)
+                        || (sm.getCommand() == ShortMessage.NOTE_ON && sm.getData2() == 0);
+
+                if (isNoteOff) {
+                    sm.setMessage(sm.getCommand(), channel, newNote, sm.getData2());
+
+                    if (tickDelta != 0) {
+                        long newNoteOffTick = Math.max(0L, ev.getTick() + tickDelta);
+                        track.remove(ev);
+                        track.add(new MidiEvent(sm, newNoteOffTick));
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    private void exportEventsTable() {
+        List<MidiEventInfo> rowsToExport = table.getItems();
+        if (rowsToExport == null || rowsToExport.isEmpty()) {
+            return;
+        }
+
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Export Events Table");
+        fileChooser.setInitialFileName("midi_events_export.txt");
+        fileChooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("Aligned Text Table (*.txt)", "*.txt"),
+                new FileChooser.ExtensionFilter("CSV Spreadsheet (*.csv)", "*.csv")
+        );
+
+        File targetFile = fileChooser.showSaveDialog(getScene().getWindow());
+        if (targetFile == null) {
+            return;
+        }
+
+        boolean isCsv = targetFile.getName().toLowerCase().endsWith(".csv");
+
+        try (BufferedWriter writer = Files.newBufferedWriter(targetFile.toPath(), StandardCharsets.UTF_8)) {
+            if (isCsv) {
+                writer.write("Tick,MBT,Track,Ch,Description,Comment,Value,Duration,Message");
+                writer.newLine();
+                for (MidiEventInfo info : rowsToExport) {
+                    writer.write(String.format("%d,%s,%d,%s,%s,%s,%s,%s,%s",
+                            info.getTick(),
+                            escapeCsv(info.getMbtPosition()),
+                            info.getTrackId(),
+                            info.getChannel() != null ? info.getChannel() : "",
+                            escapeCsv(info.getDescription()),
+                            escapeCsv(info.getComment()),
+                            info.getValue() != null ? info.getValue() : "",
+                            escapeCsv(info.getDuration()),
+                            escapeCsv(info.getMessage())
+                    ));
+                    writer.newLine();
+                }
+            } else {
+                int resolution = (currentSequence != null) ? currentSequence.getResolution() : 0;
+                writer.write(String.format("MIDI Sequence Resolution (PPQ): %d | Total Exported Events: %d",
+                        resolution, rowsToExport.size()));
+                writer.newLine();
+                writer.write("------------------------------------------------------------------------------------------------------------------------");
+                writer.newLine();
+                writer.write(String.format("%-10s %-13s %-5s %-4s %-22s %-18s %-6s %-10s %s",
+                        "Tick", "MBT", "Trk", "Ch", "Description", "Comment", "Val", "Duration", "Message"));
+                writer.newLine();
+                writer.write("------------------------------------------------------------------------------------------------------------------------");
+                writer.newLine();
+
+                for (MidiEventInfo info : rowsToExport) {
+                    writer.write(String.format("%-10d %-13s %-5d %-4s %-22s %-18s %-6s %-10s %s",
+                            info.getTick(),
+                            nullToEmpty(info.getMbtPosition()),
+                            info.getTrackId(),
+                            info.getChannel() != null ? info.getChannel().toString() : "",
+                            truncate(nullToEmpty(info.getDescription()), 21),
+                            truncate(nullToEmpty(info.getComment()), 17),
+                            info.getValue() != null ? info.getValue().toString() : "",
+                            nullToEmpty(info.getDuration()),
+                            nullToEmpty(info.getMessage())
+                    ));
+                    writer.newLine();
+                }
+            }
+
+            logger.info("Exported {} MIDI events to {}", rowsToExport.size(), targetFile.getAbsolutePath());
+
+        } catch (IOException ex) {
+            logger.error("Failed to export events table. CAUSE: {}", ex.getMessage());
+        }
+    }
+
+    private String nullToEmpty(String s) {
+        return (s == null) ? "" : s;
+    }
+
+    private String truncate(String s, int maxLen) {
+        return (s.length() <= maxLen) ? s : s.substring(0, maxLen - 1) + "…";
+    }
+
+    private String escapeCsv(String s) {
+        if (s == null) return "";
+        if (s.contains(",") || s.contains("\"") || s.contains("\n")) {
+            return "\"" + s.replace("\"", "\"\"") + "\"";
+        }
+        return s;
+    }
+
     // ACCESSORS
     public EventListEditorPane getEventListEditorPane() {
         return parent;

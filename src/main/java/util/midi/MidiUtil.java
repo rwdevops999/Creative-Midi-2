@@ -13,13 +13,11 @@ import util.properties.AppProperties;
 import javax.sound.midi.*;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 import static util.midi.EventKeyType.META;
 import static util.midi.EventKeyType.META_MARKER;
+import static util.properties.PropertyKeys.BASE_OCTAVE;
 
 public class MidiUtil {
     private static final Logger logger = LoggerFactory.getLogger(AppProperties.class);
@@ -257,38 +255,53 @@ public class MidiUtil {
     @Getter
     private static Sequence sequence;
 
-    public static MidiFileInfo processMidiFile (File midiFile) {
-        int midiPPQ = 480;
-        try {
-            Sequence sequence = MidiSystem.getSequence(midiFile);
+    public static MidiFileInfo processMidiFile(File midiFile, int octaveOffset) {
+        Sequence loadedSequence = null;
 
-            if (sequence.getDivisionType() == Sequence.PPQ) {
-                midiPPQ = sequence.getResolution();
-                MBTCalculator.setPPQ(midiPPQ);
-            }
+        try {
+            // 1. Load directly via standard Java MIDI so all Note-Offs, ticks, and Yamaha headers stay intact
+            loadedSequence = MidiSystem.getSequence(midiFile);
         } catch (InvalidMidiDataException | IOException e) {
-            System.out.println(e.getMessage());
+            logger.warn("Standard MidiSystem loader failed ({}), falling back to custom parser.", e.getMessage());
+            MidiFileParser midiParser = new MidiFileParser(midiFile);
+            MidiSequence customSequence = midiParser.getCustomSequence();
+            try {
+                loadedSequence = MidiSequenceConverter.convertToStandardSequence(customSequence);
+            } catch (Exception ex) {
+                logger.error("Fallback parser failed. CAUSE {}", ex.getMessage());
+                return null;
+            }
         }
 
-        /**
-         * parse the events from the file and put them in the custom sequence
-         */
-        MidiFileParser midiParser = new MidiFileParser(midiFile);
-        /**
-         * retrieve the custom sequence
-         */
-        MidiSequence customSequence = midiParser.getCustomSequence();
-
         try {
-            // Convert our custom sequence to javax midi sequence
-            sequence = MidiSequenceConverter.convertToStandardSequence(customSequence);
-            MidiUtil.ensureTrebleRange(sequence);
+            sequence = loadedSequence;
 
-            // now we have an official midi sequence so we will use it
-            MBTCalculator.setPPQ(sequence.getResolution());
-            MidiFileHelper.setPPQ(sequence.getResolution());
+            if (loadedSequence.getDivisionType() == Sequence.PPQ) {
+                long gridStep = Math.max(1L, loadedSequence.getResolution() / 4L);
+                long tolerance = 15L;
+                for (Track track : loadedSequence.getTracks()) {
+                    List<MidiEvent> normalized = new ArrayList<>(track.size());
+                    for (int i = 0; i < track.size(); i++) {
+                        MidiEvent ev = track.get(i);
+                        long t = ev.getTick();
+                        long nearest = Math.round((double) t / gridStep) * gridStep;
+                        normalized.add(new MidiEvent(ev.getMessage(), (Math.abs(t - nearest) <= tolerance) ? nearest : t));
+                    }
+                    while (track.size() > 0) track.remove(track.get(0));
+                    for (MidiEvent ev : normalized) track.add(ev);
+                }
+            }
+
+            // 2. Only transpose if the user explicitly requested an octave shift
+            if (octaveOffset != 0) {
+                MidiUtil.transposeChannel1ByOctaves(sequence, octaveOffset);
+            }
+
+            // 3. Configure PPQ & timing helpers from the intact Sequence
+            int midiPPQ = (sequence.getDivisionType() == Sequence.PPQ) ? sequence.getResolution() : 480;
+            MBTCalculator.setPPQ(midiPPQ);
+            MidiFileHelper.setPPQ(midiPPQ);
             MidiFileHelper.retrieveBpmAndTimeSignature(sequence);
-
             MBTCalculator.setTimeSignature(MidiFileHelper.getTimeSignature());
 
             MidiFileInfo midiFileInfo = new MidiFileInfo()
@@ -297,11 +310,13 @@ public class MidiUtil {
                     .withTimeSignature(MidiFileHelper.getTimeSignature().toString())
                     .withDuration(MidiFileHelper.getDuration());
 
+            // 4. Clear stale note state from any previously opened song before building the UI table
+            MidiNoteMatcher.getInstance().reset();
             MidiFileProcessor.processMidi(sequence, midiFile.getName());
 
             return midiFileInfo;
         } catch (Exception e) {
-            logger.error("Exception. CAUSE {}", e.getMessage());
+            logger.error("Exception processing MIDI file. CAUSE {}", e.getMessage());
         }
 
         return null;
@@ -571,6 +586,7 @@ public class MidiUtil {
         int minKey = 127;
         boolean hasCh1Notes = false;
 
+        System.out.println("Ensure in Treble Range");
         // 1. Scan all tracks for Channel 1 (channel == 0) notes to find the lowest pitch
         for (Track track : sequence.getTracks()) {
             for (int i = 0; i < track.size(); i++) {
@@ -599,6 +615,89 @@ public class MidiUtil {
                             sm.setMessage(sm.getCommand(), sm.getChannel(), shiftedKey, sm.getData2());
                         } catch (InvalidMidiDataException e) {
                             e.printStackTrace();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public static void ensureIndividualNotesInTrebleRange(Sequence sequence) {
+        if (sequence == null) {
+            return;
+        }
+
+        int baseOctave = AppProperties.getInstance().getPropertyAsInteger(BASE_OCTAVE, 0);
+        int octaveOffsetSemitones = baseOctave * 12;
+
+        // 55 (0x37) = F#2 on the PSR-SX600 hardware
+        final int TREBLE_MIN_THRESHOLD = 55;
+
+        for (Track track : sequence.getTracks()) {
+            for (int i = 0; i < track.size(); i++) {
+                if (track.get(i).getMessage() instanceof ShortMessage sm &&
+                        sm.getChannel() == 0 &&
+                        (sm.getCommand() == ShortMessage.NOTE_ON || sm.getCommand() == ShortMessage.NOTE_OFF)) {
+
+                    // 1. Align MIDI pitch with baseOctave so Event List "A2" (69 when baseOctave=-1)
+                    //    becomes actual Yamaha A2 (57 / 0x39) on the PSR-SX600
+                    int adjustedKey = sm.getData1() + octaveOffsetSemitones;
+
+                    // 2. Keep individual notes at or above Yamaha A2 (57) so PSR-SX600 stays in Treble Clef
+                    if (adjustedKey < TREBLE_MIN_THRESHOLD) {
+                        int octavesToShift = (int) Math.ceil((TREBLE_MIN_THRESHOLD - adjustedKey) / 12.0);
+                        adjustedKey += octavesToShift * 12;
+                    }
+
+                    int finalKey = Math.max(0, Math.min(127, adjustedKey));
+
+                    if (finalKey != sm.getData1()) {
+                        try {
+                            sm.setMessage(sm.getCommand(), sm.getChannel(), finalKey, sm.getData2());
+                        } catch (InvalidMidiDataException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public static boolean isNoteOnEvent(MidiEventInfo info) {
+        if (info == null || info.getOriginalEvent() == null) {
+            return false;
+        }
+        if (info.getOriginalEvent().getMessage() instanceof ShortMessage sm) {
+            return sm.getCommand() == ShortMessage.NOTE_ON && sm.getData2() > 0;
+        }
+        return false;
+    }
+
+    public static void transposeChannel1ByOctaves(Sequence sequence, int octaves) {
+        if (sequence == null || octaves == 0) {
+            return;
+        }
+
+        int semitoneShift = octaves * 12;
+
+        System.out.println("Transpose by " + octaves + " octaves");
+        for (Track track : sequence.getTracks()) {
+            for (int i = 0; i < track.size(); i++) {
+                MidiEvent event = track.get(i);
+                if (event.getMessage() instanceof ShortMessage sm) {
+                    int command = sm.getCommand();
+                    // Channel 1 in UI is 0-based channel 0 in javax.sound.midi
+                    if (sm.getChannel() == 0
+                            && (command == ShortMessage.NOTE_ON || command == ShortMessage.NOTE_OFF)) {
+                        int originalNote = sm.getData1();
+                        int transposedNote = Math.max(0, Math.min(127, originalNote + semitoneShift));
+
+                        if (transposedNote != originalNote) {
+                            try {
+                                sm.setMessage(command, 0, transposedNote, sm.getData2());
+                            } catch (InvalidMidiDataException e) {
+                                logger.error("Failed to transpose note {} on Ch 1: {}", originalNote, e.getMessage());
+                            }
                         }
                     }
                 }

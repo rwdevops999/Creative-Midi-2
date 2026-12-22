@@ -6,6 +6,7 @@ import javafx.scene.control.Control;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import org.apache.commons.io.FilenameUtils;
+import org.slf4j.Logger;
 import util.app.colors.ColorScheme;
 import util.properties.AppProperties;
 
@@ -170,5 +171,9 @@ public class Util {
 
     public static String capitalize (String s) {
         return s.substring(0, 1).toUpperCase() + s.substring(1).toLowerCase();
+    }
+
+    public static void logException(Logger logger, Exception e) {
+        logger.error("Exception. CAUSE {}", e.getMessage());
     }
 }

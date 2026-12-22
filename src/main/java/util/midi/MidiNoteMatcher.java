@@ -21,9 +21,12 @@ public class MidiNoteMatcher {
     private MidiNoteMatcher() {
     }
 
-    private record NoteKey(int channel, int noteNumber) {}
     private final Map<NoteKey, Queue<MidiEventInfo>> activeNotes = new HashMap<>();
 
+    private record NoteKey(int trackId, int channel, int noteNumber) {}
+    public void reset() {
+        activeNotes.clear();
+    }
     /**
      * Here we process the Note On and Note Off events
      * - note on events are just store
@@ -33,7 +36,7 @@ public class MidiNoteMatcher {
         boolean isNoteOn = (message.getStatus() & 0xF0) == 0x90;
         boolean isNoteOff = (message.getStatus() & 0xF0) == 0x80;
 
-        NoteKey key = new NoteKey(message.getChannel(), message.getData1());
+        NoteKey key = new NoteKey(midiEventInfo.getTrackId(), message.getChannel(), message.getData1());
 
         if (isNoteOn && message.getData2() > 0) {
             // This is a note on with some velocity

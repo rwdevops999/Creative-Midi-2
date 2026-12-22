@@ -15,7 +15,8 @@ public class MidiFileWriter {
             write32BitInt(fos, 6); // is always 6 bytes
 
             // Keep type 1, set nr of tracks, and the ppq (resolution)
-            write16BitInt(fos, 1);
+            int fileType = (sequence.getTracks().length == 1) ? 0 : 1;
+            write16BitInt(fos, fileType);
             write16BitInt(fos, sequence.getTracks().length);
             write16BitInt(fos, sequence.getResolution());
 

@@ -9,10 +9,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ContentDisplay;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -30,6 +27,7 @@ import util.app.AppInfo;
 import util.midi.MidiFileWriter;
 import util.midi.MultiMidiPlayer;
 
+import javax.sound.midi.MidiSystem;
 import javax.sound.midi.Sequence;
 import java.io.File;
 import java.time.LocalDateTime;
@@ -82,6 +80,8 @@ public class FileHandlerPane extends HBox {
     private Polygon playIcon;
     private HBox pauseIcon;
 
+    private Spinner<Integer> ch1OctaveSpinner;
+
     private  void buildPane() {
         logger.debug("Building {}", getId());
 
@@ -125,13 +125,23 @@ public class FileHandlerPane extends HBox {
                 fileName.set(FilenameUtils.removeExtension(selectedFile.getName()));
                 AppInfo.INSTANCE.setMidiToPlay(selectedFile);
 
-                getEventListEditorPane().processFile(selectedFile);
+                int octaveOffset = ch1OctaveSpinner.getValue();
+                getEventListEditorPane().processFile(selectedFile, octaveOffset);
 
                 play_continueButtonDisabled.set(false);
                 saveButtonDisabled.set(true);
             }
         });
         getChildren().add(fileSelectButton);
+
+        ch1OctaveSpinner = new Spinner<>(-4, 4, 0);
+        ch1OctaveSpinner.setPrefWidth(80);
+        ch1OctaveSpinner.setEditable(true);
+
+        HBox transposeBox = new HBox(8, new Label("Ch 1 Octave:"), ch1OctaveSpinner);
+        transposeBox.setAlignment(Pos.CENTER_LEFT);
+
+        getChildren().add(transposeBox);
 
         Button fileSaveButton = new Button("Save");
         fileSaveButton.disableProperty().bind(saveButtonDisabled);
