@@ -43,7 +43,7 @@ public class MidiUtil {
             long startTick = targetEvent.getTick();
             long endTickWindow = startTick + 5;
 
-            for (Track track : activeSequence.getTracks()) {
+/*            for (Track track : activeSequence.getTracks()) {
                 List<MidiEvent> eventsToRemove = new ArrayList<>();
 
                 for (int i = 0; i < track.size(); i++) {
@@ -69,7 +69,7 @@ public class MidiUtil {
                 for (MidiEvent event : eventsToRemove) {
                     track.remove(event);
                 }
-            }
+            } */
         }
     }
 
