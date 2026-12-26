@@ -31,7 +31,7 @@ public class FilterChannelPane extends VBox {
     @Getter
     ChannelFilterPane channelFilterPane;
 
-    private final IntegerProperty dsMask = new SimpleIntegerProperty(UserData.getInstance().getChannelFilter());
+    private final IntegerProperty dsMask = new SimpleIntegerProperty(UserData.getInstance().getFilterBlock().getFilterChannels());
 
     private  void buildPane() {
         System.out.println("Building Channel Pane with value " + dsMask.get());
@@ -45,5 +45,4 @@ public class FilterChannelPane extends VBox {
     public EventListFilterPane getEventListFilterPane() {
         return this.parent;
     }
-
 }

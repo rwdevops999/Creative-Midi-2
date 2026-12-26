@@ -6,6 +6,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableSet;
 import lombok.Getter;
 import lombok.Setter;
+import util.app.AppInfo;
 import util.files.BinaryFileReader;
 import util.files.BinaryFileWriter;
 import util.midi.EventKeyType;
@@ -37,15 +38,16 @@ public class UserData extends UserDataBase {
     // CHUNKS
     @Getter
     private final ObservableSet<Patch> favorites = FXCollections.observableSet(new HashSet<>());
-
+/*
     private final Map<String, List<EventKeyType>> eventFilters = new HashMap<>();
     private final Map<String, Boolean> eventSwitches = new HashMap<>();
 
     @Getter
     @Setter
     private Integer channelFilter = 0;
-
+*/
     @Getter
+    @Setter
     private FilterBlock filterBlock = new FilterBlock();
 
     // ACCESSORS
@@ -106,16 +108,15 @@ public class UserData extends UserDataBase {
         writeChunk(writer, CHUNK_FAVORITES, byteArray);
     }
 
-    private void writeEventFiltersChunk(BinaryFileWriter writer) throws Exception {
+    private void writeEventFiltersChunk(BinaryFileWriter writer, Map<String, List<EventKeyType>> eventFilters) throws Exception {
         writeChunk(writer, CHUNK_EVENT_FILTERS, serializeObject(eventFilters));
     }
 
-    private void writeEventSwitchesChunk(BinaryFileWriter writer) throws Exception {
+    private void writeEventSwitchesChunk(BinaryFileWriter writer, Map<String, Boolean> eventSwitches) throws Exception {
         writeChunk(writer, CHUNK_EVENT_SWITCHES, serializeObject(eventSwitches));
     }
 
-    private void writeChannelFilterChunk(BinaryFileWriter writer) throws Exception {
-        System.out.println("Write ChannelFilter " + channelFilter);
+    private void writeChannelFilterChunk(BinaryFileWriter writer, Integer channelFilter) throws Exception {
         writeChunk(writer, CHUNK_CHANNEL_FILTER, serializeObject(channelFilter));
     }
 
@@ -136,26 +137,40 @@ public class UserData extends UserDataBase {
 
             // 2. Write all data chunks
             writeFavoritesChunk(writer);
-            writeEventFiltersChunk(writer);
-            writeEventSwitchesChunk(writer);
-            writeChannelFilterChunk(writer);
+
+            displayFilterBlock("Before save");
+
+            Map<String, List<EventKeyType>> eventFilters = new HashMap<>();
+            eventFilters.put(MIDI_EVENTS, filterBlock.getEventsToFilter(MIDI_EVENTS));
+            eventFilters.put(META_EVENTS, filterBlock.getEventsToFilter(META_EVENTS));
+            eventFilters.put(SYSEX_EVENTS, filterBlock.getEventsToFilter(SYSEX_EVENTS));
+            writeEventFiltersChunk(writer, eventFilters);
+
+            Map<String, Boolean> eventSwitches = new HashMap<>();
+            eventSwitches.put(MIDI_EVENTS, filterBlock.isFilterMidiOut());
+            eventSwitches.put(META_EVENTS, filterBlock.isFilterMetaOut());
+            eventSwitches.put(SYSEX_EVENTS, filterBlock.isFilterSysexOut());
+            writeEventSwitchesChunk(writer, eventSwitches);
+
+            writeChannelFilterChunk(writer, filterBlock.getFilterChannels());
         }
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public void load() throws Exception {
+    public void load() {
         // Clear existing data before loading
         this.favorites.clear();
-        this.eventFilters.clear();
-        this.eventSwitches.clear();
-        this.channelFilter = 0;
 
         filterBlock = new FilterBlock();
 
         filterBlock.setEventsToFilter(MIDI_EVENTS, new ArrayList<>());
         filterBlock.setEventsToFilter(META_EVENTS, new ArrayList<>());
         filterBlock.setEventsToFilter(SYSEX_EVENTS, new ArrayList<>());
+        filterBlock.setFilterMidiOut(false);
+        filterBlock.setFilterMetaOut(false);
+        filterBlock.setFilterSysexOut(false);
+        filterBlock.setFilterChannels(0);
 
         try (BinaryFileReader reader = new BinaryFileReader(DEFAULT_FILENAME)) {
             // 1. Verify main header [C, M, S, D]
@@ -202,62 +217,46 @@ public class UserData extends UserDataBase {
                             Map<String, List<EventKeyType>> loadedFilters =
                                     (Map<String, List<EventKeyType>>) ois.readObject();
                             if (loadedFilters != null) {
-                                this.eventFilters.putAll(loadedFilters);
-                            }
-
-                            if (eventFilters.get(MIDI_EVENTS) != null) {
-                                filterBlock.setEventsToFilter(MIDI_EVENTS, eventFilters.get(MIDI_EVENTS));
-                            }
-
-                            if (eventFilters.get(META_EVENTS) != null) {
-                                filterBlock.setEventsToFilter(META_EVENTS, eventFilters.get(META_EVENTS));
-                            }
-
-                            if (eventFilters.get(SYSEX_EVENTS) != null) {
-                                filterBlock.setEventsToFilter(SYSEX_EVENTS, eventFilters.get(SYSEX_EVENTS));
+                                filterBlock.setEventsToFilter(MIDI_EVENTS, loadedFilters.get(MIDI_EVENTS));
+                                filterBlock.setEventsToFilter(META_EVENTS, loadedFilters.get(META_EVENTS));
+                                filterBlock.setEventsToFilter(SYSEX_EVENTS, loadedFilters.get(SYSEX_EVENTS));
                             }
                         }
                         case CHUNK_EVENT_SWITCHES -> {
                             Map<String, Boolean> loadedSwitches =
                                     (Map<String, Boolean>) ois.readObject();
                             if (loadedSwitches != null) {
-                                this.eventSwitches.putAll(loadedSwitches);
+                                filterBlock.setFilterMidiOut(loadedSwitches.get(MIDI_EVENTS));
+                                filterBlock.setFilterMetaOut(loadedSwitches.get(META_EVENTS));
+                                filterBlock.setFilterSysexOut(loadedSwitches.get(SYSEX_EVENTS));
                             }
                         }
                         case CHUNK_CHANNEL_FILTER -> {
                             Integer loadedChannel = (Integer) ois.readObject();
                             System.out.println("Loaded ChannelFilter " + loadedChannel);
 
-                            this.channelFilter = (loadedChannel != null) ? loadedChannel : 0;
+                            filterBlock.setFilterChannels((loadedChannel != null) ? loadedChannel : 0);
                         }
                         default -> throw new IOException("Found unexpected chunk: " + chunkName);
                     }
                 }
             }
-        }
-    }
-
-    public void putEventFilter(String type, List<EventKeyType> filterList) {
-        eventFilters.put(type, filterList);
-    }
-
-    public List<EventKeyType> getEventFilter(String type) {
-        if (eventFilters.containsKey(type)) {
-            return eventFilters.get(type);
+        } catch (Exception e) {
         }
 
-        return new ArrayList<>();
+        displayFilterBlock("After load");
     }
 
-    public void putEventSwitch(String type, Boolean sw) {
-        eventSwitches.put(type, sw);
-    }
-
-    public Boolean getEventSwitch(String type) {
-        if (eventSwitches.containsKey(type)) {
-            return eventSwitches.get(type);
+    private void displayFilterBlock(String message) {
+        if (AppInfo.INSTANCE.isDebugMode()) {
+            System.out.println(message);
+            System.out.println("CHANNELS = " + filterBlock.getFilterChannels());
+            System.out.println("MIDI OUT = " + filterBlock.isFilterMidiOut());
+            System.out.println("META OUT = " + filterBlock.isFilterMetaOut());
+            System.out.println("SYSEX OUT = " + filterBlock.isFilterSysexOut());
+            System.out.println("# MIDI = " + filterBlock.getEventsToFilter(MIDI_EVENTS).size());
+            System.out.println("# META = " + filterBlock.getEventsToFilter(META_EVENTS).size());
+            System.out.println("# SYSEX = " + filterBlock.getEventsToFilter(SYSEX_EVENTS).size());
         }
-
-        return true;
     }
 }

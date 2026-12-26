@@ -1,10 +1,13 @@
 package scenes.eventlist.filter;
 
+import entity.events.FilterBlock;
 import javafx.scene.layout.*;
 import lombok.Getter;
+import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.eventlist.EventListPane;
+import util.user.UserData;
 
 public class EventListFilterPane extends GridPane {
     private static final Logger logger = LoggerFactory.getLogger(EventListFilterPane.class);

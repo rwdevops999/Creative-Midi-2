@@ -55,7 +55,6 @@ public class DetailFilter {
                 }).toList();
 
                 filterBlock.setEventsToFilter(type, res);
-                UserData.getInstance().putEventFilter(type, res);
             }
         });
 

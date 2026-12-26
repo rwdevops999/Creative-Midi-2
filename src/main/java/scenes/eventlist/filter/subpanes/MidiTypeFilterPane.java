@@ -18,6 +18,8 @@ import util.user.UserData;
 import java.util.Arrays;
 import java.util.List;
 
+import static util.user.UserData.MIDI_EVENTS;
+
 public class MidiTypeFilterPane extends GridPane {
     public MidiTypeFilterPane() {
         super();
@@ -57,9 +59,9 @@ public class MidiTypeFilterPane extends GridPane {
         buildPane();
     }
 
-    private final BooleanProperty dsSelected1 = new SimpleBooleanProperty(UserData.getInstance().getEventSwitch(UserData.MIDI_EVENTS));
-    private final BooleanProperty dsSelected2 = new SimpleBooleanProperty(UserData.getInstance().getEventSwitch(UserData.META_EVENTS));
-    private final BooleanProperty dsSelected3 = new SimpleBooleanProperty(UserData.getInstance().getEventSwitch(UserData.SYSEX_EVENTS));
+    private final BooleanProperty dsSelected1 = new SimpleBooleanProperty(UserData.getInstance().getFilterBlock().isFilterMidiOut());
+    private final BooleanProperty dsSelected2 = new SimpleBooleanProperty(UserData.getInstance().getFilterBlock().isFilterMetaOut());
+    private final BooleanProperty dsSelected3 = new SimpleBooleanProperty(UserData.getInstance().getFilterBlock().isFilterSysexOut());
 
     public void buildPane() {
         LightIndicatorButton lib1 = new LightIndicatorButton("MIDI", 50, "blue", null);
@@ -83,7 +85,7 @@ public class MidiTypeFilterPane extends GridPane {
 
             List<String> acronyms = Arrays.asList("RPN", "NRPN", "MSB", "LSB");
 
-            filterBlock = DetailFilter.getInstance().executeFiltering(UserData.MIDI_EVENTS, filterBlock, acronyms);
+            filterBlock = DetailFilter.getInstance().executeFiltering(MIDI_EVENTS, filterBlock, acronyms);
             getFilterTypePane().getEventListFilterPane().getEventListPane().setFilterBlock(filterBlock);
         });
         det1.setPrefWidth(60);

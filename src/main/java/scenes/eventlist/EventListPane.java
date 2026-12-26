@@ -17,7 +17,6 @@ import static util.Util.setPaneBackground;
 public class EventListPane extends GridPane {
     private static final Logger logger = LoggerFactory.getLogger(EventListPane.class);
 
-//    private FilterBlock filterBlock = new FilterBlock();
     private FilterBlock filterBlock = UserData.getInstance().getFilterBlock();
 
     public EventListPane() {
@@ -65,30 +64,22 @@ public class EventListPane extends GridPane {
      */
     public void setFilterMidiOut(boolean filterOut) {
         filterBlock.setFilterMidiOut(filterOut);
-        UserData.getInstance().putEventSwitch(UserData.MIDI_EVENTS, !filterOut);
-
-        handleFiltering();
+        setFilterBlock(filterBlock);
     }
 
     public void setFilterMetaOut(boolean filterOut) {
         filterBlock.setFilterMetaOut(filterOut);
-        UserData.getInstance().putEventSwitch(UserData.META_EVENTS, !filterOut);
-
-        handleFiltering();
+        setFilterBlock(filterBlock);
     }
 
     public void setFilterSysexOut(boolean filterOut) {
         filterBlock.setFilterSysexOut(filterOut);
-        UserData.getInstance().putEventSwitch(UserData.SYSEX_EVENTS, !filterOut);
-
-        handleFiltering();
+        setFilterBlock(filterBlock);
     }
 
     public void setFilterChannels(int filterChannels) {
         filterBlock.setFilterChannels(filterChannels);
-        UserData.getInstance().setChannelFilter(filterChannels);
-
-        handleFiltering();
+        setFilterBlock(filterBlock);
     }
 
     public void setFilterBlock(FilterBlock fb) {

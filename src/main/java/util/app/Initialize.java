@@ -57,10 +57,10 @@ public class Initialize {
         AppInfo.INSTANCE.setWorkingDir(workPath);
 
         // 8. Load User Data
-        try {
+//        try {
             UserData.getInstance().load();
-        } catch (Exception e) {
+/*        } catch (Exception e) {
             logger.debug("Exception. CAUSE {}", e.getMessage());
-        }
+        } */
     }
 }

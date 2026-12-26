@@ -1,5 +1,6 @@
 package scenes.eventlist.filter.subpanes;
 
+import entity.events.FilterBlock;
 import javafx.beans.property.IntegerProperty;
 import javafx.geometry.Insets;
 import javafx.scene.control.CheckBox;
