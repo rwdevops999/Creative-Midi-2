@@ -5,6 +5,7 @@ import fx.dialog.SrcDstListDialog;
 import lombok.Getter;
 import util.app.AppInfo;
 import util.midi.EventKeyType;
+import util.user.UserData;
 
 import java.util.*;
 
@@ -23,7 +24,9 @@ public class DetailFilter {
 
         // 1. Retrieve the events from EventKeyType
         List<EventKeyType> srcTypeList = new ArrayList<>(Arrays.asList(EventKeyType.values()));
-        srcTypeList.removeAll(dstTypeList);
+        if (dstTypeList != null && ! dstTypeList.isEmpty()) {
+            srcTypeList.removeAll(dstTypeList);
+        }
 
         List<String> srcEvents = srcTypeList.stream().map(Enum::toString).filter(s -> s.startsWith(key)).toList();
 
@@ -52,6 +55,7 @@ public class DetailFilter {
                 }).toList();
 
                 filterBlock.setEventsToFilter(type, res);
+                UserData.getInstance().putEventFilter(type, res);
             }
         });
 

@@ -17,7 +17,8 @@ import static util.Util.setPaneBackground;
 public class EventListPane extends GridPane {
     private static final Logger logger = LoggerFactory.getLogger(EventListPane.class);
 
-    private FilterBlock filterBlock = new FilterBlock();
+//    private FilterBlock filterBlock = new FilterBlock();
+    private FilterBlock filterBlock = UserData.getInstance().getFilterBlock();
 
     public EventListPane() {
         super();
@@ -84,7 +85,6 @@ public class EventListPane extends GridPane {
     }
 
     public void setFilterChannels(int filterChannels) {
-        System.out.println("CHANGE CHANNEL FILTER TO " + filterChannels);
         filterBlock.setFilterChannels(filterChannels);
         UserData.getInstance().setChannelFilter(filterChannels);
 

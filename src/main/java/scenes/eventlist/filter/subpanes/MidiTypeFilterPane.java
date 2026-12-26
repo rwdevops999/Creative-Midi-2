@@ -83,7 +83,7 @@ public class MidiTypeFilterPane extends GridPane {
 
             List<String> acronyms = Arrays.asList("RPN", "NRPN", "MSB", "LSB");
 
-            filterBlock = DetailFilter.getInstance().executeFiltering("midi", filterBlock, acronyms);
+            filterBlock = DetailFilter.getInstance().executeFiltering(UserData.MIDI_EVENTS, filterBlock, acronyms);
             getFilterTypePane().getEventListFilterPane().getEventListPane().setFilterBlock(filterBlock);
         });
         det1.setPrefWidth(60);
@@ -93,7 +93,7 @@ public class MidiTypeFilterPane extends GridPane {
         det2.setOnAction(e -> {
             FilterBlock filterBlock = getFilterTypePane().getEventListFilterPane().getEventListPane().getFilterBlock();
             List<String> acronyms = List.of("SMPTE");
-            filterBlock = DetailFilter.getInstance().executeFiltering("meta", filterBlock, acronyms);
+            filterBlock = DetailFilter.getInstance().executeFiltering(UserData.META_EVENTS, filterBlock, acronyms);
             getFilterTypePane().getEventListFilterPane().getEventListPane().setFilterBlock(filterBlock);
         });
         det2.setPrefWidth(60);
@@ -103,7 +103,7 @@ public class MidiTypeFilterPane extends GridPane {
         det3.setOnAction(e -> {
             FilterBlock filterBlock = getFilterTypePane().getEventListFilterPane().getEventListPane().getFilterBlock();
             List<String> acronyms = Arrays.asList("GM1", "GM2", "GM", "XG");
-            filterBlock = DetailFilter.getInstance().executeFiltering("sysex", filterBlock, acronyms);
+            filterBlock = DetailFilter.getInstance().executeFiltering(UserData.SYSEX_EVENTS, filterBlock, acronyms);
             getFilterTypePane().getEventListFilterPane().getEventListPane().setFilterBlock(filterBlock);
         });
         det3.setPrefWidth(60);

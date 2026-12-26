@@ -1,5 +1,6 @@
 package util.user;
 
+import entity.events.FilterBlock;
 import entity.voice.Patch;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableSet;
@@ -20,9 +21,9 @@ public class UserData extends UserDataBase {
     @Getter
     private static final UserData instance = new UserData();
 
-    public static final String MIDI_EVENTS = "MIDI";
-    public static final String META_EVENTS = "META";
-    public static final String SYSEX_EVENTS = "SYSEX";
+    public static final String MIDI_EVENTS = "midi";
+    public static final String META_EVENTS = "meta";
+    public static final String SYSEX_EVENTS = "sysex";
 
     // 6-byte chunk identifiers
     private static final String CHUNK_FAVORITES = "CM_FAV";
@@ -43,6 +44,9 @@ public class UserData extends UserDataBase {
     @Getter
     @Setter
     private Integer channelFilter = 0;
+
+    @Getter
+    private FilterBlock filterBlock = new FilterBlock();
 
     // ACCESSORS
     public void addAsFavorite(Patch patch) {
@@ -147,6 +151,12 @@ public class UserData extends UserDataBase {
         this.eventSwitches.clear();
         this.channelFilter = 0;
 
+        filterBlock = new FilterBlock();
+
+        filterBlock.setEventsToFilter(MIDI_EVENTS, new ArrayList<>());
+        filterBlock.setEventsToFilter(META_EVENTS, new ArrayList<>());
+        filterBlock.setEventsToFilter(SYSEX_EVENTS, new ArrayList<>());
+
         try (BinaryFileReader reader = new BinaryFileReader(DEFAULT_FILENAME)) {
             // 1. Verify main header [C, M, S, D]
             byte[] expectedHeader = {'C', 'M', 'S', 'D'};
@@ -193,6 +203,18 @@ public class UserData extends UserDataBase {
                                     (Map<String, List<EventKeyType>>) ois.readObject();
                             if (loadedFilters != null) {
                                 this.eventFilters.putAll(loadedFilters);
+                            }
+
+                            if (eventFilters.get(MIDI_EVENTS) != null) {
+                                filterBlock.setEventsToFilter(MIDI_EVENTS, eventFilters.get(MIDI_EVENTS));
+                            }
+
+                            if (eventFilters.get(META_EVENTS) != null) {
+                                filterBlock.setEventsToFilter(META_EVENTS, eventFilters.get(META_EVENTS));
+                            }
+
+                            if (eventFilters.get(SYSEX_EVENTS) != null) {
+                                filterBlock.setEventsToFilter(SYSEX_EVENTS, eventFilters.get(SYSEX_EVENTS));
                             }
                         }
                         case CHUNK_EVENT_SWITCHES -> {
