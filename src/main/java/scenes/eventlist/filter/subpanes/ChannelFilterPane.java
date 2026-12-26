@@ -37,7 +37,9 @@ public class ChannelFilterPane extends VBox {
         grid.setPadding(new Insets(0, 0, 0, 20));
 
         for (int i = 1; i <= 16; i++) {
+            boolean isSelected = (dsLocalMask.get() & (1 << (i-1))) != 0;
             CheckBox checkBox = new CheckBox("Ch " + i);
+            checkBox.setSelected(isSelected);
             final int val = i-1;
             checkBox.setOnAction(event -> toggleBit(dsMask, val));
             checkBox.setId("Ch" + i);
@@ -48,7 +50,9 @@ public class ChannelFilterPane extends VBox {
             grid.add(checkBox, col, row);
         }
 
+        boolean isSelected = (dsLocalMask.get() & (1 << 16)) != 0;
         CheckBox checkBox = new CheckBox("Empty");
+        checkBox.setSelected(isSelected);
         checkBox.setId("Empty");
         checkBox.setOnAction(event -> toggleBit(dsMask, 16));
 

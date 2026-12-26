@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.eventlist.editor.EventListEditorPane;
 import scenes.eventlist.filter.EventListFilterPane;
+import util.user.UserData;
 
 import javax.sound.midi.Sequence;
 
@@ -63,24 +64,29 @@ public class EventListPane extends GridPane {
      */
     public void setFilterMidiOut(boolean filterOut) {
         filterBlock.setFilterMidiOut(filterOut);
+        UserData.getInstance().putEventSwitch(UserData.MIDI_EVENTS, !filterOut);
 
         handleFiltering();
     }
 
     public void setFilterMetaOut(boolean filterOut) {
         filterBlock.setFilterMetaOut(filterOut);
+        UserData.getInstance().putEventSwitch(UserData.META_EVENTS, !filterOut);
 
         handleFiltering();
     }
 
     public void setFilterSysexOut(boolean filterOut) {
         filterBlock.setFilterSysexOut(filterOut);
+        UserData.getInstance().putEventSwitch(UserData.SYSEX_EVENTS, !filterOut);
 
         handleFiltering();
     }
 
     public void setFilterChannels(int filterChannels) {
+        System.out.println("CHANGE CHANNEL FILTER TO " + filterChannels);
         filterBlock.setFilterChannels(filterChannels);
+        UserData.getInstance().setChannelFilter(filterChannels);
 
         handleFiltering();
     }

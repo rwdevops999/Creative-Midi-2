@@ -8,6 +8,7 @@ import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scenes.eventlist.filter.subpanes.ChannelFilterPane;
+import util.user.UserData;
 
 public class FilterChannelPane extends VBox {
     private static final Logger logger = LoggerFactory.getLogger(FilterChannelPane.class);
@@ -30,9 +31,10 @@ public class FilterChannelPane extends VBox {
     @Getter
     ChannelFilterPane channelFilterPane;
 
-    private final IntegerProperty dsMask = new SimpleIntegerProperty(0);
+    private final IntegerProperty dsMask = new SimpleIntegerProperty(UserData.getInstance().getChannelFilter());
 
     private  void buildPane() {
+        System.out.println("Building Channel Pane with value " + dsMask.get());
         channelFilterPane = new ChannelFilterPane(dsMask);
         dsMask.addListener((observable, oldValue, newValue) -> getEventListFilterPane().getEventListPane().setFilterChannels(newValue.intValue()));
 

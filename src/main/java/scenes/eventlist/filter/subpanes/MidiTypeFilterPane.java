@@ -13,6 +13,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.RowConstraints;
 import scenes.eventlist.filter.FilterTypePane;
 import util.filter.DetailFilter;
+import util.user.UserData;
 
 import java.util.Arrays;
 import java.util.List;
@@ -56,19 +57,21 @@ public class MidiTypeFilterPane extends GridPane {
         buildPane();
     }
 
-    private final BooleanProperty dsSelected1 = new SimpleBooleanProperty(true);
-    private final BooleanProperty dsSelected2 = new SimpleBooleanProperty(true);
-    private final BooleanProperty dsSelected3 = new SimpleBooleanProperty(true);
+    private final BooleanProperty dsSelected1 = new SimpleBooleanProperty(UserData.getInstance().getEventSwitch(UserData.MIDI_EVENTS));
+    private final BooleanProperty dsSelected2 = new SimpleBooleanProperty(UserData.getInstance().getEventSwitch(UserData.META_EVENTS));
+    private final BooleanProperty dsSelected3 = new SimpleBooleanProperty(UserData.getInstance().getEventSwitch(UserData.SYSEX_EVENTS));
 
     public void buildPane() {
         LightIndicatorButton lib1 = new LightIndicatorButton("MIDI", 50, "blue", null);
         lib1.selectedProperty().bindBidirectional(dsSelected1);
         lib1.setOnAction(e -> getFilterTypePane().getEventListFilterPane().getEventListPane().setFilterMidiOut(!dsSelected1.get()));
         add(lib1, 0, 0);
+
         LightIndicatorButton lib2 = new LightIndicatorButton("META", 50, "blue", null);
         lib2.selectedProperty().bindBidirectional(dsSelected2);
         lib2.setOnAction(e -> getFilterTypePane().getEventListFilterPane().getEventListPane().setFilterMetaOut(!dsSelected2.get()));
         add(lib2, 1, 0);
+
         LightIndicatorButton lib3 = new LightIndicatorButton("SYSEX", 50, "blue", null);
         lib3.selectedProperty().bindBidirectional(dsSelected3);
         lib3.setOnAction(e -> getFilterTypePane().getEventListFilterPane().getEventListPane().setFilterSysexOut(!dsSelected3.get()));

@@ -57,6 +57,10 @@ public class MidiNoteMatcher {
                 copyEvents(noteOnEvent, midiEventInfo);
                 return true;
             }
+        } else {
+            logger.warn("ORPHAN Note-Off / Vel-0 detected: track={}, ch={}, note={}, tick={}",
+                midiEventInfo.getTrackId(), message.getChannel(), message.getData1(),
+                midiEventInfo.getOriginalEvent().getTick());
         }
 
         return false;
@@ -103,5 +107,14 @@ public class MidiNoteMatcher {
         dst.setValue(src.getValue());
         dst.setMessage(src.getMessage());
         dst.setDuration(src.getDuration());
+    }
+
+    public void logUnclosedNotes() {
+        if (!activeNotes.isEmpty()) {
+            activeNotes.forEach((key, queue) ->
+                    queue.forEach(event -> logger.warn("UNCLOSED Note-On (missing Note-Off): key={}, tick={}, vel={}",
+                            key, event.getOriginalEvent().getTick(), ((ShortMessage) event.getOriginalEvent().getMessage()).getData2()))
+            );
+        }
     }
 }

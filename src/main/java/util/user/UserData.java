@@ -4,21 +4,31 @@ import entity.voice.Patch;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableSet;
 import lombok.Getter;
+import lombok.Setter;
 import util.files.BinaryFileReader;
 import util.files.BinaryFileWriter;
+import util.midi.EventKeyType;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
+import java.util.*;
 
 public class UserData extends UserDataBase {
     @Getter
     private static final UserData instance = new UserData();
+
+    public static final String MIDI_EVENTS = "MIDI";
+    public static final String META_EVENTS = "META";
+    public static final String SYSEX_EVENTS = "SYSEX";
+
+    // 6-byte chunk identifiers
+    private static final String CHUNK_FAVORITES = "CM_FAV";
+    private static final String CHUNK_EVENT_FILTERS = "CM_FLT";
+    private static final String CHUNK_EVENT_SWITCHES = "CM_SWT";
+    private static final String CHUNK_CHANNEL_FILTER = "CM_CHN";
 
     private UserData() {
     }
@@ -26,6 +36,13 @@ public class UserData extends UserDataBase {
     // CHUNKS
     @Getter
     private final ObservableSet<Patch> favorites = FXCollections.observableSet(new HashSet<>());
+
+    private final Map<String, List<EventKeyType>> eventFilters = new HashMap<>();
+    private final Map<String, Boolean> eventSwitches = new HashMap<>();
+
+    @Getter
+    @Setter
+    private Integer channelFilter = 0;
 
     // ACCESSORS
     public void addAsFavorite(Patch patch) {
@@ -35,7 +52,7 @@ public class UserData extends UserDataBase {
 
     public void removeFromFavorites(Patch patch) {
         List<Patch> found = favorites.stream().filter(p -> p.equals(patch)).toList();
-        if (! found.isEmpty()) {
+        if (!found.isEmpty()) {
             found.forEach(favorites::remove);
         }
     }
@@ -50,13 +67,25 @@ public class UserData extends UserDataBase {
         writer.writeBytes(header);
     }
 
-    protected void writeChunk(BinaryFileWriter writer, byte[] data) throws Exception {
-        String result = "CM_FAV";
-        byte[] chunk = result.getBytes(StandardCharsets.UTF_8);
+    protected void writeChunk(BinaryFileWriter writer, String chunkId, byte[] data) throws Exception {
+        if (chunkId.length() != 6) {
+            throw new IllegalArgumentException("Chunk ID must be exactly 6 characters: " + chunkId);
+        }
+        byte[] chunk = chunkId.getBytes(StandardCharsets.UTF_8);
 
         writer.writeBytes(chunk);
         writer.write32BitInt(data.length);
         writer.writeBytes(data);
+    }
+
+    // Helper to serialize any Serializable object into a byte array
+    private byte[] serializeObject(Object obj) throws IOException {
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream();
+             ObjectOutputStream oos = new ObjectOutputStream(baos)) {
+            oos.writeObject(obj);
+            oos.flush();
+            return baos.toByteArray();
+        }
     }
 
     private void writeFavoritesChunk(BinaryFileWriter writer) throws Exception {
@@ -70,41 +99,56 @@ public class UserData extends UserDataBase {
             oos.flush();
             byteArray = baos.toByteArray();
         }
+        writeChunk(writer, CHUNK_FAVORITES, byteArray);
+    }
 
-        // Geef de writer mee om de chunk weg te schrijven
-        writeChunk(writer, byteArray);
+    private void writeEventFiltersChunk(BinaryFileWriter writer) throws Exception {
+        writeChunk(writer, CHUNK_EVENT_FILTERS, serializeObject(eventFilters));
+    }
+
+    private void writeEventSwitchesChunk(BinaryFileWriter writer) throws Exception {
+        writeChunk(writer, CHUNK_EVENT_SWITCHES, serializeObject(eventSwitches));
+    }
+
+    private void writeChannelFilterChunk(BinaryFileWriter writer) throws Exception {
+        System.out.println("Write ChannelFilter " + channelFilter);
+        writeChunk(writer, CHUNK_CHANNEL_FILTER, serializeObject(channelFilter));
     }
 
     public void save() throws Exception {
         Path filePath = Paths.get(DEFAULT_FILENAME);
 
-        // Create parent directories if they don't exist
         if (filePath.getParent() != null) {
             Files.createDirectories(filePath.getParent());
         }
 
-        // Create the file if it doesn't exist
         if (Files.notExists(filePath)) {
             Files.createFile(filePath);
         }
 
         try (BinaryFileWriter writer = new BinaryFileWriter(DEFAULT_FILENAME)) {
-            // 1. Schrijf de hoofdheader [C,M,S,D] via de writer
+            // 1. Write main header [C,M,S,D]
             writeHeader(writer);
 
-            // 2. Schrijf de favorieten chunk via de writer
+            // 2. Write all data chunks
             writeFavoritesChunk(writer);
+            writeEventFiltersChunk(writer);
+            writeEventSwitchesChunk(writer);
+            writeChannelFilterChunk(writer);
         }
-        // Zodra het try-block verlaat, sluit de writer, flusht de buffer,
-        // en staat je data gegarandeerd in het bestand.
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void load() throws Exception {
-        // Open de reader via try-with-resources
-        try (BinaryFileReader reader = new BinaryFileReader(DEFAULT_FILENAME)) {
+        // Clear existing data before loading
+        this.favorites.clear();
+        this.eventFilters.clear();
+        this.eventSwitches.clear();
+        this.channelFilter = 0;
 
-            // 1. Controleer de hoofdheader [C, M, S, D]
+        try (BinaryFileReader reader = new BinaryFileReader(DEFAULT_FILENAME)) {
+            // 1. Verify main header [C, M, S, D]
             byte[] expectedHeader = {'C', 'M', 'S', 'D'};
             byte[] actualHeader = reader.readBytes(4);
 
@@ -112,32 +156,86 @@ public class UserData extends UserDataBase {
                 throw new IOException("Ongeldig bestandstype! Header komt niet overeen.");
             }
 
-            // 2. Lees de chunk-naam (6 bytes voor "CM_FAV")
-            byte[] chunkNameBytes = reader.readBytes(6);
-            String chunkName = new String(chunkNameBytes, StandardCharsets.UTF_8);
+            // 2. Loop through chunks until EOF
+            while (true) {
+                byte[] chunkNameBytes;
+                try {
+                    chunkNameBytes = reader.readBytes(6);
+                } catch (EOFException e) {
+                    // Reached end of file cleanly
+                    break;
+                }
 
-            if ("CM_FAV".equals(chunkName)) {
-                // 3. Lees de 32-bit lengte van de data
+                // Fallback in case readBytes returns empty/short array at EOF instead of throwing EOFException
+                if (chunkNameBytes == null || chunkNameBytes.length == 0) {
+                    break;
+                }
+                if (chunkNameBytes.length < 6) {
+                    throw new IOException("Corrupt file: incomplete chunk header.");
+                }
+
+                String chunkName = new String(chunkNameBytes, StandardCharsets.UTF_8);
                 int dataLength = reader.read32BitInt();
-
-                // 4. Lees de werkelijke byte-data van de chunk
                 byte[] chunkData = reader.readBytes(dataLength);
 
-                // 5. Deserialiseer de Patch-objecten uit de byte-array
                 try (ByteArrayInputStream bais = new ByteArrayInputStream(chunkData);
                      ObjectInputStream ois = new ObjectInputStream(bais)) {
 
-                    this.favorites.clear();
-                    // Blijf lezen tot de byte-array van de chunk leeg is
-                    while (bais.available() > 0) {
-                        Patch patch = (Patch) ois.readObject();
-                        this.favorites.add(patch);
+                    switch (chunkName) {
+                        case CHUNK_FAVORITES -> {
+                            while (bais.available() > 0) {
+                                Patch patch = (Patch) ois.readObject();
+                                this.favorites.add(patch);
+                            }
+                        }
+                        case CHUNK_EVENT_FILTERS -> {
+                            Map<String, List<EventKeyType>> loadedFilters =
+                                    (Map<String, List<EventKeyType>>) ois.readObject();
+                            if (loadedFilters != null) {
+                                this.eventFilters.putAll(loadedFilters);
+                            }
+                        }
+                        case CHUNK_EVENT_SWITCHES -> {
+                            Map<String, Boolean> loadedSwitches =
+                                    (Map<String, Boolean>) ois.readObject();
+                            if (loadedSwitches != null) {
+                                this.eventSwitches.putAll(loadedSwitches);
+                            }
+                        }
+                        case CHUNK_CHANNEL_FILTER -> {
+                            Integer loadedChannel = (Integer) ois.readObject();
+                            System.out.println("Loaded ChannelFilter " + loadedChannel);
+
+                            this.channelFilter = (loadedChannel != null) ? loadedChannel : 0;
+                        }
+                        default -> throw new IOException("Found unexpected chunk: " + chunkName);
                     }
                 }
-            } else {
-                throw new IOException("Found unexpected chunk: " + chunkName);
             }
         }
-        // The reader closes here automatically, everything is cleaned up!
+    }
+
+    public void putEventFilter(String type, List<EventKeyType> filterList) {
+        eventFilters.put(type, filterList);
+    }
+
+    public List<EventKeyType> getEventFilter(String type) {
+        if (eventFilters.containsKey(type)) {
+            return eventFilters.get(type);
+        }
+
+        return new ArrayList<>();
+    }
+
+    public void putEventSwitch(String type, Boolean sw) {
+        eventSwitches.put(type, sw);
+    }
+
+    public Boolean getEventSwitch(String type) {
+        if (eventSwitches.containsKey(type)) {
+            return eventSwitches.get(type);
+        }
+
+        return true;
     }
 }
