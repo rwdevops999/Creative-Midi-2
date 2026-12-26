@@ -59,9 +59,9 @@ public class MidiTypeFilterPane extends GridPane {
         buildPane();
     }
 
-    private final BooleanProperty dsSelected1 = new SimpleBooleanProperty(UserData.getInstance().getFilterBlock().isFilterMidiOut());
-    private final BooleanProperty dsSelected2 = new SimpleBooleanProperty(UserData.getInstance().getFilterBlock().isFilterMetaOut());
-    private final BooleanProperty dsSelected3 = new SimpleBooleanProperty(UserData.getInstance().getFilterBlock().isFilterSysexOut());
+    private final BooleanProperty dsSelected1 = new SimpleBooleanProperty(!UserData.getInstance().getFilterBlock().isFilterMidiOut());
+    private final BooleanProperty dsSelected2 = new SimpleBooleanProperty(!UserData.getInstance().getFilterBlock().isFilterMetaOut());
+    private final BooleanProperty dsSelected3 = new SimpleBooleanProperty(!UserData.getInstance().getFilterBlock().isFilterSysexOut());
 
     public void buildPane() {
         LightIndicatorButton lib1 = new LightIndicatorButton("MIDI", 50, "blue", null);

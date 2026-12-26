@@ -84,6 +84,7 @@ public class EventListPane extends GridPane {
 
     public void setFilterBlock(FilterBlock fb) {
         filterBlock = fb;
+        UserData.getInstance().setFilterBlock(fb);
 
         handleFiltering();
     }
