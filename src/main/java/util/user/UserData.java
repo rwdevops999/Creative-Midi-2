@@ -233,7 +233,6 @@ public class UserData extends UserDataBase {
                         }
                         case CHUNK_CHANNEL_FILTER -> {
                             Integer loadedChannel = (Integer) ois.readObject();
-                            System.out.println("Loaded ChannelFilter " + loadedChannel);
 
                             filterBlock.setFilterChannels((loadedChannel != null) ? loadedChannel : 0);
                         }

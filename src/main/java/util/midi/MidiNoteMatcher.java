@@ -57,11 +57,12 @@ public class MidiNoteMatcher {
                 copyEvents(noteOnEvent, midiEventInfo);
                 return true;
             }
-        } else {
+        }
+/*        else {
             logger.warn("ORPHAN Note-Off / Vel-0 detected: track={}, ch={}, note={}, tick={}",
                 midiEventInfo.getTrackId(), message.getChannel(), message.getData1(),
                 midiEventInfo.getOriginalEvent().getTick());
-        }
+        } */
 
         return false;
     }

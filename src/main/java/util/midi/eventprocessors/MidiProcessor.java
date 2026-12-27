@@ -196,10 +196,6 @@ public class MidiProcessor {
 */
         int velocity = message.getData2(); // is the velocity
 
-        if (velocity == 0) {
-            System.out.println("Note On with zero velocity");
-        }
-
         /*
          * The note ('C#', ...) is displayed in the comment
          */

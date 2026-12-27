@@ -42,6 +42,7 @@ import static util.midi.EventKeyType.*;
 import static util.midi.MidiUtil.*;
 import static util.properties.PropertyKeys.TARGET_PPQ;
 import entity.voice.Patch;
+import util.user.UserData;
 import util.voice.VoiceFinder;
 
 public class FileEditorPane extends VBox {
@@ -465,6 +466,7 @@ public class FileEditorPane extends VBox {
         getEventListEditorPane().getFileHandlerPane().setEventInfo(sequence, events);
 
         if (table != null) {
+            filterBlock = UserData.getInstance().getFilterBlock();
             executeFiltering();
         }
 
